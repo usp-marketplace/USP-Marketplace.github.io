@@ -952,7 +952,7 @@ window.USP_SUPABASE_CONFIG = {
  function go(page){show(page,true);}
  document.addEventListener('click',e=>{
   const b=e.target.closest('#uspLaunchpad [data-launch-page]');if(!b)return;
-  const page=b.dataset.launchPage;
+  const page=b.dataset.launchPage==='payments'?'wallet':b.dataset.launchPage;
   if(page==='support'){const fab=$('uspSupportFab');if(fab){fab.click();}else{alert('Support is not available on this page yet.');}return;}
   if(page==='listing'){
    const role=document.getElementById('dashboardRole')?.textContent||'';
