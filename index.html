@@ -26,7 +26,22 @@
 .usp-tick{display:inline-block;margin-left:6px;font-size:13px;letter-spacing:-4px;color:var(--muted);font-weight:800}
 .usp-tick.seen{color:#1687ff}
 #uspChatPresence{font-size:12px;color:var(--muted);padding:4px 2px}
-#uspHamburger{margin-right:8px}#uspAccountMenu{position:absolute;top:72px;left:20px;z-index:40;width:min(280px,calc(100vw - 40px));padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}#uspAccountMenu button{display:block;width:100%;text-align:left;margin:4px 0;padding:11px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;cursor:pointer}#uspAccountMenu button:hover{background:var(--surface2)}#uspAccountMenu .danger{color:var(--red)}#uspProfileButton{white-space:nowrap}@media(max-width:520px){#uspAccountMenu{top:62px;left:10px}}</style></head>
+#uspHamburger{margin-right:8px}#uspAccountMenu{position:absolute;top:72px;left:20px;z-index:40;width:min(280px,calc(100vw - 40px));padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}#uspAccountMenu button{display:block;width:100%;text-align:left;margin:4px 0;padding:11px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;cursor:pointer}#uspAccountMenu button:hover{background:var(--surface2)}#uspAccountMenu .danger{color:var(--red)}#uspProfileButton{white-space:nowrap}@media(max-width:520px){#uspAccountMenu{top:62px;left:10px}}</style><style>
+/* USP circular member dashboard */
+#uspLaunchpad{min-height:calc(100vh - 76px);padding:36px 0 64px;background:radial-gradient(circle at 50% 42%,rgba(66,133,244,.12),transparent 34%),radial-gradient(circle at 20% 70%,rgba(52,168,83,.08),transparent 28%),radial-gradient(circle at 82% 20%,rgba(234,67,53,.08),transparent 25%)}
+.usp-launch-head{text-align:center;margin:0 auto 28px}.usp-launch-head h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.5px;margin:0 0 6px}.usp-launch-head p{margin:0;color:var(--muted)}
+.usp-launch-grid{width:min(850px,100%);margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(170px,auto));gap:18px;align-items:center;justify-items:center}
+.usp-launch-item{width:148px;height:148px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;background:var(--surface);color:var(--text);border:4px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from 35deg,#4285f4,#34a853,#fbbc05,#ea4335,#4285f4) border-box;box-shadow:0 10px 28px rgba(66,133,244,.14),0 0 0 7px rgba(66,133,244,.045);font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.usp-launch-item:hover{transform:translateY(-5px) scale(1.035);box-shadow:0 15px 34px rgba(66,133,244,.22),0 0 0 9px rgba(66,133,244,.07)}
+.usp-launch-icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:linear-gradient(135deg,rgba(66,133,244,.15),rgba(52,168,83,.12),rgba(251,188,5,.14),rgba(234,67,53,.12))}
+.usp-launch-item small{font-size:13px;line-height:1.2}.usp-launch-center{grid-column:2;grid-row:2;display:grid;place-items:center;width:min(240px,100%);height:240px;border-radius:50%;padding:20px;background:radial-gradient(circle,#fff 0 48%,rgba(66,133,244,.12) 49% 52%,transparent 53%),conic-gradient(#4285f4,#34a853,#fbbc05,#ea4335,#4285f4);box-shadow:0 0 0 10px rgba(66,133,244,.06),0 15px 42px rgba(66,133,244,.18)}
+.usp-launch-center img{width:90%;height:auto;max-height:100px;object-fit:contain;border-radius:14px}
+.usp-launch-center span{font-size:12px;font-weight:850;letter-spacing:2px;color:#071d4c;margin-top:7px}
+.usp-launch-grid .launch-services{grid-column:2;grid-row:1}.usp-launch-grid .launch-wallet{grid-column:1;grid-row:2}.usp-launch-grid .launch-messages{grid-column:3;grid-row:2}.usp-launch-grid .launch-profile{grid-column:1;grid-row:1}.usp-launch-grid .launch-listing{grid-column:3;grid-row:1}.usp-launch-grid .launch-orders{grid-column:1;grid-row:3}.usp-launch-grid .launch-settings{grid-column:2;grid-row:3}.usp-launch-grid .launch-support{grid-column:3;grid-row:3}
+.usp-launch-item[data-launch-page="wallet"] .usp-launch-icon{color:#4285f4}.usp-launch-item[data-launch-page="messages"] .usp-launch-icon{color:#ea4335}.usp-launch-item[data-launch-page="listing"] .usp-launch-icon{color:#34a853}.usp-launch-item[data-launch-page="orders"] .usp-launch-icon{color:#fbbc05}
+@media(max-width:650px){#uspLaunchpad{padding:25px 0 44px}.usp-launch-grid{grid-template-rows:repeat(3,minmax(112px,auto));gap:10px}.usp-launch-item{width:min(27vw,112px);height:min(27vw,112px);border-width:3px;gap:4px}.usp-launch-icon{width:40px;height:40px;font-size:21px}.usp-launch-item small{font-size:11px}.usp-launch-center{width:min(31vw,132px);height:min(31vw,132px);padding:10px}.usp-launch-center img{max-height:54px}.usp-launch-center span{font-size:9px;letter-spacing:1px}.usp-launch-head{margin-bottom:18px}}
+@media(max-width:390px){.usp-launch-grid{gap:6px}.usp-launch-item{width:26vw;height:26vw}.usp-launch-center{width:29vw;height:29vw}}
+</style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
@@ -35,6 +50,21 @@
 <div class="navactions"><button class="mobile-nav-toggle" id="publicMenuToggle" type="button" aria-expanded="false" aria-controls="publicNavLinks">☰ Menu</button><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary" href="#login" data-auth="login">Log in</a><a class="btn" href="#signup" data-auth="signup">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button">👤 Profile</button></div>
 </div></header>
 <main>
+<section class="wrap section hidden" id="uspLaunchpad">
+ <div class="usp-launch-head"><h1><span class="gradient">Welcome to USP Marketplace</span></h1><p>Choose an option to manage your marketplace account</p></div>
+ <div class="usp-launch-grid" aria-label="USP Marketplace dashboard shortcuts">
+  <button class="usp-launch-item launch-profile" type="button" data-launch-page="profile"><span class="usp-launch-icon">👤</span><small>Profile</small></button>
+  <button class="usp-launch-item launch-services" type="button" data-launch-page="marketplace"><span class="usp-launch-icon">🛍️</span><small>Services</small></button>
+  <button class="usp-launch-item launch-listing" type="button" data-launch-page="listing"><span class="usp-launch-icon">➕</span><small>New Listing</small></button>
+  <button class="usp-launch-item launch-wallet" type="button" data-launch-page="wallet"><span class="usp-launch-icon">👛</span><small>Wallet</small></button>
+  <div class="usp-launch-center"><img src="usp-logo.svg" alt="USP Marketplace official logo"><span>UMMI SERVICE PROVIDER</span></div>
+  <button class="usp-launch-item launch-messages" type="button" data-launch-page="messages"><span class="usp-launch-icon">✉️</span><small>Messages</small></button>
+  <button class="usp-launch-item launch-orders" type="button" data-launch-page="orders"><span class="usp-launch-icon">📦</span><small>Orders</small></button>
+  <button class="usp-launch-item launch-settings" type="button" data-launch-page="profile"><span class="usp-launch-icon">⚙️</span><small>Settings</small></button>
+  <button class="usp-launch-item launch-support" type="button" data-launch-page="support"><span class="usp-launch-icon">🎧</span><small>Help &amp; Support</small></button>
+ </div>
+</section>
+
 <section class="wrap hero">
 <div><span class="eyebrow"><span class="dots"><i></i><i></i><i></i><i></i></span> Skills meet opportunity</span>
 <h1>Great work starts with the <span class="gradient">right people.</span></h1>
@@ -785,6 +815,7 @@ window.USP_SUPABASE_CONFIG = {
  $('uspGoogleAuth').addEventListener('click',async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('authMessage').textContent=error.message;});
  async function setUser(user){
   currentUser=user;if(!user)return;
+  if(!new URLSearchParams(location.search).has('page'))window.uspNavigate?.('dashboard');
   ensureMenu();$('uspHamburger').classList.remove('hidden');$('uspProfileButton').classList.remove('hidden');
   const {data:p}=await sb.from('profiles').select('date_of_birth,avatar_path,account_type').eq('id',user.id).maybeSingle();
   const listingItem=document.querySelector('#uspAccountMenu [data-page="listing"]'),ordersItem=document.querySelector('#uspAccountMenu [data-page="orders"]');
@@ -837,7 +868,7 @@ window.USP_SUPABASE_CONFIG = {
  if(myListCard)listingPage.append(myListCard);
  if(approval)listingPage.append(approval);
  const pages={
-  dashboard:['accountDashboard'],
+  dashboard:['uspLaunchpad'],
   wallet:['uspWalletPage'],
   messages:['uspMessagesPage'],
   orders:['uspReceivedOrdersPage'],
@@ -866,6 +897,16 @@ window.USP_SUPABASE_CONFIG = {
   window.scrollTo({top:0,behavior:'instant'});
  }
  function go(page){show(page,true);}
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('#uspLaunchpad [data-launch-page]');if(!b)return;
+  const page=b.dataset.launchPage;
+  if(page==='support'){const fab=$('uspSupportFab');if(fab){fab.click();}else{alert('Support is not available on this page yet.');}return;}
+  if(page==='listing'){
+   const role=document.getElementById('dashboardRole')?.textContent||'';
+   window.uspNavigate?.('listing');return;
+  }
+  window.uspNavigate?.(page);
+ });
  document.addEventListener('click',e=>{
   const b=e.target.closest('#uspAccountMenu [data-page]');
   if(b){e.preventDefault();$('uspAccountMenu')?.classList.add('hidden');if(b.dataset.page==='logout')return;e.stopImmediatePropagation();go(b.dataset.page);}
