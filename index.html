@@ -27,20 +27,44 @@
 .usp-tick.seen{color:#1687ff}
 #uspChatPresence{font-size:12px;color:var(--muted);padding:4px 2px}
 #uspHamburger{margin-right:8px}#uspAccountMenu{position:absolute;top:72px;left:20px;z-index:40;width:min(280px,calc(100vw - 40px));padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}#uspAccountMenu button{display:block;width:100%;text-align:left;margin:4px 0;padding:11px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;cursor:pointer}#uspAccountMenu button:hover{background:var(--surface2)}#uspAccountMenu .danger{color:var(--red)}#uspProfileButton{white-space:nowrap}@media(max-width:520px){#uspAccountMenu{top:62px;left:10px}}</style><style>
-/* USP circular member dashboard */
-#uspLaunchpad{min-height:calc(100vh - 76px);padding:36px 0 64px;background:radial-gradient(circle at 50% 42%,rgba(66,133,244,.12),transparent 34%),radial-gradient(circle at 20% 70%,rgba(52,168,83,.08),transparent 28%),radial-gradient(circle at 82% 20%,rgba(234,67,53,.08),transparent 25%)}
-.usp-launch-head{text-align:center;margin:0 auto 28px}.usp-launch-head h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.5px;margin:0 0 6px}.usp-launch-head p{margin:0;color:var(--muted)}
-.usp-launch-grid{width:min(850px,100%);margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(170px,auto));gap:18px;align-items:center;justify-items:center}
-.usp-launch-item{width:148px;height:148px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;background:var(--surface);color:var(--text);border:4px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from 35deg,#4285f4,#34a853,#fbbc05,#ea4335,#4285f4) border-box;box-shadow:0 10px 28px rgba(66,133,244,.14),0 0 0 7px rgba(66,133,244,.045);font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.usp-launch-item:hover{transform:translateY(-5px) scale(1.035);box-shadow:0 15px 34px rgba(66,133,244,.22),0 0 0 9px rgba(66,133,244,.07)}
-.usp-launch-icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:linear-gradient(135deg,rgba(66,133,244,.15),rgba(52,168,83,.12),rgba(251,188,5,.14),rgba(234,67,53,.12))}
-.usp-launch-item small{font-size:13px;line-height:1.2}.usp-launch-center{grid-column:2;grid-row:2;display:grid;place-items:center;width:min(240px,100%);height:240px;border-radius:50%;padding:20px;background:radial-gradient(circle,#fff 0 48%,rgba(66,133,244,.12) 49% 52%,transparent 53%),conic-gradient(#4285f4,#34a853,#fbbc05,#ea4335,#4285f4);box-shadow:0 0 0 10px rgba(66,133,244,.06),0 15px 42px rgba(66,133,244,.18)}
-.usp-launch-center img{width:90%;height:auto;max-height:100px;object-fit:contain;border-radius:14px}
-.usp-launch-center span{font-size:12px;font-weight:850;letter-spacing:2px;color:#071d4c;margin-top:7px}
-.usp-launch-grid .launch-services{grid-column:2;grid-row:1}.usp-launch-grid .launch-wallet{grid-column:1;grid-row:2}.usp-launch-grid .launch-messages{grid-column:3;grid-row:2}.usp-launch-grid .launch-profile{grid-column:1;grid-row:1}.usp-launch-grid .launch-listing{grid-column:3;grid-row:1}.usp-launch-grid .launch-orders{grid-column:1;grid-row:3}.usp-launch-grid .launch-settings{grid-column:2;grid-row:3}.usp-launch-grid .launch-support{grid-column:3;grid-row:3}
-.usp-launch-item[data-launch-page="wallet"] .usp-launch-icon{color:#4285f4}.usp-launch-item[data-launch-page="messages"] .usp-launch-icon{color:#ea4335}.usp-launch-item[data-launch-page="listing"] .usp-launch-icon{color:#34a853}.usp-launch-item[data-launch-page="orders"] .usp-launch-icon{color:#fbbc05}
-@media(max-width:650px){#uspLaunchpad{padding:25px 0 44px}.usp-launch-grid{grid-template-rows:repeat(3,minmax(112px,auto));gap:10px}.usp-launch-item{width:min(27vw,112px);height:min(27vw,112px);border-width:3px;gap:4px}.usp-launch-icon{width:40px;height:40px;font-size:21px}.usp-launch-item small{font-size:11px}.usp-launch-center{width:min(31vw,132px);height:min(31vw,132px);padding:10px}.usp-launch-center img{max-height:54px}.usp-launch-center span{font-size:9px;letter-spacing:1px}.usp-launch-head{margin-bottom:18px}}
-@media(max-width:390px){.usp-launch-grid{gap:6px}.usp-launch-item{width:26vw;height:26vw}.usp-launch-center{width:29vw;height:29vw}}
+/* USP neon hub dashboard — inspired by the supplied reference */
+#uspLaunchpad{min-height:calc(100vh - 76px);padding:28px 0 42px;background:radial-gradient(ellipse at 50% 48%,#f1efff 0%,#e9e8ff 42%,#f8f9ff 100%);color:#10154a;overflow:hidden}
+.usp-hub-layout{display:grid;grid-template-columns:minmax(190px, .9fr) minmax(520px,1.8fr) minmax(190px,.9fr);gap:22px;align-items:center}
+.usp-side{display:flex;flex-direction:column;gap:14px}
+.usp-panel{border:1px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(255,255,255,.58);box-shadow:0 12px 30px rgba(60,65,180,.12);backdrop-filter:blur(12px);overflow:hidden}
+.usp-welcome{padding:22px 20px}.usp-welcome h2{font-size:25px;line-height:1.15;margin:0 0 9px;color:#10154a}.usp-welcome p{margin:0;color:#343b75}
+.usp-stat{display:flex;align-items:center;gap:12px;padding:15px 17px;border-top:1px solid rgba(255,255,255,.8)}
+.usp-stat-icon{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#e6e4ff,#dff4ff)}
+.usp-stat strong{display:block;font-size:21px;line-height:1.15;color:#11164e}.usp-stat small{color:#4b5591}
+.usp-activity-head{padding:16px 18px;font-size:19px;font-weight:850;border-bottom:1px solid rgba(120,120,220,.12)}
+.usp-activity{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid rgba(120,120,220,.1)}
+.usp-activity:last-child{border-bottom:0}.usp-activity-icon{width:48px;height:48px;border-radius:15px;background:#e5edff;display:grid;place-items:center;font-size:23px}.usp-activity strong{display:block;font-size:14px}.usp-activity small{color:#59639a}
+.usp-hub-center{position:relative;min-height:620px;display:grid;place-items:center}
+.usp-hub-center:before{content:"";position:absolute;width:390px;height:390px;border-radius:50%;border:2px solid rgba(100,95,255,.15);box-shadow:0 0 45px rgba(88,77,255,.12),inset 0 0 35px rgba(80,100,255,.08)}
+.usp-hub-center:after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;border:1px dashed rgba(90,85,240,.28)}
+.usp-launch-grid{position:relative;z-index:1;width:100%;max-width:650px;min-height:620px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr);gap:8px;align-items:center;justify-items:center}
+.usp-launch-item{width:126px;height:126px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#fff;border:4px solid #9ca4ff;background:radial-gradient(circle at 35% 25%,#252b9d 0%,#080d57 68%,#070a37 100%);box-shadow:0 0 0 4px rgba(119,105,255,.16),0 0 18px #626aff,0 0 36px rgba(128,58,255,.6),inset 0 0 14px rgba(255,255,255,.16);font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.usp-launch-item:hover{transform:scale(1.07);box-shadow:0 0 0 5px rgba(119,105,255,.22),0 0 25px #626aff,0 0 48px rgba(128,58,255,.8),inset 0 0 18px rgba(255,255,255,.2)}
+.usp-launch-icon{width:48px;height:48px;display:grid;place-items:center;font-size:29px;color:#fff;text-shadow:0 0 12px #aab8ff}
+.usp-launch-item small{font-size:13px;line-height:1.15;color:#fff}
+.usp-launch-center{grid-column:2;grid-row:2;z-index:2;width:230px;height:230px;border-radius:50%;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 35% 25%,#292eaa 0%,#090d58 66%,#05082e 100%);border:7px solid #a8a2ff;box-shadow:0 0 0 7px rgba(91,103,255,.2),0 0 24px #586dff,0 0 58px rgba(125,54,255,.75),inset 0 0 24px rgba(255,255,255,.18)}
+.usp-launch-center svg{width:150px;height:112px;overflow:visible;filter:drop-shadow(0 0 9px rgba(255,255,255,.65))}
+.usp-launch-center .usp-center-caption{display:none}
+.usp-launch-grid .launch-dashboard{grid-column:2;grid-row:1}
+.usp-launch-grid .launch-profile{grid-column:3;grid-row:2}
+.usp-launch-grid .launch-wallet{grid-column:1;grid-row:2}
+.usp-launch-grid .launch-messages{grid-column:1;grid-row:1}
+.usp-launch-grid .launch-listing{grid-column:3;grid-row:1}
+.usp-launch-grid .launch-orders{grid-column:1;grid-row:3}
+.usp-launch-grid .launch-payments{grid-column:2;grid-row:3}
+.usp-launch-grid .launch-settings{display:none}
+.usp-launch-grid .launch-support{grid-column:3;grid-row:3}
+.usp-launch-grid .launch-logout{display:none}
+.usp-promo{padding:17px 18px;color:white;background:linear-gradient(120deg,#3b08b5,#1511a4 65%,#235bff);border-radius:20px;box-shadow:0 12px 28px rgba(55,34,180,.24)}
+.usp-promo strong{font-size:18px;display:block}.usp-promo p{margin:3px 0 0;color:#e9e7ff;font-size:13px}
+@media(max-width:1050px){.usp-hub-layout{grid-template-columns:1fr;max-width:760px;margin:auto}.usp-side-left{display:none}.usp-side-right{display:none}.usp-hub-center{min-height:580px}.usp-launch-grid{min-height:580px}}
+@media(max-width:650px){#uspLaunchpad{padding:20px 0 35px}.usp-hub-center{min-height:440px}.usp-hub-center:before{width:290px;height:290px}.usp-hub-center:after{width:230px;height:230px}.usp-launch-grid{min-height:440px;gap:2px}.usp-launch-item{width:min(25vw,94px);height:min(25vw,94px);border-width:3px;gap:2px}.usp-launch-icon{width:35px;height:35px;font-size:23px}.usp-launch-item small{font-size:10px}.usp-launch-center{width:min(43vw,164px);height:min(43vw,164px);padding:13px;border-width:5px}.usp-launch-center svg{width:115px;height:88px}}
+@media(max-width:380px){.usp-launch-item{width:23vw;height:23vw}.usp-hub-center{min-height:400px}.usp-launch-grid{min-height:400px}}
 </style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
@@ -51,17 +75,46 @@
 </div></header>
 <main>
 <section class="wrap section hidden" id="uspLaunchpad">
- <div class="usp-launch-head"><h1><span class="gradient">Welcome to USP Marketplace</span></h1><p>Choose an option to manage your marketplace account</p></div>
- <div class="usp-launch-grid" aria-label="USP Marketplace dashboard shortcuts">
-  <button class="usp-launch-item launch-profile" type="button" data-launch-page="profile"><span class="usp-launch-icon">👤</span><small>Profile</small></button>
-  <button class="usp-launch-item launch-services" type="button" data-launch-page="marketplace"><span class="usp-launch-icon">🛍️</span><small>Services</small></button>
-  <button class="usp-launch-item launch-listing" type="button" data-launch-page="listing"><span class="usp-launch-icon">➕</span><small>New Listing</small></button>
-  <button class="usp-launch-item launch-wallet" type="button" data-launch-page="wallet"><span class="usp-launch-icon">👛</span><small>Wallet</small></button>
-  <div class="usp-launch-center"><img src="usp-logo.svg" alt="USP Marketplace official logo"><span>UMMI SERVICE PROVIDER</span></div>
-  <button class="usp-launch-item launch-messages" type="button" data-launch-page="messages"><span class="usp-launch-icon">✉️</span><small>Messages</small></button>
-  <button class="usp-launch-item launch-orders" type="button" data-launch-page="orders"><span class="usp-launch-icon">📦</span><small>Orders</small></button>
-  <button class="usp-launch-item launch-settings" type="button" data-launch-page="profile"><span class="usp-launch-icon">⚙️</span><small>Settings</small></button>
-  <button class="usp-launch-item launch-support" type="button" data-launch-page="support"><span class="usp-launch-icon">🎧</span><small>Help &amp; Support</small></button>
+ <div class="usp-hub-layout">
+  <aside class="usp-side usp-side-left">
+   <div class="usp-panel">
+    <div class="usp-welcome"><h2>Welcome Back!</h2><p>Manage your USP Marketplace account easily and efficiently.</p></div>
+    <div class="usp-stat"><span class="usp-stat-icon">📊</span><div><small>Total Services</small><strong id="uspHubServiceCount">—</strong></div></div>
+    <div class="usp-stat"><span class="usp-stat-icon">🛒</span><div><small>Total Orders</small><strong id="uspHubOrderCount">—</strong></div></div>
+    <div class="usp-stat"><span class="usp-stat-icon">👛</span><div><small>Wallet Balance</small><strong id="uspHubWalletBalance">—</strong></div></div>
+   </div>
+   <div class="usp-promo"><strong>Grow Your Business</strong><p>Showcase your services and reach more customers on USP.</p></div>
+  </aside>
+  <div class="usp-hub-center">
+   <div class="usp-launch-grid" aria-label="USP Marketplace dashboard shortcuts">
+    <button class="usp-launch-item launch-dashboard" type="button" data-launch-page="dashboard"><span class="usp-launch-icon">⌂</span><small>Dashboard</small></button>
+    <button class="usp-launch-item launch-messages" type="button" data-launch-page="messages"><span class="usp-launch-icon">✉</span><small>Messages</small></button>
+    <button class="usp-launch-item launch-listing" type="button" data-launch-page="listing"><span class="usp-launch-icon">＋</span><small>New Listing</small></button>
+    <button class="usp-launch-item launch-wallet" type="button" data-launch-page="wallet"><span class="usp-launch-icon">▣</span><small>Wallet</small></button>
+    <div class="usp-launch-center" aria-label="USP trolley logo">
+     <svg viewBox="0 0 180 130" role="img" aria-label="Shopping trolley with USP lettering">
+      <path d="M13 14h17l13 70h91l20-52H39" fill="none" stroke="#f7f8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M49 39h91l-13 34H56z" fill="#3f58dc" stroke="#f7f8ff" stroke-width="4" stroke-linejoin="round"/>
+      <text x="96" y="64" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="900" fill="#fff" letter-spacing="1">USP</text>
+      <circle cx="62" cy="101" r="9" fill="#fff"/><circle cx="125" cy="101" r="9" fill="#fff"/>
+      <circle cx="62" cy="101" r="4" fill="#252b9d"/><circle cx="125" cy="101" r="4" fill="#252b9d"/>
+     </svg>
+    </div>
+    <button class="usp-launch-item launch-profile" type="button" data-launch-page="profile"><span class="usp-launch-icon">♟</span><small>Profile</small></button>
+    <button class="usp-launch-item launch-orders" type="button" data-launch-page="orders"><span class="usp-launch-icon">▣</span><small>Orders</small></button>
+    <button class="usp-launch-item launch-payments" type="button" data-launch-page="payments"><span class="usp-launch-icon">▤</span><small>Payments</small></button>
+    <button class="usp-launch-item launch-support" type="button" data-launch-page="support"><span class="usp-launch-icon">☏</span><small>Help &amp; Support</small></button>
+   </div>
+  </div>
+  <aside class="usp-side usp-side-right">
+   <div class="usp-panel">
+    <div class="usp-activity-head">◷ &nbsp; Recent Activity</div>
+    <div class="usp-activity"><span class="usp-activity-icon">🛒</span><div><strong>Orders</strong><small>View your latest orders</small></div></div>
+    <div class="usp-activity"><span class="usp-activity-icon">▤</span><div><strong>Payments</strong><small>Check wallet transactions</small></div></div>
+    <div class="usp-activity"><span class="usp-activity-icon">✉</span><div><strong>Messages</strong><small>Open your inbox</small></div></div>
+   </div>
+   <div class="usp-promo"><strong>Your USP Marketplace</strong><p>Manage services, orders, payments and messages in one place.</p></div>
+  </aside>
  </div>
 </section>
 
