@@ -328,8 +328,10 @@ as $$
 declare
   v_order public.orders%rowtype;
 begin
+  -- Reports without an order remain ordinary support reports; they do not
+  -- affect wallet payouts. Only order-linked reports open a payout dispute.
   if new.order_id is null then
-    raise exception 'An order is required for a payout dispute.';
+    return new;
   end if;
 
   select * into v_order
