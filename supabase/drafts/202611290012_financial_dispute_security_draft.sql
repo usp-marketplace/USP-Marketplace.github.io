@@ -114,21 +114,28 @@ grant insert (
 -- together in one transaction. Keep the existing SELECT and INSERT RLS policies.
 
 -- ---------------------------------------------------------------------------
--- 2. Add explicit order dispute state and a release-after timestamp.
---    The live CHECK was confirmed to omit 'disputed'.
+-- 2. Add the release-after timestamp without replacing the live payout CHECK.
+--    The latest live verification returned "Disputed payout status allowed = true".
+--    Preserve the existing CHECK and fail safely if that verification changes.
 -- ---------------------------------------------------------------------------
 
 alter table public.orders
   add column if not exists payout_release_after timestamptz;
 
-alter table public.orders
-  drop constraint if exists orders_payout_status_check;
-
-alter table public.orders
-  add constraint orders_payout_status_check
-  check (payout_status in (
-    'not_ready', 'held', 'pending', 'paid', 'refunded', 'disputed'
-  ));
+do $
+begin
+  if not exists (
+    select 1
+    from pg_constraint c
+    where c.conrelid = 'public.orders'::regclass
+      and c.contype = 'c'
+      and pg_get_constraintdef(c.oid) ilike '%payout_status%'
+      and pg_get_constraintdef(c.oid) ilike '%disputed%'
+  ) then
+    raise exception 'USP Migration 012 preflight failed: existing orders CHECK does not allow payout_status disputed; review the live constraint before changing it.';
+  end if;
+end;
+$;
 
 create index if not exists usp_seller_reports_order_status_idx
   on public.usp_seller_reports(order_id, status);
