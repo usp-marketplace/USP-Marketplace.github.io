@@ -800,12 +800,14 @@ window.USP_SUPABASE_CONFIG = {
  function ensureMenu(){
   if($('uspAccountMenu'))return;
   const m=document.createElement('div');m.id='uspAccountMenu';m.className='hidden';
-  m.innerHTML='<button data-page="marketplace">⌕ Marketplace</button><button data-page="dashboard">▦ Dashboard</button><button data-page="listing">＋ New Listing</button><button data-page="wallet">▣ My Wallet</button><button data-page="messages">✉ Messages</button><button data-page="orders">▤ Received Orders</button><button data-page="profile">👤 Profile Settings</button><button data-page="logout" class="danger">↪ Log out</button>';
+  m.innerHTML='<button data-page="marketplace">⌕ Marketplace</button><button data-page="dashboard">▦ Dashboard</button><button data-page="adminreports" class="hidden" id="uspAdminReportsMenu">🛡 Admin Reports & Extensions</button><button data-page="adminwallet" class="hidden" id="uspAdminWalletMenu">💳 Admin Payments</button><button data-page="listing">＋ New Listing</button><button data-page="wallet">▣ My Wallet</button><button data-page="messages">✉ Messages</button><button data-page="orders">▤ Received Orders</button><button data-page="profile">👤 Profile Settings</button><button data-page="logout" class="danger">↪ Log out</button>';
   document.querySelector('.topbar').append(m);
   $('uspHamburger').addEventListener('click',()=>m.classList.toggle('hidden'));
   m.addEventListener('click',async e=>{const b=e.target.closest('[data-page]');if(!b)return;m.classList.add('hidden');const page=b.dataset.page;
    if(page==='logout'){await sb.auth.signOut();location.reload();return;}
    if(page==='wallet'){ $('accountDashboard').classList.add('hidden');$('uspReceivedOrdersPage').classList.add('hidden');$('uspMessagesPage').classList.add('hidden');$('uspWalletPage').classList.remove('hidden');await loadWallet();$('uspWalletPage').scrollIntoView({behavior:'smooth'});return;}
+   if(page==='adminreports'){ $('accountDashboard').classList.add('hidden');$('uspWalletPage').classList.add('hidden');$('uspReceivedOrdersPage').classList.add('hidden');$('uspMessagesPage').classList.add('hidden');$('uspAdminReports').classList.remove('hidden');$('uspAdminReports').scrollIntoView({behavior:'smooth'});return;}
+   if(page==='adminwallet'){ $('accountDashboard').classList.add('hidden');$('uspReceivedOrdersPage').classList.add('hidden');$('uspMessagesPage').classList.add('hidden');$('uspWalletPage').classList.remove('hidden');await loadWallet();$('uspWalletPage').scrollIntoView({behavior:'smooth'});return;}
    if(page==='orders'){ $('accountDashboard').classList.add('hidden');$('uspWalletPage').classList.add('hidden');$('uspMessagesPage').classList.add('hidden');$('uspReceivedOrdersPage').classList.remove('hidden');await loadReceivedOrders();$('uspReceivedOrdersPage').scrollIntoView({behavior:'smooth'});return;}
    $('uspWalletPage').classList.add('hidden');$('uspReceivedOrdersPage').classList.add('hidden');$('uspMessagesPage').classList.add('hidden');$('accountDashboard').classList.remove('hidden');
    if(page==='messages'){ $('accountDashboard').classList.add('hidden');$('uspMessagesPage').classList.remove('hidden');await loadConversationList();$('uspMessagesPage').scrollIntoView({behavior:'smooth'});return;}
@@ -896,6 +898,9 @@ window.USP_SUPABASE_CONFIG = {
   $('profilePasswordSave').onclick=async()=>{const pw=$('profileNewPassword').value;if(pw.length<8){$('profileMessage').textContent='Password must be at least 8 characters.';return;}const {error}=await sb.auth.updateUser({password:pw});$('profileMessage').textContent=error?'Password update failed: '+error.message:'Password updated successfully.';$('profileNewPassword').value='';};
   $('profileAvatar').addEventListener('change',async()=>{const file=$('profileAvatar').files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880){$('profileMessage').textContent='Use JPG, PNG or WEBP up to 5 MB.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+file.name.split('.').pop().toLowerCase();const {error}=await sb.storage.from('usp-listing-images').upload(path,file,{upsert:true,contentType:file.type});if(error){$('profileMessage').textContent=error.message;return;}const {error:pe}=await sb.from('profiles').update({avatar_path:path}).eq('id',user.id);$('profileMessage').textContent=pe?'Avatar saved to storage but profile update failed: '+pe.message:'Profile picture updated.';});
   const {data:admin}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+  const adminReportsMenu=document.getElementById('uspAdminReportsMenu'),adminWalletMenu=document.getElementById('uspAdminWalletMenu');
+  if(admin){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
+  else{adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
   if(admin){
    $('uspAdminReports').classList.remove('hidden');
    const reportTarget=$('uspAdminReportList');const {data:reports,error:reportError}=await sb.from('usp_seller_reports').select('*').order('created_at',{ascending:false}).limit(100);
