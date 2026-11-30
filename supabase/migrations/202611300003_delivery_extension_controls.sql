@@ -40,7 +40,7 @@ create policy usp_delivery_extension_read_participants_admin
     requester_id = auth.uid()
     or exists (
       select 1 from public.orders o
-      where o.id = order_id and (o.buyer_id = auth.uid() or o.seller_id = auth.uid())
+      where o.id = usp_delivery_extension_requests.order_id and (o.buyer_id = auth.uid() or o.seller_id = auth.uid())
     )
     or exists (select 1 from public.usp_admins a where a.user_id = auth.uid())
   );
@@ -57,7 +57,7 @@ create policy usp_delivery_extension_seller_create
     and reviewed_by is null
     and exists (
       select 1 from public.orders o
-      where o.id = order_id
+      where o.id = usp_delivery_extension_requests.order_id
         and o.seller_id = auth.uid()
         and o.status = 'in_progress'
         and o.delivered_at is null
