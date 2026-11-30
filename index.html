@@ -884,6 +884,11 @@ window.USP_SUPABASE_CONFIG = {
   if(!new URLSearchParams(location.search).has('page'))window.uspNavigate?.('dashboard');
   ensureMenu();$('uspHamburger').classList.remove('hidden');$('uspProfileButton').classList.remove('hidden');
   const {data:p}=await sb.from('profiles').select('date_of_birth,avatar_path,account_type').eq('id',user.id).maybeSingle();
+  const adminReportsMenu=$('uspAdminReportsMenu'),adminWalletMenu=$('uspAdminWalletMenu');
+  const {data:adminRecord,error:adminCheckError}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+  if(adminCheckError){console.error('USP admin permission check failed:',adminCheckError.message);adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
+  else if(adminRecord){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
+  else{adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
   const listingItem=document.querySelector('#uspAccountMenu [data-page="listing"]'),ordersItem=document.querySelector('#uspAccountMenu [data-page="orders"]');
   if(p?.account_type==='buyer'){listingItem?.classList.add('hidden');ordersItem?.classList.add('hidden');}else{listingItem?.classList.remove('hidden');ordersItem?.classList.remove('hidden');}
   if(p?.date_of_birth&&$('profileDob'))$('profileDob').value=p.date_of_birth;
