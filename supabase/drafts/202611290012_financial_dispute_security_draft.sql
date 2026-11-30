@@ -425,8 +425,31 @@ begin
     raise exception 'This report has already been reviewed.';
   end if;
 
+  -- Non-order support reports can be closed/dismissed, but cannot trigger
+  -- a financial refund because there is no linked order or original debit.
   if v_report.order_id is null then
-    raise exception 'This report is not linked to an order.';
+    if p_decision = 'refund_buyer' then
+      raise exception 'This report has no linked order; a buyer refund cannot be issued.';
+    end if;
+
+    v_new_report_status := case
+      when p_decision = 'dismiss' then 'dismissed'
+      else 'resolved'
+    end;
+
+    update public.usp_seller_reports
+    set status = v_new_report_status,
+        admin_note = coalesce(p_admin_note, admin_note),
+        reviewed_at = now(),
+        reviewed_by = auth.uid()
+    where id = v_report.id;
+
+    return jsonb_build_object(
+      'report_id', p_report_id,
+      'decision', p_decision,
+      'status', v_new_report_status,
+      'order_linked', false
+    );
   end if;
 
   select * into v_order
