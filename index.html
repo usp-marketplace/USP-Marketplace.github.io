@@ -317,6 +317,22 @@ window.USP_SUPABASE_CONFIG = {
  function showSignedIn(user){
    if(!user)return;
    overlay.classList.add('hidden');
+   // Keep the signed-in account menu available even if the secondary account script loads late.
+   const accountMenuButton=document.getElementById('uspHamburger');
+   if(accountMenuButton)accountMenuButton.classList.remove('hidden');
+   let accountMenu=document.getElementById('uspAccountMenu');
+   if(!accountMenu&&accountMenuButton){
+     accountMenu=document.createElement('div');accountMenu.id='uspAccountMenu';accountMenu.className='hidden';
+     accountMenu.innerHTML='<button type="button" data-page="dashboard">▦ Dashboard</button><button type="button" data-page="marketplace">⌕ Marketplace</button><button type="button" data-page="listing">＋ New Listing</button><button type="button" data-page="wallet">▣ My Wallet</button><button type="button" data-page="messages">✉ Messages</button><button type="button" data-page="orders">▤ Received Orders</button><button type="button" data-page="profile">👤 Profile Settings</button><button type="button" data-page="logout" class="danger">↪ Log out</button>';
+     document.querySelector('.topbar')?.append(accountMenu);
+     accountMenuButton.addEventListener('click',()=>accountMenu.classList.toggle('hidden'));
+     accountMenu.addEventListener('click',async e=>{
+       const item=e.target.closest('[data-page]');if(!item)return;
+       accountMenu.classList.add('hidden');
+       if(item.dataset.page==='logout'){await client.auth.signOut();window.location.reload();return;}
+       window.uspNavigate?.(item.dataset.page);
+     });
+   }
    const actions=document.querySelector('.navactions');
    let account=document.getElementById('uspAccountStatus');
    if(!account){account=document.createElement('span');account.id='uspAccountStatus';account.style.cssText='font-size:13px;font-weight:750;color:var(--green);padding:8px 10px';actions.appendChild(account);}
@@ -329,7 +345,8 @@ window.USP_SUPABASE_CONFIG = {
  async function loadDashboard(user){
    loadAdminApprovals(user);
    const section=document.getElementById('accountDashboard');
-   section.classList.remove('hidden');
+   // The old buyer/seller placeholder workspace is retired; dedicated pages are used instead.
+   section.classList.add('hidden');
    document.getElementById('dashboardGreeting').textContent='Welcome to USP';
    const form=document.getElementById('profileForm'), msg=document.getElementById('profileMessage');
    msg.textContent='Loading your profile…';
