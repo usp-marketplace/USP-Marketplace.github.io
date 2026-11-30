@@ -122,7 +122,7 @@ grant insert (
 alter table public.orders
   add column if not exists payout_release_after timestamptz;
 
-do $
+do $$
 begin
   if not exists (
     select 1
@@ -135,7 +135,7 @@ begin
     raise exception 'USP Migration 012 preflight failed: existing orders CHECK does not allow payout_status disputed; review the live constraint before changing it.';
   end if;
 end;
-$;
+$$;
 
 create index if not exists usp_seller_reports_order_status_idx
   on public.usp_seller_reports(order_id, status);
