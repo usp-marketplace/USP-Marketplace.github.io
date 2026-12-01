@@ -237,6 +237,14 @@ document.getElementById('year').textContent=new Date().getFullYear();
 const publicMenuToggle=document.getElementById('publicMenuToggle'),publicNavLinks=document.getElementById('publicNavLinks');
 publicMenuToggle.addEventListener('click',()=>{const open=publicNavLinks.classList.toggle('open');publicMenuToggle.setAttribute('aria-expanded',String(open));});
 publicNavLinks.addEventListener('click',e=>{if(e.target.closest('a')){publicNavLinks.classList.remove('open');publicMenuToggle.setAttribute('aria-expanded','false');}});
+/* Close the public navigation when the user taps anywhere outside it. */
+document.addEventListener('click',e=>{
+ if(publicNavLinks.classList.contains('open')&&!publicNavLinks.contains(e.target)&&!publicMenuToggle.contains(e.target)){
+  publicNavLinks.classList.remove('open');publicMenuToggle.setAttribute('aria-expanded','false');
+ }
+ const accountMenu=document.getElementById('uspAccountMenu'),accountToggle=document.getElementById('uspHamburger');
+ if(accountMenu&&!accountMenu.classList.contains('hidden')&&!accountMenu.contains(e.target)&&!accountToggle?.contains(e.target))accountMenu.classList.add('hidden');
+});
 window.addEventListener('resize',()=>{if(window.innerWidth>900){publicNavLinks.classList.remove('open');publicMenuToggle.setAttribute('aria-expanded','false');}});
 const input=document.getElementById('searchInput'), cards=[...document.querySelectorAll('.service')], count=document.getElementById('resultCount');
 function filterServices(term){let shown=0;const cards=[...document.querySelectorAll('.service')];cards.forEach(card=>{const match=(card.innerText+' '+card.dataset.category).toLowerCase().includes(term.toLowerCase());card.classList.toggle('hidden',!match);if(match)shown++;});let empty=document.getElementById('emptyResult');if(!shown){if(!empty){empty=document.createElement('div');empty.id='emptyResult';empty.className='empty';empty.textContent='No demo services match that search yet. Try another keyword.';document.getElementById('serviceGrid').appendChild(empty);}}else if(empty)empty.remove();count.textContent=shown+' demo service'+(shown===1?'':'s');}
@@ -992,19 +1000,21 @@ window.USP_SUPABASE_CONFIG = {
   profile:['uspProfilePage'],
   listing:['uspListingPage'],
   admin:['uspAdminReports','uspSupportAdmin'],
-  marketplace:['categories','services']
+  marketplace:['categories','services','how','join']
  };
  const known=new Set(Object.keys(pages));
  function show(page,writeUrl){
   if(!known.has(page))page='marketplace';
   const allowed=new Set(pages[page]);
   [...main.children].forEach(el=>{el.classList.toggle('hidden',!allowed.has(el.id));});
-  // Hide the public landing hero and marketing sections on all dedicated pages.
+  // Show the complete public marketplace on Marketplace; hide it on account pages.
+  const hero=main.querySelector('.hero');
   if(page!=='marketplace'){
-   const hero=main.querySelector('.hero');if(hero)hero.classList.add('hidden');
+   if(hero)hero.classList.add('hidden');
    ['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
   }else{
-   const hero=main.querySelector('.hero');if(hero)hero.classList.add('hidden');
+   if(hero)hero.classList.remove('hidden');
+   ['how','join'].forEach(id=>$(id)?.classList.remove('hidden'));
   }
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
   document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
