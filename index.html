@@ -964,10 +964,18 @@ window.USP_SUPABASE_CONFIG = {
   }catch(error){target.textContent='Messages error: '+(error?.message||String(error));console.error('USP messages load failed:',error)}
  }
  async function loadReceivedOrders(){
-  const {data:{user}}=await sb.auth.getUser();if(!user)return;
-  const target=$('uspReceivedOrdersList');target.textContent='Loading orders…';
-  const {data,error}=await sb.from('orders').select('id,order_number,amount,final_price,status,delivery_deadline,delivered_at,created_at,quantity,warranty_days,services(title)').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(200);
-  if(error){target.textContent='Could not load received orders: '+error.message;return;}
+  const target=$('uspReceivedOrdersList');if(!target)return;
+  target.textContent='Connecting to your account…';
+  const timed=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out after 15 seconds.')),15000))]);
+  try{
+   const auth=await timed(sb.auth.getUser(),'Account session check');
+   if(auth.error)throw auth.error;
+   const user=auth.data?.user;
+   if(!user){target.textContent='Please log in again to view received orders.';return;}
+   target.textContent='Loading orders from database…';
+   const result=await timed(sb.from('orders').select('id,order_number,amount,final_price,status,delivery_deadline,delivered_at,created_at,quantity,warranty_days,services(title)').eq('seller_id',user.id).order('created_at',{ascending:false}).limit(200),'Received orders database query');
+   const {data,error}=result;
+   if(error)throw error;
   if(!data?.length){target.textContent='No received orders yet.';return;}
   target.innerHTML='';
   data.forEach(o=>{const card=document.createElement('div');card.className='my-service-item';const title=o.services?.title||'USP Service';card.innerHTML='<strong>'+safeHtml(title)+'</strong><small>'+safeHtml(o.order_number)+' · '+fmt(o.final_price||o.amount)+' · Quantity '+safeHtml(o.quantity||1)+'</small><p>Status: '+safeHtml(o.status)+' · Delivery deadline: '+safeHtml(o.delivery_deadline?new Date(o.delivery_deadline).toLocaleString():'Not set')+' · Warranty '+safeHtml(o.warranty_days||0)+' days</p>';
@@ -983,7 +991,8 @@ window.USP_SUPABASE_CONFIG = {
     const b=document.createElement('button');b.className='btn';b.style.marginTop='10px';b.textContent='Mark Delivered';b.onclick=async()=>{b.disabled=true;const {error}=await sb.rpc('usp_mark_order_delivered',{p_order_id:o.id});if(error){alert(error.message);b.disabled=false;return;}await loadReceivedOrders();};card.append(b);
    }
    target.append(card);
-  });
+   });
+  }catch(error){target.textContent='Received Orders error: '+(error?.message||String(error));console.error('USP received orders load failed:',error);}
  }
  async function loadWallet(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
@@ -1116,8 +1125,8 @@ window.USP_SUPABASE_CONFIG = {
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
   document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
   if(page==='wallet')window.uspRouteLoadWallet?.();
-  if(page==='orders')window.uspRouteLoadOrders?.();
-  if(page==='messages')window.uspRouteLoadMessages?.();
+  if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module is not ready. Please refresh the page.';}
+  if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module is not ready. Please refresh the page.';}
   window.scrollTo({top:0,behavior:'instant'});
  }
  function go(page){show(page,true);}
