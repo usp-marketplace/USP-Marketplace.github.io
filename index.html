@@ -649,7 +649,7 @@ window.USP_SUPABASE_CONFIG = {
  const el=id=>document.getElementById(id);
  let conversation=null,me=null,presenceChannel=null,onlinePeer=false;
  const safe=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- async async function openServiceDetail(card,sellerId,serviceId){
+ async function openServiceDetail(card,sellerId,serviceId){
   const detail=el('uspServiceDetail');detail.classList.remove('hidden');detail.style.display='flex';
   el('uspDetailTitle').textContent=card.querySelector('h3')?.textContent||'Service';
   el('uspDetailDescription').textContent=card.querySelector('.servicebody p')?.textContent||'';
@@ -769,11 +769,18 @@ window.USP_SUPABASE_CONFIG = {
   const observer=new MutationObserver(async()=>{
    const {data:{user}}=await sb.auth.getUser();
    grid.querySelectorAll('[data-live-service="true"]').forEach(card=>{
-    if(card.querySelector('[data-usp-chat]'))return;
     const seller=card.dataset.sellerId,service=card.dataset.serviceId;
     if(!seller||!service||seller===user?.id)return;
+    if(!card.dataset.detailClickBound){
+     card.dataset.detailClickBound='true';card.style.cursor='pointer';
+     card.addEventListener('click',e=>{
+      if(e.target.closest('button,a,input,textarea,select'))return;
+      openServiceDetail(card,seller,service);
+     });
+    }
+    if(card.querySelector('[data-usp-chat]'))return;
     const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent='ASK OFFER';b.style.marginTop='10px';
-    b.addEventListener('click',()=>openServiceDetail(card,seller,service));
+    b.addEventListener('click',e=>{e.stopPropagation();openServiceDetail(card,seller,service);});
     card.querySelector('.servicebody')?.append(b);
    });
   });
