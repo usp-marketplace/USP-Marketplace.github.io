@@ -584,6 +584,7 @@ window.USP_SUPABASE_CONFIG = {
     // Country-specific mobile formats where the national prefix and length are unambiguous.
     if(selectedCountry.iso2==='pk')valid=/^3[0-9]{9}$/.test(digits);
     if(selectedCountry.iso2==='ae')valid=/^(50|52|54|55|56|58)[0-9]{7}$/.test(digits);
+    if(selectedCountry.iso2==='in')valid=/^[6-9][0-9]{9}$/.test(digits);
     if(!valid){if(errorBox)errorBox.textContent='Invalid '+selectedCountry.name+' phone number. Enter the correct number of digits without the leading 0 or country code.';return false;}
     if(errorBox)errorBox.textContent='';
     return true;
@@ -593,6 +594,7 @@ window.USP_SUPABASE_CONFIG = {
     if(!validateSelectedPhone())return '';
     const digits=phoneInput.value.trim().replace(/\D/g,'');
     if(selectedCountry?.iso2==='pk')return '+92'+digits;
+    if(selectedCountry?.iso2==='in')return '+91'+digits;
     return phoneIti?.getNumber?.()||'';
    };
    phoneInput.addEventListener('input',()=>{validateSelectedPhone();if(typeof updateProfileHealth==='function')updateProfileHealth();});
