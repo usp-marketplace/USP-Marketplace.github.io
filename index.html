@@ -162,7 +162,7 @@
      <div class="profile-field"><label for="profileFullName">Full Name</label><input class="auth-input" id="profileFullName" maxlength="100" required placeholder="Your full name"></div>
      <div class="profile-field"><label for="profileUsername">Username</label><input class="auth-input" id="profileUsername" maxlength="30" placeholder="Choose a username"></div>
      <div class="profile-field"><label for="profileCountryPicker">Country</label><div style="position:relative"><input class="auth-input" id="profileCountryPicker" type="text" autocomplete="off" placeholder="Select or search your country" aria-haspopup="listbox" aria-expanded="false"><input id="profileCountry" type="hidden"><div id="profileCountryOptions" role="listbox" aria-label="Countries" style="display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:30;max-height:260px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:5px"></div></div><small class="muted">Select a country. Search is available in the country list (200+ countries and territories).</small></div>
-     <div class="profile-field"><label for="profilePhone">Phone Number</label><div style="display:flex;align-items:center;gap:9px"><span id="profilePhoneDialCode" style="flex:0 0 auto;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);font-weight:700;color:var(--text)">+—</span><input class="auth-input" id="profilePhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Select country first" style="min-width:0;flex:1" disabled></div><small id="profilePhoneHelp" class="muted">Select your country first. Enter the full national phone number without the country calling code.</small><small id="profilePhoneError" role="alert" style="display:block;color:#dc2626;margin-top:4px"></small></div>
+     <div class="profile-field"><label for="profilePhone">Phone Number</label><div style="display:flex;align-items:center;gap:9px"><span id="profilePhoneDialCode" style="flex:0 0 auto;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);font-weight:700;color:var(--text)">+—</span><input class="auth-input" id="profilePhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Select country first" style="min-width:0;flex:1;pointer-events:auto"></div><small id="profilePhoneHelp" class="muted">Select your country first. Enter the full national phone number without the country calling code.</small><small id="profilePhoneError" role="alert" style="display:block;color:#dc2626;margin-top:4px"></small></div>
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
      <div class="profile-field profile-field-full"><label>Account Security</label><button class="btn secondary" id="profileSecurityOpen" type="button" style="width:100%">Security &amp; Authentication →</button><small class="muted">Manage your password, email and Google Authenticator settings.</small></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
@@ -497,15 +497,30 @@ window.USP_SUPABASE_CONFIG = {
   const dialCode=document.getElementById('profilePhoneDialCode');
   const help=document.getElementById('profilePhoneHelp');
   const errorBox=document.getElementById('profilePhoneError');
-  if(!countryInput||!phoneInput||!window.intlTelInput)return;
+  if(!countryInput||!phoneInput||!countryHidden||!options||!dialCode)return;
   try{
    if(window.uspPhoneIti){window.uspPhoneIti.destroy();window.uspPhoneIti=null;}
-   const phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,showFlags:false,allowDropdown:false,autoPlaceholder:'off',formatAsYouType:false,strictMode:true});
-   const phoneWrapper=phoneInput.closest('.iti');
-   if(phoneWrapper){const internalCountry=phoneWrapper.querySelector('.iti__country-container');if(internalCountry)internalCountry.style.display='none';phoneWrapper.style.width='100%';}
-   window.uspPhoneIti=phoneIti;
-   window.uspPhoneUtilsPromise=window.intlTelInput.attachUtils?window.intlTelInput.attachUtils(()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')).then(()=>true).catch(err=>{console.warn('USP phone validation utilities unavailable:',err);return false;}):Promise.resolve(false);
-   const countries=window.intlTelInput.getCountryData();
+   phoneInput.disabled=true;
+   phoneInput.removeAttribute('readonly');
+   phoneInput.style.pointerEvents='auto';
+   phoneInput.style.position='relative';
+   let phoneIti=null;
+   if(window.intlTelInput){
+    phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,showFlags:false,allowDropdown:false,autoPlaceholder:'off',formatAsYouType:false,strictMode:false});
+    const generatedWrapper=phoneInput.closest('.iti');
+    if(generatedWrapper){
+     generatedWrapper.parentNode.insertBefore(phoneInput,generatedWrapper);
+     generatedWrapper.remove();
+    }
+    window.uspPhoneIti=phoneIti;
+    window.uspPhoneUtilsPromise=window.intlTelInput.attachUtils
+     ?window.intlTelInput.attachUtils(()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')).then(()=>true).catch(err=>{console.warn('USP phone validation utilities unavailable:',err);return false;})
+     :Promise.resolve(false);
+   }else{
+    window.uspPhoneIti=null;
+    window.uspPhoneUtilsPromise=Promise.resolve(false);
+   }
+   const countries=window.intlTelInput?.getCountryData?.()||[];
    let selectedCountry=null;
    const closeOptions=()=>{options.style.display='none';countryInput.setAttribute('aria-expanded','false');};
    const renderOptions=(query='')=>{
@@ -523,16 +538,26 @@ window.USP_SUPABASE_CONFIG = {
      item.addEventListener('click',()=>chooseCountry(c));
      options.appendChild(item);
     });
-    if(!matches.length){const empty=document.createElement('div');empty.textContent='No country found';empty.style.cssText='padding:12px;color:var(--muted)';options.appendChild(empty);}
+    if(!matches.length){const empty=document.createElement('div');empty.textContent=countries.length?'No country found':'Country list is temporarily unavailable. Refresh and try again.';empty.style.cssText='padding:12px;color:var(--muted)';options.appendChild(empty);}
     options.style.display='block';countryInput.setAttribute('aria-expanded','true');
    };
    const chooseCountry=c=>{
-    selectedCountry=c;countryHidden.value=c.name;countryInput.value=c.name;dialCode.textContent='+'+c.dialCode;
-    phoneIti.setCountry(c.iso2);phoneInput.disabled=false;phoneInput.removeAttribute('disabled');
-    phoneInput.placeholder='Enter your phone number';phoneInput.style.cursor='text';phoneInput.tabIndex=0;
+    selectedCountry=c;
+    countryHidden.value=c.name;
+    countryInput.value=c.name;
+    dialCode.textContent='+'+c.dialCode;
+    phoneInput.disabled=false;
+    phoneInput.removeAttribute('disabled');
+    phoneInput.placeholder='Enter your phone number';
+    phoneInput.style.cursor='text';
+    phoneInput.style.pointerEvents='auto';
+    phoneInput.tabIndex=0;
+    if(phoneIti){try{phoneIti.setCountry(c.iso2);}catch(err){console.warn('Could not set phone validation country:',err);}}
     help.textContent='Enter the phone number without the country code. The number will be checked using your selected country.';
     if(errorBox)errorBox.textContent='';
-    closeOptions();if(typeof updateProfileHealth==='function')updateProfileHealth();
+    closeOptions();
+    phoneInput.focus();
+    if(typeof updateProfileHealth==='function')updateProfileHealth();
    };
    countryInput.addEventListener('focus',()=>renderOptions(countryInput.value===selectedCountry?.name?'':countryInput.value));
    countryInput.addEventListener('click',()=>renderOptions(countryInput.value===selectedCountry?.name?'':countryInput.value));
@@ -544,15 +569,22 @@ window.USP_SUPABASE_CONFIG = {
    });
    document.addEventListener('click',e=>{if(!countryInput.parentElement.contains(e.target))closeOptions();});
    phoneInput.addEventListener('input',()=>{if(errorBox)errorBox.textContent='';if(typeof updateProfileHealth==='function')updateProfileHealth();});
-   if(savedPhone&&/^\+/.test(savedPhone)){
-    phoneIti.setNumber(savedPhone);
-    const detected=phoneIti.getSelectedCountryData();
-    if(detected?.iso2){const match=countries.find(c=>c.iso2===detected.iso2);if(match)chooseCountry(match);phoneIti.setNumber(savedPhone);}
+   if(savedPhone&&/^\\+/.test(savedPhone)&&phoneIti){
+    try{
+     phoneIti.setNumber(savedPhone);
+     const detected=phoneIti.getSelectedCountryData();
+     const match=countries.find(c=>c.iso2===detected?.iso2);
+     if(match){chooseCountry(match);phoneInput.value=phoneIti.getNumber().replace(/^\\+?\\d+/,'');}
+    }catch(err){console.warn('Could not restore saved phone number:',err);}
    }else{
-    selectedCountry=null;countryHidden.value='';countryInput.value='';countryInput.placeholder='Select your country';dialCode.textContent='+—';phoneInput.disabled=true;phoneInput.placeholder='Select country first';
+    selectedCountry=null;countryHidden.value='';countryInput.value='';countryInput.placeholder='Select or search your country';dialCode.textContent='+—';phoneInput.disabled=true;phoneInput.placeholder='Select country first';
+    help.textContent='Select your country first, then enter your phone number without the country calling code.';
    }
   }catch(e){
-   if(errorBox)errorBox.textContent='Country list could not load. Please refresh the page and try again.';
+   phoneInput.disabled=false;
+   phoneInput.placeholder='Enter your phone number';
+   phoneInput.style.pointerEvents='auto';
+   if(errorBox)errorBox.textContent='Phone number setup issue. You can still select a country and enter your number; please refresh if validation does not work.';
    console.error('USP phone selector:',e);
   }
  }
