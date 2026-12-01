@@ -601,13 +601,26 @@ window.USP_SUPABASE_CONFIG = {
    window.uspPhoneUtilsPromise?.then(ready=>{if(ready&&phoneInput.value.trim())validateSelectedPhone();});
    phoneInput.addEventListener('input',()=>{validateSelectedPhone();if(typeof updateProfileHealth==='function')(window.updateProfileHealth && window.updateProfileHealth());});
    phoneInput.addEventListener('blur',()=>{if(phoneInput.value.trim())validateSelectedPhone();});
-   if(savedPhone&&/^\\+/.test(savedPhone)&&phoneIti){
-    try{
-     phoneIti.setNumber(savedPhone);
-     const detected=phoneIti.getSelectedCountryData();
-     const match=countries.find(c=>c.iso2===detected?.iso2);
-     if(match){chooseCountry(match);phoneInput.value=phoneIti.getNumber().replace(/^\\+?\\d+/,'');}
-    }catch(err){console.warn('Could not restore saved phone number:',err);}
+   let restoredCountry=countries.find(c=>c.name.toLowerCase()===String(savedCountry||'').trim().toLowerCase())||null;
+   let restoredPhone=null;
+   try{
+    await window.uspPhoneParserPromise;
+    const parser=window.uspPhoneParser;
+    if(savedPhone&&parser?.parsePhoneNumberFromString){
+     restoredPhone=parser.parsePhoneNumberFromString(String(savedPhone));
+     if(restoredPhone?.isValid()){
+      const phoneCountry=countries.find(c=>c.iso2.toLowerCase()===String(restoredPhone.country||'').toLowerCase());
+      if(phoneCountry)restoredCountry=phoneCountry;
+     }else restoredPhone=null;
+    }
+   }catch(err){console.warn('Could not parse saved phone number:',err);}
+   if(restoredCountry){
+    chooseCountry(restoredCountry);
+    if(restoredPhone)phoneInput.value=restoredPhone.nationalNumber;
+    else if(savedPhone&&phoneIti){
+     try{phoneIti.setNumber(savedPhone);const detected=phoneIti.getSelectedCountryData();if(detected?.iso2===restoredCountry.iso2){const parsed=window.uspPhoneParser?.parsePhoneNumberFromString(savedPhone);phoneInput.value=parsed?.nationalNumber||'';}}catch(err){console.warn('Could not restore saved phone number:',err);}
+    }
+    validateSelectedPhone();
    }else{
     selectedCountry=null;countryHidden.value='';countryInput.value='';countryInput.placeholder='Select or search your country';dialCode.textContent='';dialCode.style.display='none';phoneInput.disabled=true;phoneInput.placeholder='Enter your number';
     help.textContent='Select your country first, then enter your phone number without the country calling code.';
