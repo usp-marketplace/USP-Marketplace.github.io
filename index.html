@@ -1371,7 +1371,7 @@ window.USP_SUPABASE_CONFIG = {
   if($('uspAuthenticatorVerify'))$('uspAuthenticatorVerify').onclick=async()=>{
    const factorId=window.uspPendingTotpFactor,code=$('uspAuthenticatorCode')?.value.trim();
    if(!factorId){if(msg)msg.textContent='Please start setup again.';return;}
-   if(!/^\\d{6}$/.test(code||'')){if(msg)msg.textContent='Please enter the 6-digit code from Google Authenticator.';return;}
+   if(!/^[0-9]{6}$/.test(code||'')){if(msg)msg.textContent='Please enter the 6-digit code from Google Authenticator.';return;}
    const btn=$('uspAuthenticatorVerify');btn.disabled=true;if(msg)msg.textContent='Verifying code…';
    try{
     const {data:challenge,error:challengeError}=await securityClient.auth.mfa.challenge({factorId});
