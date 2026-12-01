@@ -167,6 +167,31 @@
 #uspLaunchpad .usp-activity-head{border-bottom:1px solid rgba(40,120,65,.14)}
 @media(max-width:520px){#uspAccountMenu{width:min(350px,calc(100vw - 24px))!important;padding:12px!important}#uspAccountMenu button{min-height:58px!important;font-size:15px!important}#uspLaunchpad .usp-launch-item{min-height:112px!important}#uspLaunchpad .usp-launch-item small{font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){#uspAccountMenu button{animation:none!important;opacity:1!important}#uspLaunchpad .usp-launch-item{transition:none!important}}
+</style><style id="usp-dashboard-responsive-fit">
+/* Fit all dashboard shortcuts without horizontal page scrolling */
+#uspLaunchpad,#uspLaunchpad .usp-hub-layout,#uspLaunchpad .usp-hub-center{box-sizing:border-box;min-width:0;max-width:100%}
+#uspLaunchpad{overflow-x:clip!important;padding:20px 0 26px!important}
+#uspLaunchpad .usp-hub-layout{width:100%;grid-template-columns:minmax(150px,.72fr) minmax(0,2.2fr) minmax(150px,.72fr)!important;gap:14px!important;align-items:start}
+#uspLaunchpad .usp-hub-center{padding:14px!important;min-width:0!important;overflow:hidden}
+#uspLaunchpad .usp-launch-grid{width:100%!important;min-width:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:9px!important}
+#uspLaunchpad .usp-launch-item,#uspLaunchpad .usp-launch-grid .launch-dashboard,#uspLaunchpad .usp-launch-grid .launch-profile,#uspLaunchpad .usp-launch-grid .launch-wallet,#uspLaunchpad .usp-launch-grid .launch-messages,#uspLaunchpad .usp-launch-grid .launch-listing,#uspLaunchpad .usp-launch-grid .launch-orders,#uspLaunchpad .usp-launch-grid .launch-payments,#uspLaunchpad .usp-launch-grid .launch-support{min-width:0!important;min-height:88px!important;height:auto!important;padding:9px 5px!important;gap:6px!important;border-radius:15px!important}
+#uspLaunchpad .usp-launch-icon{width:36px!important;height:36px!important;font-size:21px!important}
+#uspLaunchpad .usp-launch-item small{font-size:12px!important;line-height:1.2!important;overflow-wrap:anywhere}
+@media(max-width:1100px){
+ #uspLaunchpad .usp-hub-layout{grid-template-columns:minmax(0,1fr)!important;max-width:850px!important;margin-inline:auto!important}
+ #uspLaunchpad .usp-side-left,#uspLaunchpad .usp-side-right{display:none!important}
+ #uspLaunchpad .usp-hub-center{grid-column:1!important;grid-row:1!important}
+}
+@media(max-width:650px){
+ #uspLaunchpad{padding:12px 0 20px!important}
+ #uspLaunchpad .usp-hub-layout{width:100%!important;gap:0!important}
+ #uspLaunchpad .usp-hub-center{padding:10px!important;border-radius:16px!important}
+ #uspLaunchpad .usp-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #uspLaunchpad .usp-launch-item,#uspLaunchpad .usp-launch-grid .launch-dashboard,#uspLaunchpad .usp-launch-grid .launch-profile,#uspLaunchpad .usp-launch-grid .launch-wallet,#uspLaunchpad .usp-launch-grid .launch-messages,#uspLaunchpad .usp-launch-grid .launch-listing,#uspLaunchpad .usp-launch-grid .launch-orders,#uspLaunchpad .usp-launch-grid .launch-payments,#uspLaunchpad .usp-launch-grid .launch-support{min-height:76px!important;padding:7px 4px!important;gap:4px!important}
+ #uspLaunchpad .usp-launch-icon{width:31px!important;height:31px!important;font-size:19px!important}
+ #uspLaunchpad .usp-launch-item small{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){#uspLaunchpad .usp-launch-item{transition:none!important}}
 </style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
