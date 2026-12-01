@@ -162,7 +162,7 @@
      <div class="profile-field"><label for="profileFullName">Full Name</label><input class="auth-input" id="profileFullName" maxlength="100" required placeholder="Your full name"></div>
      <div class="profile-field"><label for="profileUsername">Username</label><input class="auth-input" id="profileUsername" maxlength="30" placeholder="Choose a username"></div>
      <div class="profile-field"><label for="profileCountryPicker">Country</label><div style="position:relative"><input class="auth-input" id="profileCountryPicker" type="text" autocomplete="off" placeholder="Select or search your country" aria-haspopup="listbox" aria-expanded="false"><input id="profileCountry" type="hidden"><div id="profileCountryOptions" role="listbox" aria-label="Countries" style="display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:30;max-height:260px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:5px"></div></div><small class="muted">Select a country. Search is available in the country list (200+ countries and territories).</small></div>
-     <div class="profile-field"><label for="profilePhone">Phone Number</label><div style="display:flex;align-items:stretch;width:100%;gap:0"><div id="profilePhoneDialCode" aria-hidden="true" style="display:flex !important;visibility:visible !important;opacity:1 !important;align-items:center;justify-content:center;min-width:68px;flex:0 0 68px;padding:0 12px;border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:var(--surface2);font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;position:relative;z-index:5">+—</div><input class="auth-input" id="profilePhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Select country first" style="width:100%;min-width:0;flex:1;border-radius:0 12px 12px 0;pointer-events:auto"></div><small id="profilePhoneHelp" class="muted">Select your country first. Enter the full national phone number without the country calling code.</small><small id="profilePhoneError" role="alert" style="display:block;color:#dc2626;margin-top:4px"></small></div>
+     <div class="profile-field"><label for="profilePhone">Phone Number</label><div id="profilePhoneWrap" style="position:relative;width:100%"><div id="profilePhoneDialCode" aria-hidden="true" style="display:none;position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:4;align-items:center;justify-content:flex-start;min-width:48px;padding-right:10px;border-right:1px solid var(--line);font-size:16px;font-weight:800;color:var(--text);white-space:nowrap;pointer-events:none">+—</div><input class="auth-input" id="profilePhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Enter your number" style="width:100%;min-width:0;padding-left:76px;pointer-events:auto"></div><small id="profilePhoneHelp" class="muted">Select your country first. Enter the full national phone number without the country calling code.</small><small id="profilePhoneError" role="alert" style="display:block;color:#dc2626;margin-top:4px"></small></div>
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
      <div class="profile-field profile-field-full"><label>Account Security</label><button class="btn secondary" id="profileSecurityOpen" type="button" style="width:100%">Security &amp; Authentication →</button><small class="muted">Manage your password, email and Google Authenticator settings.</small></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
@@ -545,7 +545,7 @@ window.USP_SUPABASE_CONFIG = {
     selectedCountry=c;
     countryHidden.value=c.name;
     countryInput.value=c.name;
-    dialCode.textContent='+'+String(c.dialCode);dialCode.style.setProperty('display','flex','important');dialCode.style.setProperty('visibility','visible','important');dialCode.style.setProperty('opacity','1','important');
+    dialCode.textContent='+'+String(c.dialCode);dialCode.style.display='flex';dialCode.style.visibility='visible';dialCode.style.opacity='1';phoneInput.style.paddingLeft=(String(c.dialCode).length>3? '88px':'76px');
     phoneInput.disabled=false;
     phoneInput.removeAttribute('disabled');
     phoneInput.placeholder='Enter your number';
@@ -577,7 +577,7 @@ window.USP_SUPABASE_CONFIG = {
      if(match){chooseCountry(match);phoneInput.value=phoneIti.getNumber().replace(/^\\+?\\d+/,'');}
     }catch(err){console.warn('Could not restore saved phone number:',err);}
    }else{
-    selectedCountry=null;countryHidden.value='';countryInput.value='';countryInput.placeholder='Select or search your country';dialCode.textContent='+—';dialCode.style.display='flex';phoneInput.disabled=true;phoneInput.placeholder='Select country first';
+    selectedCountry=null;countryHidden.value='';countryInput.value='';countryInput.placeholder='Select or search your country';dialCode.textContent='';dialCode.style.display='none';phoneInput.disabled=true;phoneInput.placeholder='Enter your number';
     help.textContent='Select your country first, then enter your phone number without the country calling code.';
    }
   }catch(e){
