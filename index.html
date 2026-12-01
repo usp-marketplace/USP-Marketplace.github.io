@@ -630,6 +630,54 @@ html[data-theme="dark"] #uspLaunchpad .usp-activity,html[data-theme="dark"] #usp
 @media(max-width:680px){#uspLaunchpad{width:calc(100% - 24px)!important;padding:22px 0 34px!important}#uspLaunchpad>.usp-hub-layout{grid-template-columns:1fr!important;gap:13px!important}#uspLaunchpad>.usp-hub-layout:before{font-size:22px!important;padding-bottom:3px!important}#uspLaunchpad .usp-side-left,#uspLaunchpad .usp-hub-center,#uspLaunchpad .usp-side-right{grid-column:1!important;grid-row:auto!important}#uspLaunchpad .usp-side-right{display:flex!important}#uspLaunchpad .usp-hub-center{padding:13px!important}#uspLaunchpad .usp-launch-item{min-height:86px!important}#uspLaunchpad .usp-launch-center{min-height:84px!important}#uspLaunchpad .usp-launch-center svg{width:100px!important}}
 </style>
 
+
+<style id="usp-premium-luxury-dashboard">
+/* USP Premium Dark + Luxury Glass dashboard — keeps day/night theme support */
+#uspLaunchpad{position:relative;isolation:isolate;width:min(1380px,calc(100% - 40px))!important;margin:0 auto!important;padding:34px 0 54px!important;overflow:hidden!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 35%,rgba(88,112,255,.13),transparent 52%),transparent!important}
+#uspLaunchpad:before{content:"";position:absolute;z-index:-1;inset:12px -30px 0;border-radius:38px;background:radial-gradient(circle at 12% 8%,rgba(80,125,255,.12),transparent 27%),radial-gradient(circle at 88% 82%,rgba(145,88,255,.10),transparent 28%);pointer-events:none}
+#uspLaunchpad>.usp-hub-layout{display:grid!important;grid-template-columns:minmax(225px,.82fr) minmax(390px,1.45fr) minmax(225px,.82fr)!important;gap:20px!important;align-items:stretch!important}
+#uspLaunchpad>.usp-hub-layout:before{padding:5px 4px 13px!important;font-size:clamp(25px,2.5vw,34px)!important;line-height:1.25!important;letter-spacing:-1px!important;font-weight:850!important;background:linear-gradient(100deg,#668dff,#a58bff 58%,#54c9df);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#uspLaunchpad .usp-side{gap:18px!important}
+#uspLaunchpad .usp-panel,#uspLaunchpad .usp-promo,#uspLaunchpad .usp-hub-center{position:relative!important;border:1px solid rgba(125,151,220,.28)!important;border-radius:23px!important;background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(237,243,255,.52))!important;box-shadow:0 18px 48px rgba(42,68,130,.12),inset 0 1px 0 rgba(255,255,255,.8)!important;backdrop-filter:blur(20px) saturate(145%)!important;-webkit-backdrop-filter:blur(20px) saturate(145%)!important;overflow:hidden!important}
+#uspLaunchpad .usp-panel:before,#uspLaunchpad .usp-hub-center:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);pointer-events:none}
+#uspLaunchpad .usp-welcome{padding:23px 21px!important;background:linear-gradient(125deg,#263b78,#465fc0 60%,#6c65c9)!important;position:relative!important;overflow:hidden!important}
+#uspLaunchpad .usp-welcome:after{content:"";display:block!important;position:absolute;right:-36px;top:-58px;width:160px;height:160px;border:1px solid rgba(255,255,255,.17);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.045),0 0 0 38px rgba(255,255,255,.035)}
+#uspLaunchpad .usp-welcome h2{font-size:22px!important;letter-spacing:-.5px!important;color:#fff!important}
+#uspLaunchpad .usp-welcome p{color:#e2e9ff!important;font-size:13px!important}
+#uspLaunchpad .usp-stat{padding:16px 18px!important;border-top:1px solid rgba(125,151,220,.16)!important}
+#uspLaunchpad .usp-stat-icon,#uspLaunchpad .usp-activity-icon{width:43px!important;height:43px!important;flex:0 0 43px!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(102,139,255,.16),rgba(160,135,255,.12))!important;color:#5576dc!important;font-size:20px!important}
+#uspLaunchpad .usp-stat strong{font-size:23px!important;font-weight:850!important}
+#uspLaunchpad .usp-stat small{font-size:12px!important;letter-spacing:.15px!important}
+#uspLaunchpad .usp-promo{padding:18px 19px!important;background:linear-gradient(130deg,rgba(73,105,207,.94),rgba(104,83,190,.94))!important;border-color:rgba(255,255,255,.2)!important;box-shadow:0 16px 34px rgba(71,82,173,.2)!important}
+#uspLaunchpad .usp-promo strong{color:#fff!important;font-size:15px!important}
+#uspLaunchpad .usp-promo p{color:#e8eaff!important;font-size:12px!important}
+#uspLaunchpad .usp-hub-center{padding:20px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+#uspLaunchpad .usp-launch-grid{width:100%!important;gap:12px!important}
+#uspLaunchpad .usp-launch-item{min-height:102px!important;border:1px solid rgba(117,143,211,.3)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(238,243,255,.54))!important;color:var(--text)!important;box-shadow:0 7px 20px rgba(43,65,120,.07),inset 0 1px 0 rgba(255,255,255,.85)!important;transition:transform .22s,border-color .22s,box-shadow .22s!important}
+#uspLaunchpad .usp-launch-item:hover{transform:translateY(-4px)!important;border-color:rgba(100,126,235,.72)!important;box-shadow:0 14px 28px rgba(64,91,177,.17),0 0 0 3px rgba(100,126,235,.08)!important;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(231,238,255,.82))!important}
+#uspLaunchpad .usp-launch-icon{width:43px!important;height:43px!important;border-radius:14px!important;background:linear-gradient(145deg,#e4eaff,#f0e8ff)!important;color:#536ed0!important;font-size:23px!important}
+#uspLaunchpad .usp-launch-item small{font-size:12px!important;font-weight:800!important;letter-spacing:.1px!important}
+#uspLaunchpad .usp-launch-center{background:radial-gradient(circle at 50% 25%,rgba(116,142,255,.18),rgba(109,94,200,.08) 62%,rgba(255,255,255,.18))!important;border:1px solid rgba(119,143,222,.24)!important;border-radius:20px!important;min-height:112px!important}
+#uspLaunchpad .usp-launch-center svg{filter:drop-shadow(0 7px 10px rgba(62,83,164,.22))!important}
+#uspLaunchpad .usp-activity-head{padding:18px 19px 13px!important;font-size:15px!important;font-weight:850!important;border-color:rgba(125,151,220,.2)!important}
+#uspLaunchpad .usp-activity{padding:15px 17px!important;border-color:rgba(125,151,220,.16)!important}
+#uspLaunchpad .usp-activity strong{font-size:13px!important;font-weight:800!important}
+#uspLaunchpad .usp-activity small{font-size:11px!important}
+[data-theme="dark"] #uspLaunchpad{background:radial-gradient(ellipse at 50% 35%,rgba(73,93,218,.18),transparent 55%),transparent!important}
+[data-theme="dark"] #uspLaunchpad>.usp-hub-layout:before{background:linear-gradient(100deg,#91b2ff,#c1a4ff 58%,#6de0ec);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+[data-theme="dark"] #uspLaunchpad .usp-panel,[data-theme="dark"] #uspLaunchpad .usp-hub-center{background:linear-gradient(145deg,rgba(25,36,65,.84),rgba(13,21,42,.76))!important;border-color:rgba(135,159,231,.22)!important;box-shadow:0 20px 52px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.07)!important}
+[data-theme="dark"] #uspLaunchpad .usp-stat{border-color:rgba(135,159,231,.15)!important}
+[data-theme="dark"] #uspLaunchpad .usp-stat-icon,[data-theme="dark"] #uspLaunchpad .usp-activity-icon{background:linear-gradient(145deg,rgba(93,127,231,.25),rgba(145,105,225,.19))!important;color:#a9bcff!important}
+[data-theme="dark"] #uspLaunchpad .usp-launch-item{background:linear-gradient(145deg,rgba(37,52,88,.9),rgba(20,31,58,.88))!important;border-color:rgba(135,159,231,.24)!important;color:#f1f4ff!important;box-shadow:0 8px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)!important}
+[data-theme="dark"] #uspLaunchpad .usp-launch-item:hover{background:linear-gradient(145deg,rgba(53,71,119,.96),rgba(30,43,79,.96))!important;border-color:rgba(144,165,255,.65)!important;box-shadow:0 14px 30px rgba(0,0,0,.3),0 0 0 3px rgba(118,139,255,.1)!important}
+[data-theme="dark"] #uspLaunchpad .usp-launch-icon{background:linear-gradient(145deg,#293f70,#3b356d)!important;color:#c5d2ff!important}
+[data-theme="dark"] #uspLaunchpad .usp-launch-center{background:radial-gradient(circle at 50% 25%,rgba(105,126,255,.2),rgba(92,73,165,.12) 62%,rgba(20,30,57,.2))!important;border-color:rgba(135,159,231,.2)!important}
+[data-theme="dark"] #uspLaunchpad .usp-activity-head,[data-theme="dark"] #uspLaunchpad .usp-activity{border-color:rgba(135,159,231,.15)!important}
+@media(max-width:980px){#uspLaunchpad>.usp-hub-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)!important}}
+@media(max-width:680px){#uspLaunchpad{width:calc(100% - 24px)!important;padding:23px 0 36px!important}#uspLaunchpad>.usp-hub-layout{grid-template-columns:1fr!important;gap:14px!important}#uspLaunchpad .usp-hub-center{padding:14px!important}#uspLaunchpad .usp-launch-item{min-height:92px!important}#uspLaunchpad .usp-launch-grid{gap:10px!important}}
+@media(prefers-reduced-motion:reduce){#uspLaunchpad .usp-launch-item{transition:none!important}}
+</style>
+
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
