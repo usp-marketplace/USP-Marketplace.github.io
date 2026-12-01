@@ -541,11 +541,13 @@ window.USP_SUPABASE_CONFIG = {
     if(!matches.length){const empty=document.createElement('div');empty.textContent=countries.length?'No country found':'Country list is temporarily unavailable. Refresh and try again.';empty.style.cssText='padding:12px;color:var(--muted)';options.appendChild(empty);}
     options.style.display='block';countryInput.setAttribute('aria-expanded','true');
    };
+   const syncPhoneDialCode=c=>{if(!c)return;const code='+'+String(c.dialCode||'');dialCode.textContent=code;dialCode.style.setProperty('display','flex','important');dialCode.style.setProperty('visibility','visible','important');dialCode.style.setProperty('opacity','1','important');dialCode.style.setProperty('z-index','10','important');phoneInput.style.setProperty('padding-left',String(c.dialCode||'').length>3?'92px':'78px','important');phoneInput.placeholder=code+'  Enter your number';phoneInput.disabled=false;phoneInput.removeAttribute('disabled');phoneInput.style.setProperty('pointer-events','auto','important');};
+   const countryObserver=new MutationObserver(()=>{const match=countries.find(c=>c.name===countryHidden.value);if(match){selectedCountry=match;syncPhoneDialCode(match);}});countryObserver.observe(countryHidden,{attributes:true,attributeFilter:['value']});
    const chooseCountry=c=>{
     selectedCountry=c;
+    syncPhoneDialCode(c);
     countryHidden.value=c.name;
     countryInput.value=c.name;
-    dialCode.textContent='+'+String(c.dialCode);dialCode.style.display='flex';dialCode.style.visibility='visible';dialCode.style.opacity='1';phoneInput.style.paddingLeft=(String(c.dialCode).length>3? '88px':'76px');
     phoneInput.disabled=false;
     phoneInput.removeAttribute('disabled');
     phoneInput.placeholder='Enter your number';
@@ -568,6 +570,7 @@ window.USP_SUPABASE_CONFIG = {
     if(e.key==='ArrowDown'&&options.style.display!=='block')renderOptions(countryInput.value);
    });
    document.addEventListener('click',e=>{if(!countryInput.parentElement.contains(e.target))closeOptions();});
+   countryHidden.addEventListener('change',()=>{const match=countries.find(c=>c.name===countryHidden.value);if(match){selectedCountry=match;syncPhoneDialCode(match);}});
    phoneInput.addEventListener('input',()=>{if(errorBox)errorBox.textContent='';if(typeof updateProfileHealth==='function')updateProfileHealth();});
    if(savedPhone&&/^\\+/.test(savedPhone)&&phoneIti){
     try{
