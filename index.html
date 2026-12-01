@@ -897,16 +897,6 @@ window.USP_SUPABASE_CONFIG = {
  // Seller inbox and admin support-chat inbox: visible only to the signed-in authorized account.
  async function addConversationInboxes(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
-  const {data:profile}=await sb.from('profiles').select('account_type').eq('id',user.id).maybeSingle();
-  if(profile?.account_type==='seller'){
-   const section=document.createElement('section');section.className='wrap step';section.style.marginTop='20px';
-   section.innerHTML='<span class="stepnum">SELLER TOOLS</span><h3>Buyer Chat Inbox</h3><div id="uspSellerChatInbox">Loading…</div>';
-   const inboxPage=el('uspMessagesPage');inboxPage?.append(section);
-   const {data:rows,error}=await sb.from('usp_conversations').select('id,subject,updated_at,buyer_id').eq('seller_id',user.id).eq('kind','buyer_seller').order('updated_at',{ascending:false}).limit(50);
-   const target=el('uspSellerChatInbox');if(error){target.textContent=error.message;return}
-   target.innerHTML=rows?.length?'':'No buyer chats yet.';
-   (rows||[]).forEach(row=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.style.margin='5px';b.textContent='Open buyer chat · '+row.buyer_id.slice(0,8);b.addEventListener('click',()=>{window.uspExistingConversationId=row.id;openChat('buyer_seller',null,null)});target.append(b)});
-  }
   const {data:admin}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(admin){
    const panel=document.createElement('section');panel.className='wrap step';panel.style.marginTop='20px';
