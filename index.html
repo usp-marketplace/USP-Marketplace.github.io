@@ -161,8 +161,7 @@
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
      <div class="profile-field"><label>Account Security</label><button class="btn secondary" id="profilePasswordOpen" type="button" style="width:100%">Change Password</button></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
-     <div class="profile-field"><label for="profileAvatar">Profile Picture</label><input class="auth-input" id="profileAvatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
-     <div class="profile-field profile-field-full"><label for="profileRole">Account type</label><select class="auth-input" id="profileRole"><option value="buyer">Buy services</option><option value="seller">Sell my services</option></select></div>
+     <div class="profile-field"><label>Profile Picture</label><div style="display:flex;align-items:center;gap:14px"><img id="profileAvatarPreview" alt="Your profile picture" src="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;background:#eef1f5;border:1px solid #d8dee8"><label class="btn secondary" for="profileAvatar" style="cursor:pointer;margin:0">Change Profile Picture</label></div><input class="auth-input" id="profileAvatar" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"><small class="muted">JPG, PNG or WEBP · maximum 5 MB</small></div>
      <button class="btn auth-submit profile-field-full" id="profileSave" type="submit">Save profile</button>
      <p class="auth-message profile-field-full" id="profileMessage" aria-live="polite"></p>
     </div>
@@ -463,7 +462,7 @@ window.USP_SUPABASE_CONFIG = {
     document.getElementById('profileCountry').value=profile.country||'';
     document.getElementById('profilePhone').value=user.user_metadata?.phone_number||'';
     document.getElementById('profileEmail').value=user.email||'';
-    document.getElementById('profileRole').value=profile.account_type||'buyer';
+    window.uspAccountType=profile.account_type||'buyer';
     updateRoleUI(profile.account_type||'buyer');
     msg.textContent='';
    }catch(err){msg.textContent='Could not load profile: '+(err.message||'Please refresh and try again.');}
@@ -479,7 +478,7 @@ window.USP_SUPABASE_CONFIG = {
    }
    serviceForm.onsubmit=async e=>{
     e.preventDefault();
-    if(document.getElementById('profileRole').value!=='seller'){serviceMsg.textContent='Switch your account to Seller to publish a service.';return;}
+    if((window.uspAccountType||'buyer')!=='seller'){serviceMsg.textContent='Seller accounts can publish services. Please contact USP support if your account type needs changing.';return;}
     const publish=document.getElementById('servicePublish');publish.disabled=true;publish.textContent='Publishing…';serviceMsg.textContent='';
     const deliveryValue=Number(document.getElementById('serviceDelivery').value);const deliveryUnit=document.getElementById('serviceDeliveryUnit').value;const deliveryMinutes=deliveryValue*(deliveryUnit==='hours'?60:1440);const files=[...document.getElementById('serviceImages').files];
     if(!files.length||files.length>3){serviceMsg.textContent='Upload at least 1 and maximum 3 images.';return;}
@@ -497,13 +496,13 @@ window.USP_SUPABASE_CONFIG = {
    await refreshMyServices();
    form.onsubmit=async e=>{
     e.preventDefault();const save=document.getElementById('profileSave');save.disabled=true;save.textContent='Saving…';msg.textContent='';
-    const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null,account_type:document.getElementById('profileRole').value};
+    const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null};
     try{
      const {error}=await client.from('profiles').upsert(payload,{onConflict:'id'});
      if(error)throw error;
      const {error:phoneError}=await client.auth.updateUser({data:{...(user.user_metadata||{}),phone_number:document.getElementById('profilePhone').value.trim()}});
      if(phoneError)throw phoneError;
-     updateRoleUI(payload.account_type);msg.textContent='Profile saved successfully.';
+     updateRoleUI(window.uspAccountType||'buyer');msg.textContent='Profile saved successfully.';
     }catch(err){msg.textContent='Save failed: '+(err.message||'Please try again.');}
     finally{save.disabled=false;save.textContent='Save profile';}
    };
@@ -577,7 +576,6 @@ window.USP_SUPABASE_CONFIG = {
    document.getElementById('workspaceThird').textContent=seller?'Manage orders':'My orders';
    const publishCard=document.getElementById('sellerPublishCard');if(publishCard)publishCard.classList.toggle('hidden',!seller);
  }
- document.getElementById('profileRole').addEventListener('change',e=>updateRoleUI(e.target.value));
  function open(next){overlay.classList.remove('hidden');setMode(next);document.getElementById('authEmail').focus();}
  document.querySelectorAll('[data-auth]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();open(el.dataset.auth);}));
  document.getElementById('authClose').addEventListener('click',()=>overlay.classList.add('hidden'));
@@ -958,10 +956,10 @@ window.USP_SUPABASE_CONFIG = {
    if(page==='messages'){ $('accountDashboard').classList.add('hidden');$('uspMessagesPage').classList.remove('hidden');await loadConversationList();$('uspMessagesPage').scrollIntoView({behavior:'smooth'});return;}
    if(page==='listing'){
     $('accountDashboard').classList.remove('hidden');
-    const role=$('profileRole')?.value||currentUser?.user_metadata?.account_type||'buyer';
+    const role=window.uspAccountType||currentUser?.user_metadata?.account_type||'buyer';
     updateRoleUI(role);
     const publishCard=$('sellerPublishCard');
-    if(role!=='seller'){publishCard?.classList.remove('hidden');$('serviceMessage').textContent='Switch your account type to Seller in Profile Settings before publishing a new service.';}
+    if(role!=='seller'){publishCard?.classList.remove('hidden');$('serviceMessage').textContent='Seller accounts can publish services. Please contact USP support if you need an account-type change.';}
     $('serviceForm').scrollIntoView({behavior:'smooth',block:'start'});return;
    }
    if(page==='profile'){ $('profileForm').scrollIntoView({behavior:'smooth'});return;}
@@ -1089,7 +1087,7 @@ window.USP_SUPABASE_CONFIG = {
   currentUser=user;if(!user)return;
   if(!new URLSearchParams(location.search).has('page'))window.uspNavigate?.('dashboard');
   ensureMenu();$('uspHamburger').classList.remove('hidden');$('uspProfileButton').classList.remove('hidden');
-  const {data:p}=await sb.from('profiles').select('date_of_birth,avatar_path,account_type').eq('id',user.id).maybeSingle();
+  const {data:p}=await sb.from('profiles').select('date_of_birth,avatar_path,account_type').eq('id',user.id).maybeSingle();window.uspAccountType=p?.account_type||'buyer';
   const adminReportsMenu=$('uspAdminReportsMenu'),adminWalletMenu=$('uspAdminWalletMenu');
   const {data:adminRecord,error:adminCheckError}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(adminCheckError){console.error('USP admin permission check failed:',adminCheckError.message);adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
@@ -1098,6 +1096,7 @@ window.USP_SUPABASE_CONFIG = {
   const listingItem=document.querySelector('#uspAccountMenu [data-page="listing"]'),ordersItem=document.querySelector('#uspAccountMenu [data-page="orders"]');
   if(p?.account_type==='buyer'){listingItem?.classList.add('hidden');ordersItem?.classList.add('hidden');}else{listingItem?.classList.remove('hidden');ordersItem?.classList.remove('hidden');}
   if(p?.date_of_birth&&$('profileDob'))$('profileDob').value=p.date_of_birth;
+   if(p?.avatar_path){const {data:avatarUrl}=sb.storage.from('usp-listing-images').getPublicUrl(p.avatar_path);if(avatarUrl?.publicUrl)$('profileAvatarPreview').src=avatarUrl.publicUrl;}
   $('profileForm').addEventListener('submit',async e=>{
    const dob=$('profileDob').value||null;
    const {error}=await sb.from('profiles').update({date_of_birth:dob}).eq('id',user.id);
@@ -1152,7 +1151,7 @@ window.USP_SUPABASE_CONFIG = {
    }
   });
   document.addEventListener('input',e=>{if(e.target?.id==='uspResetCode')e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
-  $('profileAvatar').addEventListener('change',async()=>{const file=$('profileAvatar').files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880){$('profileMessage').textContent='Use JPG, PNG or WEBP up to 5 MB.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+file.name.split('.').pop().toLowerCase();const {error}=await sb.storage.from('usp-listing-images').upload(path,file,{upsert:true,contentType:file.type});if(error){$('profileMessage').textContent=error.message;return;}const {error:pe}=await sb.from('profiles').update({avatar_path:path}).eq('id',user.id);$('profileMessage').textContent=pe?'Avatar saved to storage but profile update failed: '+pe.message:'Profile picture updated.';});
+  $('profileAvatar').addEventListener('change',async()=>{const file=$('profileAvatar').files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880){$('profileMessage').textContent='Use JPG, PNG or WEBP up to 5 MB.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+file.name.split('.').pop().toLowerCase();$('profileMessage').textContent='Uploading profile picture…';const {error}=await sb.storage.from('usp-listing-images').upload(path,file,{upsert:true,contentType:file.type});if(error){$('profileMessage').textContent=error.message;return;}const {error:pe}=await sb.from('profiles').update({avatar_path:path}).eq('id',user.id);if(pe){$('profileMessage').textContent='Avatar uploaded but profile update failed: '+pe.message;return;}const {data:avatarUrl}=sb.storage.from('usp-listing-images').getPublicUrl(path);if(avatarUrl?.publicUrl)$('profileAvatarPreview').src=avatarUrl.publicUrl;$('profileMessage').textContent='Profile picture updated successfully.';$('profileAvatar').value='';});
   const {data:admin}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(admin){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
   else{adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
@@ -1213,9 +1212,9 @@ window.USP_SUPABASE_CONFIG = {
   if(page==='listing'){
    const card=$('serviceForm')?.closest('.step');
    card?.classList.remove('hidden');
-   const role=$('profileRole')?.value||'buyer';
+   const role=window.uspAccountType||'buyer';
    const note=$('serviceMessage');
-   if(note&&role!=='seller')note.textContent='Your account is currently Buyer. Open Profile Settings, change Account type to Sell my services, and Save profile before publishing.';
+   if(note&&role!=='seller')note.textContent='Your account is currently Buyer. Seller accounts can publish services; contact USP support if you need an account-type change.';
    if(note&&role==='seller')note.textContent='';
   }
   [...main.children].forEach(el=>{el.classList.toggle('hidden',!allowed.has(el.id));});
