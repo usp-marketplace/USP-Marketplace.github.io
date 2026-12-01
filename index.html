@@ -1652,7 +1652,7 @@ async function initSellerLocations(){
    var states=sellerLocation.pk.provinces.slice();
    fillSelect('uspAppProvince',states.map(function(x){return {value:x,name:x};}),'Select province / territory');
   }else{
-   var states=csc.getStatesOfCountry(code)||[];
+   var states=(csc.State&&csc.State.getStatesOfCountry(code))||[];
    var stateOptions=states.map(function(x){return {value:x.isoCode,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);});
    stateOptions.push({value:'__not_listed__',name:'Other / Not listed'});
    fillSelect('uspAppProvince',stateOptions,'Select province / state');
@@ -1666,7 +1666,7 @@ async function initSellerLocations(){
    sellerLocation.districts=districts;
    fillSelect('uspAppDistrict',districts.map(function(x){return {value:x.district,name:x.district};}),'Select district');
   }else{
-   var cities=this.value==='__not_listed__'?[]:(csc.getCitiesOfState(el('uspAppCountry').value,this.value)||[]);sellerLocation.districts=cities;
+   var cities=this.value==='__not_listed__'?[]:((csc.City&&csc.City.getCitiesOfState(el('uspAppCountry').value,this.value))||[]);sellerLocation.districts=cities;
    var cityOptions=cities.map(function(x){return {value:x.name,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);});
    cityOptions.push({value:'__not_listed__',name:'Other / Not listed'});
    fillSelect('uspAppDistrict',cityOptions,'Select district / city');
