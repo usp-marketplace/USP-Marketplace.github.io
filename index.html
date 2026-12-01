@@ -65,7 +65,29 @@
 @media(max-width:1050px){.usp-hub-layout{grid-template-columns:1fr;max-width:760px;margin:auto}.usp-side-left{display:none}.usp-side-right{display:none}.usp-hub-center{min-height:580px}.usp-launch-grid{min-height:580px}}
 @media(max-width:650px){#uspLaunchpad{padding:20px 0 35px}.usp-hub-center{min-height:440px}.usp-hub-center:before{width:290px;height:290px}.usp-hub-center:after{width:230px;height:230px}.usp-launch-grid{min-height:440px;gap:2px}.usp-launch-item{width:min(25vw,94px);height:min(25vw,94px);border-width:3px;gap:2px}.usp-launch-icon{width:35px;height:35px;font-size:23px}.usp-launch-item small{font-size:10px}.usp-launch-center{width:min(43vw,164px);height:min(43vw,164px);padding:13px;border-width:5px}.usp-launch-center svg{width:115px;height:88px}}
 @media(max-width:380px){.usp-launch-item{width:23vw;height:23vw}.usp-hub-center{min-height:400px}.usp-launch-grid{min-height:400px}}
-</style></head>
+</style><style>
+/* USP modern marketplace dashboard refresh */
+#uspLaunchpad{min-height:calc(100vh - 76px);padding:34px 0 48px;background:var(--bg);color:var(--text);overflow:visible}
+.usp-hub-layout{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,2fr) minmax(220px,.85fr);gap:22px;align-items:stretch}
+.usp-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.usp-side-left,.usp-side-right{display:flex}
+.usp-panel{border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);backdrop-filter:none;overflow:hidden;color:var(--text)}
+.usp-welcome h2,.usp-welcome p,.usp-stat strong,.usp-stat small,.usp-activity strong,.usp-activity small{color:var(--text)}
+.usp-stat{border-top:1px solid var(--line)}
+.usp-stat-icon,.usp-activity-icon{background:var(--surface2);border-radius:14px}
+.usp-hub-center{position:relative;min-height:0;display:block;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:var(--shadow)}
+.usp-hub-center:before,.usp-hub-center:after{display:none}
+.usp-launch-grid{width:100%;max-width:none;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;gap:14px;align-items:stretch;justify-items:stretch}
+.usp-launch-center{display:none}
+.usp-launch-item,.usp-launch-grid .launch-dashboard,.usp-launch-grid .launch-profile,.usp-launch-grid .launch-wallet,.usp-launch-grid .launch-messages,.usp-launch-grid .launch-listing,.usp-launch-grid .launch-orders,.usp-launch-grid .launch-payments,.usp-launch-grid .launch-support{grid-column:auto;grid-row:auto;display:flex;width:100%;height:auto;min-height:116px;border:1px solid var(--line);border-radius:17px;padding:18px 12px;gap:10px;background:var(--surface2);box-shadow:none;color:var(--text);text-shadow:none;transition:transform .18s,border-color .18s,background .18s}
+.usp-launch-item:hover{transform:translateY(-3px);border-color:var(--accent);background:var(--surface)}
+.usp-launch-icon{width:44px;height:44px;border-radius:13px;background:var(--surface);display:grid;place-items:center;font-size:25px;color:var(--accent);text-shadow:none}
+.usp-launch-item small{font-size:14px;font-weight:800;color:var(--text)}
+.usp-promo{border-radius:18px;box-shadow:none}
+@media(max-width:1050px){.usp-hub-layout{grid-template-columns:1fr 1fr;max-width:900px;margin:auto}.usp-side-left,.usp-side-right{display:flex}.usp-hub-center{grid-column:1/-1;grid-row:1}.usp-side-left{grid-column:1;grid-row:2}.usp-side-right{grid-column:2;grid-row:2}}
+@media(max-width:650px){#uspLaunchpad{padding:18px 0 30px}.usp-hub-layout{grid-template-columns:1fr;gap:14px}.usp-hub-center{grid-column:1;grid-row:1;padding:14px}.usp-side-left{grid-column:1;grid-row:2}.usp-side-right{grid-column:1;grid-row:3}.usp-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.usp-launch-item,.usp-launch-grid .launch-dashboard,.usp-launch-grid .launch-profile,.usp-launch-grid .launch-wallet,.usp-launch-grid .launch-messages,.usp-launch-grid .launch-listing,.usp-launch-grid .launch-orders,.usp-launch-grid .launch-payments,.usp-launch-grid .launch-support{min-height:100px;padding:13px 8px;border-radius:15px}.usp-launch-icon{width:40px;height:40px;font-size:23px}.usp-launch-item small{font-size:12px}}
+</style>
+</head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
@@ -253,10 +275,52 @@ document.addEventListener('click',e=>{
  if(accountMenu&&!accountMenu.classList.contains('hidden')&&!accountMenu.contains(e.target)&&!accountToggle?.contains(e.target))accountMenu.classList.add('hidden');
 });
 window.addEventListener('resize',()=>{if(window.innerWidth>900){publicNavLinks.classList.remove('open');publicMenuToggle.setAttribute('aria-expanded','false');}});
-const input=document.getElementById('searchInput'), cards=[...document.querySelectorAll('.service')], count=document.getElementById('resultCount');
-function filterServices(term){let shown=0;const cards=[...document.querySelectorAll('.service')];cards.forEach(card=>{const match=(card.innerText+' '+card.dataset.category).toLowerCase().includes(term.toLowerCase());card.classList.toggle('hidden',!match);if(match)shown++;});let empty=document.getElementById('emptyResult');if(!shown){if(!empty){empty=document.createElement('div');empty.id='emptyResult';empty.className='empty';empty.textContent='No demo services match that search yet. Try another keyword.';document.getElementById('serviceGrid').appendChild(empty);}}else if(empty)empty.remove();count.textContent=shown+' demo service'+(shown===1?'':'s');}
-document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();filterServices(input.value);document.getElementById('services').scrollIntoView({behavior:'smooth'});});
-document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('click',()=>{input.value=link.dataset.filter;filterServices(link.dataset.filter);}));
+const input=document.getElementById('searchInput'), count=document.getElementById('resultCount');
+function filterServices(term){
+ const query=String(term||'').trim().toLowerCase();
+ const cards=[...document.querySelectorAll('#serviceGrid .service')];
+ let shown=0;
+ cards.forEach(card=>{
+  const haystack=(card.innerText+' '+(card.dataset.category||'')).toLowerCase();
+  const match=!query||haystack.includes(query);
+  card.classList.toggle('hidden',!match);
+  if(match)shown++;
+ });
+ // Search also narrows the category tiles, so related categories and services appear together.
+ const categoryLinks=[...document.querySelectorAll('#categoryGrid [data-filter]')];
+ let relatedCategories=0;
+ categoryLinks.forEach(link=>{
+  const match=!query||(link.innerText+' '+link.dataset.filter).toLowerCase().includes(query);
+  link.classList.toggle('hidden',!match);
+  if(match)relatedCategories++;
+ });
+ const categorySection=document.getElementById('categories');
+ if(categorySection)categorySection.classList.toggle('hidden',!!query&&!relatedCategories);
+ const servicesSection=document.getElementById('services');
+ if(servicesSection)servicesSection.classList.remove('hidden');
+ // If a future live listing has verified rating metadata, rank it above unrated listings.
+ const grid=document.getElementById('serviceGrid');
+ cards.sort((a,b)=>{
+  const ar=Number(a.dataset.rating||0),br=Number(b.dataset.rating||0);
+  const ac=Number(a.dataset.reviewCount||0),bc=Number(b.dataset.reviewCount||0);
+  return (br-ar)||(bc-ac);
+ }).forEach(card=>grid.appendChild(card));
+ let empty=document.getElementById('emptyResult');
+ if(!shown){
+  if(!empty){empty=document.createElement('div');empty.id='emptyResult';empty.className='empty';grid.appendChild(empty);}
+  empty.textContent='No matching services found. Try another keyword or category.';
+ }else if(empty)empty.remove();
+ if(count)count.textContent=shown+' matching service'+(shown===1?'':'s');
+}
+document.getElementById('searchForm').addEventListener('submit',e=>{
+ e.preventDefault();filterServices(input.value);
+ const target=input.value.trim()?document.getElementById('categories'):document.getElementById('services');
+ (target||document.getElementById('services')).scrollIntoView({behavior:'smooth'});
+});
+document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('click',()=>{
+ input.value=link.dataset.filter;filterServices(link.dataset.filter);
+ document.getElementById('services').scrollIntoView({behavior:'smooth'});
+}));
 </script>
 
 <!-- USP Authentication UI -->
