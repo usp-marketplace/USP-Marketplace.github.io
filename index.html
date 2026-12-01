@@ -842,13 +842,29 @@ window.USP_SUPABASE_CONFIG = {
   $('uspProfileButton').addEventListener('click',()=>{m.classList.add('hidden');$('uspWalletPage').classList.add('hidden');$('accountDashboard').classList.remove('hidden');$('profileForm').scrollIntoView({behavior:'smooth'});});
  }
  async function loadConversationList(){
-  const {data:{user}}=await sb.auth.getUser();if(!user)return;
-  const target=$('uspConversationList');target.textContent='Loading conversations…';
-  const {data,error}=await sb.from('usp_conversations').select('id,kind,subject,updated_at,buyer_id,seller_id,service_id,order_id').or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false}).limit(100);
-  if(error){target.textContent='Could not load messages: '+error.message;return;}
-  if(!data?.length){target.textContent='No messages yet.';return;}
-  target.innerHTML='';
-  data.forEach(c=>{const b=document.createElement('button');b.className='btn secondary';b.style.width='100%';b.style.textAlign='left';b.textContent=(c.subject||'Buyer–Seller chat')+' · '+new Date(c.updated_at).toLocaleString();b.onclick=()=>{window.uspExistingConversationId=c.id;window.uspOpenChat?.(c.kind,c.service_id,c.seller_id);};target.append(b);});
+  const target=$('uspConversationList');
+  if(!target)return;
+  target.textContent='Loading conversations…';
+  try{
+   const {data:{user},error:authError}=await sb.auth.getUser();
+   if(authError)throw authError;
+   if(!user){target.textContent='Your login session could not be verified. Please log out and log in again.';return;}
+   const query=sb.from('usp_conversations').select('id,kind,subject,updated_at,buyer_id,seller_id,service_id,order_id').or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false}).limit(100);
+   const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('The messages request timed out. Please refresh and try again.')),15000));
+   const {data,error}=await Promise.race([query,timeout]);
+   if(error)throw error;
+   if(!data?.length){target.textContent='No conversations yet. Open an approved service and tap ASK OFFER to start a buyer–seller chat.';return;}
+   target.innerHTML='';
+   data.forEach(c=>{
+    const b=document.createElement('button');b.type='button';b.className='btn secondary';b.style.width='100%';b.style.textAlign='left';
+    b.textContent=(c.subject||'Buyer–Seller chat')+' · '+new Date(c.updated_at).toLocaleString();
+    b.onclick=()=>{window.uspExistingConversationId=c.id;window.uspOpenChat?.(c.kind,c.service_id,c.seller_id);};
+    target.append(b);
+   });
+  }catch(error){
+   target.textContent='Could not load conversations: '+(error?.message||String(error));
+   console.error('USP conversation list error:',error);
+  }
  }
  async function loadReceivedOrders(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
