@@ -1609,7 +1609,7 @@ async function initSellerLocations(){
   import('https://esm.sh/country-state-city@3.2.1'),
   fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json').then(function(r){if(!r.ok)throw new Error('Country list unavailable');return r.json();})
  ]);
- sellerLocation.csc=csc;sellerLocation.world=world;sellerLocation.countries=csc.getAllCountries();
+ sellerLocation.csc=csc;sellerLocation.world=world;sellerLocation.countries=world.filter(function(w){return !!w.cca2&&!!w.name&&!!w.name.common;}).map(function(w){return {isoCode:w.cca2,name:w.name.common};});
  try{
   var pkData=await Promise.all(urls.map(function(url){return fetch(url).then(function(r){if(!r.ok)throw new Error('Pakistan location dataset unavailable');return r.json();});}));
   sellerLocation.pk={provinces:pkData[0],districts:pkData[1],tehsils:pkData[2]};
