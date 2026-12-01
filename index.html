@@ -1589,7 +1589,7 @@ function descriptionProblem(v){
  if(n>500)return 'Description cannot exceed 500 words.';
  if(/(?:https?:\/\/)?(?:www\.)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com|whatsapp\.com)\b|whatsapp:\/\//i.test(t))return 'WhatsApp links are not allowed in the description.';
  if(/\bwhats?app\b/i.test(t)&&/\+?\d[\d\s().-]{5,}\d/i.test(t))return 'WhatsApp numbers are not allowed in the description.';
- if(/(?:^|\s)\+?\d[\d().-]*(?:\s+\d[\d().-]*){1,}\s*(?=$|[.,;!?])/m.test(t)&&((t.match(/\d/g)||[]).length>=7))return 'Phone numbers are not allowed in the description.';
+ if(/\+?\d[\d\s().-]{5,}\d/.test(t)&&((t.match(/\d/g)||[]).length>=7))return 'Phone numbers are not allowed in the description.';
  return '';
 }
 function tell(v){el('uspAppMessage').textContent=v;}
