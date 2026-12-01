@@ -155,12 +155,13 @@
   <div class="step"><span class="stepnum">YOUR ACCOUNT</span><h3>Profile details</h3><p class="muted">Keep your information up to date so other members can recognize you.</p>
    <form id="profileForm" class="profile-form">
     <div class="profile-fields">
+     <div class="profile-field profile-field-full" id="uspProfileHealth" style="padding:15px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label style="margin:0">Profile Health</label><strong id="uspProfileHealthPercent" style="font-size:20px">0%</strong></div><div style="height:10px;background:#facc15;border-radius:99px;overflow:hidden;margin:10px 0 7px"><div id="uspProfileHealthFill" style="height:100%;width:0%;background:#16a34a;border-radius:99px;transition:width .25s"></div></div><small id="uspProfileHealthHint" class="muted">Complete your profile and enable Google Authenticator to improve account security.</small></div>
      <div class="profile-field"><label for="profileFullName">Full Name</label><input class="auth-input" id="profileFullName" maxlength="100" required placeholder="Your full name"></div>
      <div class="profile-field"><label for="profileUsername">Username</label><input class="auth-input" id="profileUsername" maxlength="30" placeholder="Choose a username"></div>
      <div class="profile-field"><label for="profileCountry">Country</label><input class="auth-input" id="profileCountry" maxlength="80" placeholder="e.g. Pakistan"></div>
      <div class="profile-field"><label for="profilePhone">Phone Number</label><input class="auth-input" id="profilePhone" type="tel" maxlength="30" autocomplete="tel" placeholder="+92 300 1234567"></div>
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
-     <div class="profile-field profile-field-full"><label>Account Security</label><button class="btn secondary" id="profileSecurityOpen" type="button" style="width:100%">Security &amp; Authentication →</button><small class="muted">Manage your password, email, phone verification and authenticator settings.</small></div>
+     <div class="profile-field profile-field-full"><label>Account Security</label><button class="btn secondary" id="profileSecurityOpen" type="button" style="width:100%">Security &amp; Authentication →</button><small class="muted">Manage your password, email and Google Authenticator settings.</small></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
      <div class="profile-field"><label>Profile Picture</label><div style="display:flex;align-items:center;gap:14px"><img id="profileAvatarPreview" alt="Your profile picture" src="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;background:#eef1f5;border:1px solid #d8dee8"><label class="btn secondary" for="profileAvatar" style="cursor:pointer;margin:0">Change Profile Picture</label></div><input class="auth-input" id="profileAvatar" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"><small class="muted">JPG, PNG or WEBP · maximum 5 MB</small></div>
      <button class="btn auth-submit profile-field-full" id="profileSave" type="submit">Save profile</button>
@@ -645,7 +646,7 @@ window.USP_SUPABASE_CONFIG = {
      if(error)throw error;
      status.textContent='Password updated successfully. You can now use your new password.';
      field.value='';
-     if(data?.user)showSignedInSecure(data.user);
+     if(data?.user)showSignedIn(data.user);
    }catch(err){status.textContent=err.message||'Password update failed. Please try again.';}
    finally{button.disabled=false;}
  });
@@ -654,7 +655,7 @@ window.USP_SUPABASE_CONFIG = {
  document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.add('hidden');});
  if(client){
    loadPublicServices();
-   client.auth.getSession().then(({data})=>{if(data.session)showSignedInSecure(data.session.user);});
+   client.auth.getSession().then(({data})=>{if(data.session)showSignedIn(data.session.user);});
    client.auth.onAuthStateChange((event,session)=>{
      if(event==='PASSWORD_RECOVERY'){
        overlay.classList.remove('hidden');
@@ -665,7 +666,7 @@ window.USP_SUPABASE_CONFIG = {
        subtitle.textContent='Choose a new password for your USP account.';
        return;
      }
-     if(session)showSignedInSecure(session.user);
+     if(session)showSignedIn(session.user);
    });
  }
  form.addEventListener('submit',async e=>{
@@ -1234,7 +1235,7 @@ window.USP_SUPABASE_CONFIG = {
  const listingPage=makePage('uspListingPage','New Listing');
  const passwordPage=makePage('uspChangePasswordPage','Change Password');
  const securityPage=makePage('uspSecurityPage','Security & Authentication');
- securityPage.innerHTML=`<div class="step" style="max-width:760px;margin:0 auto"><button type="button" class="btn secondary" id="uspSecurityBack" style="margin-bottom:18px">← Back to Profile</button><span class="stepnum">ACCOUNT PROTECTION</span><h3>Security &amp; Authentication</h3><p class="muted">Manage your sign-in security. Verification features will activate after their secure server integrations are configured.</p><div class="profile-field" style="margin-top:22px"><label>Password</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>Change your account password</span><button type="button" class="btn secondary" id="uspSecurityChangePassword">Change Password</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="profile-field"><label for="uspSecurityEmail">Registered Email / Gmail</label><input class="auth-input" id="uspSecurityEmail" type="email" readonly aria-readonly="true"><button type="button" class="btn secondary" id="uspSecurityEmailChange" style="margin-top:10px">Change Email</button><div id="uspSecurityEmailChangeBox" class="hidden" style="margin-top:10px"><label for="uspSecurityNewEmail">New Email Address</label><input class="auth-input" id="uspSecurityNewEmail" type="email" autocomplete="email" placeholder="Enter your new email"><button type="button" class="btn secondary" id="uspSecurityEmailSave" style="margin-top:10px">Send Verification Email</button></div><small class="muted" id="uspSecurityEmailMessage" aria-live="polite">Supabase will send verification instructions according to your secure email-change settings.</small></div><div class="profile-field"><label>Google Authenticator (2-step verification)</label><p class="muted">Google Authenticator app se QR scan karein. Setup complete hone ke baad har new login par 6-digit code required hoga.</p><div id="uspAuthenticatorStatus" class="muted" role="status" style="margin:8px 0">Checking authenticator status…</div><button type="button" class="btn secondary" id="uspAuthenticatorSetup">Set up Google Authenticator</button><button type="button" class="btn secondary hidden" id="uspAuthenticatorRemove" style="margin-left:8px">Disable 2-step verification</button><div id="uspAuthenticatorEnrollBox" class="hidden" style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px"><p><b>Step 1:</b> Google Authenticator app mein QR code scan karein.</p><img id="uspAuthenticatorQr" alt="Google Authenticator setup QR code" style="display:block;width:190px;height:190px;max-width:100%;background:#fff;padding:8px;border-radius:8px"><p class="muted">QR scan na ho to ye setup key manually enter karein:</p><code id="uspAuthenticatorSecret" style="display:block;overflow-wrap:anywhere;user-select:all"></code><label for="uspAuthenticatorCode" style="display:block;margin-top:12px">Step 2: App ka 6-digit code enter karein</label><input id="uspAuthenticatorCode" class="auth-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"><button type="button" class="btn" id="uspAuthenticatorVerify" style="margin-top:10px">Verify &amp; Enable</button><button type="button" class="btn secondary" id="uspAuthenticatorCancel" style="margin-top:10px">Cancel</button><small id="uspAuthenticatorEnrollMessage" class="muted" role="status" style="display:block;margin-top:8px"></small></div></div></div>`;
+ securityPage.innerHTML=`<div class="step" style="max-width:760px;margin:0 auto"><button type="button" class="btn secondary" id="uspSecurityBack" style="margin-bottom:18px">← Back to Profile</button><span class="stepnum">ACCOUNT PROTECTION</span><h3>Security &amp; Authentication</h3><p class="muted">Manage your sign-in security. Verification features will activate after their secure server integrations are configured.</p><div class="profile-field" style="margin-top:22px"><label>Password</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>Change your account password</span><button type="button" class="btn secondary" id="uspSecurityChangePassword">Change Password</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="profile-field"><label for="uspSecurityEmail">Registered Email / Gmail</label><input class="auth-input" id="uspSecurityEmail" type="email" readonly aria-readonly="true"><button type="button" class="btn secondary" id="uspSecurityEmailChange" style="margin-top:10px">Change Email</button><div id="uspSecurityEmailChangeBox" class="hidden" style="margin-top:10px"><label for="uspSecurityNewEmail">New Email Address</label><input class="auth-input" id="uspSecurityNewEmail" type="email" autocomplete="email" placeholder="Enter your new email"><button type="button" class="btn secondary" id="uspSecurityEmailSave" style="margin-top:10px">Send Verification Email</button></div><small class="muted" id="uspSecurityEmailMessage" aria-live="polite">Supabase will send verification instructions according to your secure email-change settings.</small></div><div class="profile-field"><label>Google Authenticator (2-step verification)</label><p class="muted">Google Authenticator app se QR scan karein. Setup karne se aapka account extra secure hoga. Login normal rahega.</p><div id="uspAuthenticatorStatus" class="muted" role="status" style="margin:8px 0">Checking authenticator status…</div><button type="button" class="btn secondary" id="uspAuthenticatorSetup">Set up Google Authenticator</button><button type="button" class="btn secondary hidden" id="uspAuthenticatorRemove" style="margin-left:8px">Disable 2-step verification</button><div id="uspAuthenticatorEnrollBox" class="hidden" style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px"><p><b>Step 1:</b> Google Authenticator app mein QR code scan karein.</p><img id="uspAuthenticatorQr" alt="Google Authenticator setup QR code" style="display:block;width:190px;height:190px;max-width:100%;background:#fff;padding:8px;border-radius:8px"><p class="muted">QR scan na ho to ye setup key manually enter karein:</p><code id="uspAuthenticatorSecret" style="display:block;overflow-wrap:anywhere;user-select:all"></code><label for="uspAuthenticatorCode" style="display:block;margin-top:12px">Step 2: App ka 6-digit code enter karein</label><input id="uspAuthenticatorCode" class="auth-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"><button type="button" class="btn" id="uspAuthenticatorVerify" style="margin-top:10px">Verify &amp; Enable</button><button type="button" class="btn secondary" id="uspAuthenticatorCancel" style="margin-top:10px">Cancel</button><small id="uspAuthenticatorEnrollMessage" class="muted" role="status" style="display:block;margin-top:8px"></small></div></div></div>`;
  const profileCard=$('profileForm')?.closest('.step');
  const listingCard=$('serviceForm')?.closest('.step');
  const myListCard=$('myServiceList')?.closest('.step');
@@ -1280,10 +1281,31 @@ window.USP_SUPABASE_CONFIG = {
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
   document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
   if(page==='security')initSecurityPage();
+  if(page==='profile')updateProfileHealth();
   if(page==='wallet')window.uspRouteLoadWallet?.();
   if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering orders.'))}
   if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering messages.'))}
   window.scrollTo({top:0,behavior:'instant'});
+ }
+ async function updateProfileHealth(){
+  const percent=$('uspProfileHealthPercent'),fill=$('uspProfileHealthFill'),hint=$('uspProfileHealthHint');
+  if(!percent||!fill)return;
+  const checks=[
+   !!$('profileFullName')?.value.trim(),
+   !!$('profileUsername')?.value.trim(),
+   !!$('profileCountry')?.value.trim(),
+   !!$('profileDob')?.value,
+   !!$('profileAvatarPreview')?.getAttribute('src'),
+  ];
+  let verifiedEmail=false,authEnabled=false;
+  try{
+   const {data:{user}}=await securityClient.auth.getUser();
+   verifiedEmail=!!user?.email_confirmed_at;
+   if(securityClient.auth.mfa){const {data,error}=await securityClient.auth.mfa.listFactors();if(!error)authEnabled=(data?.totp||[]).some(f=>f.status==='verified');}
+  }catch(e){}
+  const score=checks.filter(Boolean).length*10+(verifiedEmail?20:0)+(authEnabled?30:0);
+  percent.textContent=score+'%';fill.style.width=score+'%';
+  if(hint)hint.textContent=score===100?'Excellent! Your profile and account security are fully completed.':(authEnabled?'Google Authenticator is enabled. Complete remaining profile details to improve your score.':'Complete profile details, verify your email and enable Google Authenticator for a stronger account.');
  }
  function initSecurityPage(){
   const email=$('uspSecurityEmail'),profileEmail=$('profileEmail');
@@ -1358,6 +1380,7 @@ window.USP_SUPABASE_CONFIG = {
   };
   refresh();
  }
+ document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob'].includes(e.target.id))updateProfileHealth();});
  function go(page){show(page,true);}
  document.addEventListener('click',e=>{
   const b=e.target.closest('#uspLaunchpad [data-launch-page]');if(!b)return;
