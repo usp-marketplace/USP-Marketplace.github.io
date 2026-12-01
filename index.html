@@ -261,7 +261,61 @@ body.usp-dashboard-only #publicNavLinks>a{display:flex!important;align-items:cen
 body.usp-dashboard-only #publicNavLinks>a:hover{background:color-mix(in srgb,var(--green) 14%,var(--surface))!important;border-color:var(--green)!important}
 body.usp-dashboard-only #publicNavLinks>a .usp-menu-icon{width:36px!important;height:36px!important;display:grid!important;place-items:center!important;border-radius:11px!important;background:color-mix(in srgb,var(--green) 16%,var(--surface))!important;color:var(--green)!important;font-size:19px!important}
 @media(max-width:650px){body.usp-dashboard-only #publicNavLinks{left:10px!important;right:10px!important;width:auto!important;top:calc(100% + 7px)!important}}
-</style></head>
+</style>
+<style id="usp-dashboard-theme-fix">
+/* Keep the signed-in dashboard in sync with the global Day/Night switch. */
+[data-theme="dark"] #uspLaunchpad{
+ background:radial-gradient(ellipse at 50% 45%,#182641 0%,#101a2d 48%,#0b1020 100%)!important;
+ color:var(--text)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-panel,
+[data-theme="dark"] #uspLaunchpad .usp-hub-center{
+ background:var(--surface)!important;
+ color:var(--text)!important;
+ border-color:var(--line)!important;
+ box-shadow:0 14px 40px rgba(0,0,0,.28)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-welcome h2,
+[data-theme="dark"] #uspLaunchpad .usp-welcome p,
+[data-theme="dark"] #uspLaunchpad .usp-stat strong,
+[data-theme="dark"] #uspLaunchpad .usp-stat small,
+[data-theme="dark"] #uspLaunchpad .usp-activity strong,
+[data-theme="dark"] #uspLaunchpad .usp-activity small,
+[data-theme="dark"] #uspLaunchpad .usp-activity-head{
+ color:var(--text)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-stat,
+[data-theme="dark"] #uspLaunchpad .usp-activity{
+ border-color:var(--line)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-stat-icon,
+[data-theme="dark"] #uspLaunchpad .usp-activity-icon{
+ background:var(--surface2)!important;
+ color:var(--text)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-launch-item{
+ background:linear-gradient(145deg,#263c60 0%,#15233c 72%,#101a30 100%)!important;
+ border-color:#6484bd!important;
+ color:#f3f7ff!important;
+ box-shadow:0 0 0 4px rgba(96,145,230,.12),0 0 18px rgba(75,125,220,.38),inset 0 0 14px rgba(255,255,255,.08)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-launch-center{
+ background:radial-gradient(circle at 35% 25%,#304b78 0%,#172849 68%,#101a30 100%)!important;
+ border-color:#7895cb!important;
+ box-shadow:0 0 0 7px rgba(91,130,210,.14),0 0 24px rgba(75,125,220,.42),inset 0 0 24px rgba(255,255,255,.1)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-promo{
+ background:linear-gradient(120deg,#173b68,#172b59 65%,#174a83)!important;
+}
+[data-theme="dark"] #uspLaunchpad .usp-launch-item small,
+[data-theme="dark"] #uspLaunchpad .usp-launch-icon{color:#f3f7ff!important}
+[data-theme="light"] #uspLaunchpad{
+ background:radial-gradient(ellipse at 50% 45%,#f1efff 0%,#e9e8ff 48%,#f8f9ff 100%);
+ color:#10154a;
+}
+</style>
+
+</head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
