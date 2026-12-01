@@ -552,7 +552,7 @@ window.USP_SUPABASE_CONFIG = {
    const closeOptions=()=>{options.style.display='none';countryInput.setAttribute('aria-expanded','false');};
    const renderOptions=(query='')=>{
     const q=String(query||'').trim().toLowerCase();
-    const matches=countries.filter(c=>c.name.toLowerCase().includes(q)||c.iso2.toLowerCase().includes(q)||String(c.dialCode).includes(q)).slice(0,100);
+    const matches=countries.filter(c=>c.name.toLowerCase().includes(q)||c.iso2.toLowerCase().includes(q)||String(c.dialCode).includes(q));
     options.replaceChildren();
     matches.forEach(c=>{
      const item=document.createElement('button');item.type='button';item.setAttribute('role','option');
