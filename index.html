@@ -726,7 +726,18 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 /* Live marketplace search suggestions */
 .searchbox{position:relative;z-index:22}.usp-search-suggestions{position:relative;z-index:23;margin-top:8px;max-width:620px;max-height:440px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.usp-search-suggestions.hidden{display:none!important}.usp-search-result{width:100%;display:flex;align-items:center;gap:12px;padding:11px 13px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left;cursor:pointer}.usp-search-result:last-child{border-bottom:0}.usp-search-result:hover,.usp-search-result:focus{background:var(--surface2);outline:0}.usp-search-thumb{width:58px;height:52px;flex:0 0 58px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:var(--surface2);font-size:23px}.usp-search-thumb img{width:100%;height:100%;object-fit:cover}.usp-search-info{min-width:0;flex:1}.usp-search-info strong{display:block;font-size:13px;line-height:1.35}.usp-search-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;color:var(--muted);font-size:11px}.usp-search-price{font-weight:850;white-space:nowrap;font-size:13px}.usp-search-empty{padding:16px;color:var(--muted);font-size:13px}.usp-search-highlight{background:#fff0a6;color:#7a3e00;border-radius:3px;padding:0 2px;font-weight:900}[data-theme="dark"] .usp-search-highlight{background:#6b4b08;color:#fff2bf}.usp-search-heading{padding:9px 13px 5px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}@media(max-width:520px){.usp-search-suggestions{max-height:55vh}.usp-search-result{gap:9px;padding:10px}.usp-search-thumb{width:48px;height:46px;flex-basis:48px}}
 </style>
-</head>
+<style>
+.usp-filter-panel{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.usp-filter-group{min-width:0}.usp-filter-group h3{font-size:12px;letter-spacing:.8px;margin:0 0 10px;color:var(--muted)}
+.usp-category-filter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:250px;overflow:auto;padding-right:4px}
+.usp-filter-category{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border:0;border-radius:8px;padding:7px 9px;background:transparent;color:var(--text);cursor:pointer;font-size:13px}
+.usp-filter-category b{color:var(--muted);font-size:12px}.usp-filter-category:hover,.usp-filter-category.active{background:color-mix(in srgb,var(--blue) 12%,var(--surface));color:var(--blue)}
+.usp-budget-row{display:flex;align-items:center;gap:7px}.usp-budget-row input,.usp-filter-select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text)}
+.usp-check-filter{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:14px;cursor:pointer}.usp-check-filter input{accent-color:var(--blue);width:16px;height:16px}
+.usp-filter-actions{display:flex;align-items:end;justify-content:flex-end}
+@media(max-width:760px){.usp-filter-panel{grid-template-columns:1fr 1fr}.usp-filter-categories{grid-column:1/-1}}
+@media(max-width:480px){.usp-filter-panel{grid-template-columns:1fr}.usp-filter-categories{grid-column:auto}.usp-category-filter-list{grid-template-columns:1fr 1fr}}
+</style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
@@ -838,6 +849,18 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 <a class="category" href="#services" data-filter="Monetization Support"><span class="caticon">💰</span><span><strong>Monetization Support</strong><small>Eligibility & setup guidance</small></span></a>
 <a class="category" href="#services" data-filter="Social Media Management"><span class="caticon">📊</span><span><strong>Social Media Management</strong><small>Planning & scheduling</small></span></a>
 </div></section>
+<section class="wrap section" id="uspMarketplaceFilters"><div class="sectionhead"><div><h2>Find the right service</h2><p>Filter marketplace listings by category, budget, delivery and seller.</p></div></div>
+<div class="usp-filter-panel">
+<div class="usp-filter-group usp-filter-categories"><h3>CATEGORY</h3><div class="usp-category-filter-list" id="uspCategoryFilters">
+<button type="button" class="usp-filter-category active" data-cat-filter="all"><span>All categories</span><b>1121</b></button>
+<button type="button" class="usp-filter-category" data-cat-filter="Video editing"><span>Video editing</span><b>30</b></button><button type="button" class="usp-filter-category" data-cat-filter="Thumbnails"><span>Thumbnails</span><b>6</b></button><button type="button" class="usp-filter-category" data-cat-filter="Page setup"><span>Page setup</span><b>35</b></button><button type="button" class="usp-filter-category" data-cat-filter="Monetization help"><span>Monetization help</span><b>18</b></button><button type="button" class="usp-filter-category" data-cat-filter="Content writing"><span>Content writing</span><b>9</b></button><button type="button" class="usp-filter-category" data-cat-filter="Voice-over"><span>Voice-over</span><b>7</b></button><button type="button" class="usp-filter-category" data-cat-filter="AI videos"><span>AI videos</span><b>60</b></button><button type="button" class="usp-filter-category" data-cat-filter="Graphic design"><span>Graphic design</span><b>6</b></button><button type="button" class="usp-filter-category" data-cat-filter="Ads management"><span>Ads management</span><b>2</b></button><button type="button" class="usp-filter-category" data-cat-filter="Page management"><span>Page management</span><b>4</b></button><button type="button" class="usp-filter-category" data-cat-filter="Channel growth"><span>Channel growth</span><b>38</b></button><button type="button" class="usp-filter-category" data-cat-filter="Monetized page"><span>Monetized page</span><b>48</b></button><button type="button" class="usp-filter-category" data-cat-filter="Monetized account"><span>Monetized account</span><b>113</b></button><button type="button" class="usp-filter-category" data-cat-filter="TikTok account"><span>TikTok account</span><b>203</b></button><button type="button" class="usp-filter-category" data-cat-filter="Facebook followers"><span>Facebook followers</span><b>63</b></button><button type="button" class="usp-filter-category" data-cat-filter="TikTok followers"><span>TikTok followers</span><b>12</b></button><button type="button" class="usp-filter-category" data-cat-filter="Facebook views"><span>Facebook views</span><b>14</b></button><button type="button" class="usp-filter-category" data-cat-filter="TikTok views"><span>TikTok views</span><b>11</b></button><button type="button" class="usp-filter-category" data-cat-filter="Google Flow"><span>Google Flow</span><b>19</b></button><button type="button" class="usp-filter-category" data-cat-filter="CapCut"><span>CapCut</span><b>53</b></button><button type="button" class="usp-filter-category" data-cat-filter="Something else"><span>Something else</span><b>370</b></button>
+</div></div>
+<div class="usp-filter-group"><h3>BUDGET (USDT)</h3><div class="usp-budget-row"><input id="uspBudgetMin" type="number" min="0" step="0.01" placeholder="Min USDT" aria-label="Minimum budget in USDT"><span>—</span><input id="uspBudgetMax" type="number" min="0" step="0.01" placeholder="Max USDT" aria-label="Maximum budget in USDT"></div></div>
+<div class="usp-filter-group"><h3>DELIVERY TIME</h3><select id="uspDeliveryFilter" class="usp-filter-select"><option value="0">Any time</option><option value="60">Up to 1 hour</option><option value="1440">Up to 24 hours</option><option value="4320">Up to 3 days</option><option value="10080">Up to 7 days</option></select></div>
+<div class="usp-filter-group"><h3>ACCOUNT</h3><label class="usp-check-filter"><input type="checkbox" id="uspMonetizedOnly"> 💰 Monetized only</label><label class="usp-check-filter"><input type="checkbox" id="uspInStockOnly"> In stock only</label></div>
+<div class="usp-filter-group"><h3>SELLER</h3><select id="uspSellerFilter" class="usp-filter-select"><option value="">Any seller</option></select></div>
+<div class="usp-filter-actions"><button type="button" class="btn secondary" id="uspClearFilters">Clear filters</button></div>
+</div></section>
 <section class="wrap section" id="services"><div class="sectionhead"><div><h2>Featured services</h2><p>Example listings to preview the marketplace experience.</p></div><span class="muted" id="resultCount">3 demo services</span></div>
 <div class="services" id="serviceGrid">
 <article class="service" data-category="Video Editing"><div class="servicevisual">🎞️</div><div class="servicebody"><div class="seller"><span class="avatar">A</span> Demo Seller · Video Editing</div><h3>I will edit engaging short-form videos for your social channels</h3><div class="servicefoot"><span class="muted">Starting at</span><span class="price">$15</span></div></div></article>
@@ -865,12 +888,23 @@ const input=document.getElementById('searchInput'), count=document.getElementByI
 function filterServices(term){
  const query=String(term||'').trim().toLowerCase();
  const cards=[...document.querySelectorAll('#serviceGrid .service')];
+ const activeCategory=document.querySelector('.usp-filter-category.active')?.dataset.catFilter||'all';
+ const min=Number(document.getElementById('uspBudgetMin')?.value||0),max=Number(document.getElementById('uspBudgetMax')?.value||0);
+ const delivery=Number(document.getElementById('uspDeliveryFilter')?.value||0);
+ const monetized=!!document.getElementById('uspMonetizedOnly')?.checked,stock=!!document.getElementById('uspInStockOnly')?.checked;
+ const seller=document.getElementById('uspSellerFilter')?.value||'';
+ const aliases={'video editing':['video editing','video editing'],'thumbnails':['thumbnail','thumbnails'],'page setup':['page setup','facebook services'],'monetization help':['monetization','monetized','monetization support'],'content writing':['writing','content writing'],'voice-over':['voice-over','voice over','voiceover'],'ai videos':['ai video','ai videos','ai video creation'],'graphic design':['graphic design','design'],'ads management':['ads management','ad management','digital marketing'],'page management':['page management','social media management'],'channel growth':['channel growth','youtube services','tiktok services'],'monetized page':['monetized page'],'monetized account':['monetized account'],'tiktok account':['tiktok account'],'facebook followers':['facebook followers'],'tiktok followers':['tiktok followers'],'facebook views':['facebook views'],'tiktok views':['tiktok views'],'google flow':['google flow'],'capcut':['capcut'],'something else':['something else','other']};
  let shown=0;
  cards.forEach(card=>{
   const haystack=(card.innerText+' '+(card.dataset.category||'')).toLowerCase();
-  const match=!query||haystack.includes(query);
-  card.classList.toggle('hidden',!match);
-  if(match)shown++;
+  const categoryMatch=activeCategory==='all'||(aliases[activeCategory]||[activeCategory]).some(v=>haystack.includes(v));
+  const price=Number(card.dataset.price||0),mins=Number(card.dataset.deliveryMinutes||0);
+  const budgetMatch=(!min||price>=min)&&(!max||price<=max);
+  const deliveryMatch=!delivery||(mins>0&&mins<=delivery);
+  const sellerMatch=!seller||card.dataset.sellerId===seller;
+  const accountMatch=(!monetized||/monetiz(ed|ation)/i.test(haystack))&&(!stock||/in stock|available now|stock available/i.test(haystack));
+  const match=(!query||haystack.includes(query))&&categoryMatch&&budgetMatch&&deliveryMatch&&sellerMatch&&accountMatch;
+  card.classList.toggle('hidden',!match);if(match)shown++;
  });
  // Search also narrows the category tiles, so related categories and services appear together.
  const categoryLinks=[...document.querySelectorAll('#categoryGrid [data-filter]')];
@@ -898,6 +932,17 @@ function filterServices(term){
  }else if(empty)empty.remove();
  if(count)count.textContent=shown+' matching service'+(shown===1?'':'s');
 }
+(function initUSPFilters(){
+ const grid=document.getElementById('serviceGrid');if(!grid)return;
+ const sellerSelect=document.getElementById('uspSellerFilter');
+ function refreshSellers(){const keep=sellerSelect.value;const sellers=new Map();grid.querySelectorAll('.service[data-live-service="true"]').forEach(card=>{const id=card.dataset.sellerId;if(id)sellers.set(id,card.querySelector('.seller')?.textContent?.trim()||'USP Seller');});sellerSelect.innerHTML='<option value="">Any seller</option>';sellers.forEach((name,id)=>{const o=document.createElement('option');o.value=id;o.textContent=name;sellerSelect.append(o);});sellerSelect.value=keep;}
+ const controls=['uspBudgetMin','uspBudgetMax','uspDeliveryFilter','uspMonetizedOnly','uspInStockOnly','uspSellerFilter'];
+ controls.forEach(id=>document.getElementById(id)?.addEventListener('input',()=>filterServices(document.getElementById('searchInput').value)));
+ controls.forEach(id=>document.getElementById(id)?.addEventListener('change',()=>filterServices(document.getElementById('searchInput').value)));
+ document.querySelectorAll('.usp-filter-category').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.usp-filter-category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');filterServices(document.getElementById('searchInput').value);}));
+ document.getElementById('uspClearFilters')?.addEventListener('click',()=>{document.getElementById('uspBudgetMin').value='';document.getElementById('uspBudgetMax').value='';document.getElementById('uspDeliveryFilter').value='0';document.getElementById('uspMonetizedOnly').checked=false;document.getElementById('uspInStockOnly').checked=false;sellerSelect.value='';document.querySelectorAll('.usp-filter-category').forEach(x=>x.classList.toggle('active',x.dataset.catFilter==='all'));filterServices(document.getElementById('searchInput').value);});
+ new MutationObserver(refreshSellers).observe(grid,{childList:true});refreshSellers();
+})();
 document.getElementById('searchForm').addEventListener('submit',e=>{
  e.preventDefault();filterServices(input.value);
  const target=input.value.trim()?document.getElementById('categories'):document.getElementById('services');
@@ -1389,7 +1434,7 @@ window.USP_SUPABASE_CONFIG = {
    grid.querySelectorAll('[data-live-service="true"]').forEach(el=>el.remove());
    const iconMap={'Video Editing':'🎬','CapCut Editing':'✂️','AI Video Creation':'🤖','TikTok Services':'♪','YouTube Services':'▶️','Facebook Services':'f','Social Media':'📱','Social Media Management':'📊','Monetization Support':'💰','Graphic Design':'🎨','Web Development':'💻','Digital Marketing':'📈','Writing':'✍️'};
    data.forEach(item=>{
-    const article=document.createElement('article');article.className='service';article.dataset.category=item.category||'Other';article.dataset.liveService='true';article.dataset.serviceId=item.id;article.dataset.sellerId=item.seller_id||'';article.dataset.imagePaths=JSON.stringify(item.image_paths||[]);
+    const article=document.createElement('article');article.className='service';article.dataset.category=item.category||'Other';article.dataset.liveService='true';article.dataset.serviceId=item.id;article.dataset.sellerId=item.seller_id||'';article.dataset.price=String(item.price||0);article.dataset.deliveryMinutes=String(item.delivery_time_minutes||((item.delivery_days||0)*1440));article.dataset.imagePaths=JSON.stringify(item.image_paths||[]);
     const visual=document.createElement('div');visual.className='servicevisual';if(item.image_paths?.length){const {data:img}=client.storage.from('usp-listing-images').getPublicUrl(item.image_paths[0]);const image=document.createElement('img');image.src=img.publicUrl;image.alt=item.title;image.style.cssText='width:100%;height:135px;object-fit:cover';visual.style.padding='0';visual.append(image);}else{visual.textContent=iconMap[item.category]||'✨';}
     const body=document.createElement('div');body.className='servicebody';
     const seller=document.createElement('div');seller.className='seller';seller.textContent='USP Seller · '+(item.category||'Other');
