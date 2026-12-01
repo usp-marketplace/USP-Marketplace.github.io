@@ -117,12 +117,34 @@
 @media(max-width:520px){#uspAccountMenu{top:62px;left:10px;width:min(330px,calc(100vw - 20px));padding:10px}#uspAccountMenu button{min-height:48px}}
 @media(prefers-reduced-motion:reduce){#uspAccountMenu:not(.hidden),#uspAccountMenu button{animation:none;opacity:1;transition:none}}
 </style>
-</head>
+
+<style id="usp-premium-public-menu">
+@media(max-width:900px){
+ #publicNavLinks{display:flex!important;position:absolute;left:12px;right:12px;top:calc(100% + 10px);padding:14px;gap:9px;flex-direction:column;background:var(--surface);border:1px solid color-mix(in srgb,var(--green) 28%,var(--line));border-radius:22px;box-shadow:0 22px 55px rgba(15,45,30,.18);z-index:80;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.985);transform-origin:top center;transition:opacity .22s ease,transform .22s ease,visibility .22s}
+ #publicNavLinks.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+ #publicNavLinks .usp-public-menu-heading{display:flex;flex-direction:column;padding:5px 9px 12px;border-bottom:1px solid var(--line);margin-bottom:2px}
+ #publicNavLinks .usp-public-menu-heading span{font-size:10px;letter-spacing:1.7px;font-weight:900;color:var(--green)}
+ #publicNavLinks .usp-public-menu-heading strong{font-size:19px;font-weight:900;color:var(--text);line-height:1.3}
+ #publicNavLinks .usp-public-menu-heading small{font-size:12px;color:var(--muted);margin-top:3px}
+ #publicNavLinks>a{display:flex;align-items:center;gap:12px;padding:11px 12px;min-height:64px;border:1px solid color-mix(in srgb,var(--green) 15%,var(--line));border-radius:15px;background:color-mix(in srgb,var(--green) 6%,var(--surface2));color:var(--text);opacity:0;transform:translateY(9px);transition:background .18s,border-color .18s,transform .18s}
+ #publicNavLinks.open>a{animation:uspPublicMenuItem .32s cubic-bezier(.2,.8,.2,1) forwards}
+ #publicNavLinks.open>a:nth-of-type(1){animation-delay:.04s}#publicNavLinks.open>a:nth-of-type(2){animation-delay:.11s}#publicNavLinks.open>a:nth-of-type(3){animation-delay:.18s}#publicNavLinks.open>a:nth-of-type(4){animation-delay:.25s}
+ #publicNavLinks>a:active{background:color-mix(in srgb,var(--green) 14%,var(--surface));border-color:var(--green);transform:scale(.99)}
+ #publicNavLinks .usp-menu-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--green) 15%,var(--surface));color:var(--green);font-size:23px;font-weight:900}
+ #publicNavLinks>a>span:nth-child(2){display:flex;flex:1;flex-direction:column;min-width:0}
+ #publicNavLinks>a b{font-size:14px;line-height:1.35;font-weight:900;color:var(--text)}
+ #publicNavLinks>a small{font-size:11px;line-height:1.35;color:var(--muted);margin-top:3px;font-weight:550}
+ #publicNavLinks>a>i{font-style:normal;font-size:25px;font-weight:700;color:var(--green);padding:0 3px}
+ .mobile-nav-toggle{font-weight:900;border-color:color-mix(in srgb,var(--green) 38%,var(--line));background:color-mix(in srgb,var(--green) 8%,var(--surface))}
+}
+@keyframes uspPublicMenuItem{to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#publicNavLinks,#publicNavLinks>a{transition:none;animation:none!important;transform:none!important}#publicNavLinks.open>a{opacity:1}}
+</style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
 <a class="brand" href="#" aria-label="USP Marketplace home"><img src="/usp-logo.svg" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
-<nav class="navlinks" id="publicNavLinks" aria-label="Main navigation"><a href="#categories">Categories</a><a href="#services">Featured services</a><a href="#how">How USP works</a><a href="#join">Become a seller</a></nav>
+<nav class="navlinks" id="publicNavLinks" aria-label="Main navigation"><div class="usp-public-menu-heading"><span>USP MARKETPLACE</span><strong>Explore & Discover</strong><small>Everything you need, in one place</small></div><a href="#categories"><span class="usp-menu-icon">▦</span><span><b>Categories</b><small>Explore services by category</small></span><i>›</i></a><a href="#services"><span class="usp-menu-icon">✦</span><span><b>Services & Features</b><small>Discover what USP offers</small></span><i>›</i></a><a href="#how"><span class="usp-menu-icon">◎</span><span><b>How USP Works</b><small>Learn how the marketplace works</small></span><i>›</i></a><a href="#join"><span class="usp-menu-icon">＋</span><span><b>Become a Service Provider</b><small>Create your shop and offer services</small></span><i>›</i></a></nav>
 <div class="navactions"><button class="mobile-nav-toggle" id="publicMenuToggle" type="button" aria-expanded="false" aria-controls="publicNavLinks">☰ Menu</button><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary" href="#login" data-auth="login">Log in</a><a class="btn" href="#signup" data-auth="signup">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button">👤 Profile</button></div>
 </div></header>
 <main>
