@@ -1336,6 +1336,19 @@ window.USP_SUPABASE_CONFIG = {
    if(!securityClient.auth.mfa){status.textContent='Supabase MFA is not available. Please refresh and try again.';return;}
    setup.disabled=true;setup.textContent='Preparing QR code…';
    try{
+    // Reuse account state safely: an earlier setup attempt may have left an unverified factor.
+    const {data:factorData,error:factorError}=await securityClient.auth.mfa.listFactors();
+    if(factorError)throw factorError;
+    const existing=(factorData?.totp||[]).find(f=>f.friendly_name==='USP Google Authenticator');
+    if(existing?.status==='verified'){
+     await refresh();
+     status.textContent='Google Authenticator is already enabled for this account.';
+     return;
+    }
+    if(existing?.id){
+     const {error:removeError}=await securityClient.auth.mfa.unenroll({factorId:existing.id});
+     if(removeError)throw new Error('An unfinished authenticator setup was found but could not be cleared. Please try again: '+removeError.message);
+    }
     const {data,error}=await securityClient.auth.mfa.enroll({factorType:'totp',friendlyName:'USP Google Authenticator'});
     if(error)throw error;
     window.uspPendingTotpFactor=data.id;
