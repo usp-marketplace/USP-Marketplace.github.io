@@ -1120,7 +1120,7 @@ window.USP_SUPABASE_CONFIG = {
    if(id==='uspPasswordCurrentSave'){
     const current=document.getElementById('uspCurrentPassword').value,newPw=document.getElementById('uspNewPassword').value,confirm=document.getElementById('uspConfirmNewPassword').value;
     if(!current){pwMsg().textContent='Please enter your current password.';return;}if(!pwRule(newPw)){pwMsg().textContent='New password must meet all security requirements.';return;}if(newPw!==confirm){pwMsg().textContent='New password and confirm password do not match.';return;}
-    setPwBusy(id,true,'Updating…');const {error}=await sb.auth.updateUser({password:newPw,currentPassword:current});setPwBusy(id,false,'Save New Password');
+    setPwBusy(id,true,'Updating…');const {error}=await sb.auth.updateUser({password:newPw,current_password:current});setPwBusy(id,false,'Save New Password');
     if(error){pwMsg().textContent='Password update failed: '+error.message;return;}window.uspNavigate?.('profile');$('profileMessage').textContent='Password updated successfully.';
    }
    if(id==='uspSendResetCode'){
