@@ -351,7 +351,6 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
        </div>
       </div>
       <button type="button" id="forgotPassword" class="auth-forgot">Forgot password?</button>
-      <div id="accountTypeWrap" class="hidden"><label for="accountType">I want to</label><select id="accountType" class="auth-input"><option value="buyer">Buy services</option><option value="seller">Sell my services</option></select></div>
       <button class="btn secondary" id="uspGoogleAuth" type="button" style="width:100%;margin-top:12px">Continue with Google</button>
       <button class="btn auth-submit" id="authSubmit" type="submit">Log in</button>
       <p id="authMessage" class="auth-message" aria-live="polite"></p>
@@ -398,7 +397,7 @@ window.USP_SUPABASE_CONFIG = {
  const overlay=document.getElementById('authOverlay'), form=document.getElementById('authForm');
  const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
  const nameInput=document.getElementById('authName'), nameLabel=document.getElementById('nameLabel');
- const typeWrap=document.getElementById('accountTypeWrap'), submit=document.getElementById('authSubmit');
+ const submit=document.getElementById('authSubmit');
  const title=document.getElementById('authTitle'), subtitle=document.getElementById('authSubtitle');
  const message=document.getElementById('authMessage'), password=document.getElementById('authPassword');
  const confirmPassword=document.getElementById('authConfirmPassword'),signupPasswordExtras=document.getElementById('signupPasswordExtras'),passwordRules=document.getElementById('uspPasswordRules');
@@ -413,7 +412,7 @@ window.USP_SUPABASE_CONFIG = {
  const configured=window.USP_SUPABASE_CONFIG && window.USP_SUPABASE_CONFIG.anonKey && !window.USP_SUPABASE_CONFIG.anonKey.includes('PASTE_');
  let client=null;
  if(configured && window.supabase) client=window.supabase.createClient(window.USP_SUPABASE_CONFIG.url,window.USP_SUPABASE_CONFIG.anonKey);
- function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;typeWrap.classList.toggle('hidden',!signup);signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
+ function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
  function showSignedIn(user){
    if(!user)return;
    overlay.classList.add('hidden');
@@ -634,7 +633,7 @@ window.USP_SUPABASE_CONFIG = {
    if(mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean)){message.textContent='Please meet all password requirements and confirm the password.';updatePasswordRules();return;}
    try{
     if(mode==='signup'){
-      const fullName=nameInput.value.trim(), accountType=document.getElementById('accountType').value;
+      const fullName=nameInput.value.trim(), accountType='buyer';
       const {data,error}=await client.auth.signUp({email,password:pass,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:fullName,account_type:accountType}}});
       if(error) throw error;
       message.textContent=data.session?'Account created. You are signed in.':'Account created. Please check your email to confirm your account.';
