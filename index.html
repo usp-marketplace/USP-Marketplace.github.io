@@ -675,29 +675,23 @@ window.USP_SUPABASE_CONFIG = {
    };
    await refreshMyServices();
    form.onsubmit=async e=>{
-    e.preventDefault();const save=document.getElementById('profileSave');save.disabled=true;save.textContent='Saving…';msg.textContent='';
-    await (window.uspPhoneInitPromise||Promise.resolve());
-    const phoneInput=document.getElementById('profilePhone'),phoneErrorBox=document.getElementById('profilePhoneError');
-    const rawPhone=phoneInput?.value.trim()||'';
-    if(rawPhone&&(!window.uspPhoneIti||!window.uspPhoneIti?.getSelectedCountryData()?.iso2)){
-     if(phoneErrorBox)phoneErrorBox.textContent='Please select your country before entering your phone number.';
-     save.disabled=false;save.textContent='Save profile';return;
-    }
-    if(rawPhone&&!(await window.uspPhoneUtilsPromise)){if(phoneErrorBox)phoneErrorBox.textContent='Universal phone validation is temporarily unavailable. Please refresh and try again.';save.disabled=false;save.textContent='Save profile';return;}
-    if(rawPhone&&(!window.uspValidateProfilePhone?.()||!window.uspGetProfilePhoneE164?.())){
-     if(phoneErrorBox)phoneErrorBox.textContent='Please enter a valid phone number with the correct number of digits for the selected country.';
-     save.disabled=false;save.textContent='Save profile';phoneInput?.focus();return;
-    }
-    if(phoneErrorBox)phoneErrorBox.textContent='';
-    const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null};
+    e.preventDefault();const save=document.getElementById('profileSave');const phoneInput=document.getElementById('profilePhone'),phoneErrorBox=document.getElementById('profilePhoneError');save.disabled=true;save.textContent='Saving…';msg.textContent='';
+    const waitWithTimeout=(promise,label,ms=15000)=>Promise.race([Promise.resolve(promise),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out. Please refresh and try again.')),ms))]);
     try{
-     const {error}=await client.from('profiles').upsert(payload,{onConflict:'id'});
+     await waitWithTimeout(window.uspPhoneInitPromise||Promise.resolve(),'Phone setup');
+     const rawPhone=phoneInput?.value.trim()||'';
+     if(rawPhone&&(!window.uspPhoneIti||!window.uspPhoneIti?.getSelectedCountryData()?.iso2))throw new Error('Please select your country before entering your phone number.');
+     if(rawPhone&&!(await waitWithTimeout(window.uspPhoneUtilsPromise||Promise.resolve(false),'Phone validation library')))throw new Error('Phone validation is temporarily unavailable. Please refresh and try again.');
+     if(rawPhone&&(!window.uspValidateProfilePhone?.()||!window.uspGetProfilePhoneE164?.()))throw new Error('Please enter a valid phone number with the correct number of digits for the selected country.');
+     if(phoneErrorBox)phoneErrorBox.textContent='';
+     const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null};
+     const {error}=await waitWithTimeout(client.from('profiles').upsert(payload,{onConflict:'id'}),'Profile save');
      if(error)throw error;
      const fullPhone=rawPhone?(window.uspGetProfilePhoneE164?.()||''):'';
-     const {error:phoneError}=await client.auth.updateUser({data:{...(user.user_metadata||{}),phone_number:fullPhone}});
+     const {error:phoneError}=await waitWithTimeout(client.auth.updateUser({data:{...(user.user_metadata||{}),phone_number:fullPhone}}),'Phone details save');
      if(phoneError)throw phoneError;
      updateRoleUI(window.uspAccountType||'buyer');msg.textContent='Profile saved successfully.';
-    }catch(err){msg.textContent='Save failed: '+(err.message||'Please try again.');}
+    }catch(err){msg.textContent='Save failed: '+(err.message||'Please try again.');if(phoneErrorBox&&/phone|country|validation/i.test(err.message||''))phoneErrorBox.textContent=err.message;console.error('USP profile save:',err);}
     finally{save.disabled=false;save.textContent='Save profile';}
    };
  }
