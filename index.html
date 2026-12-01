@@ -506,7 +506,7 @@ window.USP_SUPABASE_CONFIG = {
    phoneInput.style.position='relative';
    let phoneIti=null;
    if(window.intlTelInput){
-    phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,showFlags:false,allowDropdown:false,autoPlaceholder:'off',formatAsYouType:false,strictMode:false});
+    phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,showFlags:false,allowDropdown:false,autoPlaceholder:'off',formatAsYouType:false,strictMode:true});
     const generatedWrapper=phoneInput.closest('.iti');
     if(generatedWrapper){
      generatedWrapper.parentNode.insertBefore(phoneInput,generatedWrapper);
@@ -571,7 +571,21 @@ window.USP_SUPABASE_CONFIG = {
    });
    document.addEventListener('click',e=>{if(!countryInput.parentElement.contains(e.target))closeOptions();});
    countryHidden.addEventListener('change',()=>{const match=countries.find(c=>c.name===countryHidden.value);if(match){selectedCountry=match;syncPhoneDialCode(match);}});
-   phoneInput.addEventListener('input',()=>{if(errorBox)errorBox.textContent='';if(typeof updateProfileHealth==='function')updateProfileHealth();});
+   const validateSelectedPhone=()=>{
+    const raw=phoneInput.value.trim();
+    if(!raw){if(errorBox)errorBox.textContent='';return true;}
+    if(!selectedCountry){if(errorBox)errorBox.textContent='Please select your country first.';return false;}
+    if(/^[+]|^00/.test(raw)){if(errorBox)errorBox.textContent='Enter your national phone number only, without the country code.';return false;}
+    if(!/^[0-9()\s.-]+$/.test(raw)){if(errorBox)errorBox.textContent='Please enter digits only (spaces, brackets and hyphens are allowed).';return false;}
+    if(!phoneIti||!phoneIti.getSelectedCountryData()?.iso2||phoneIti.getSelectedCountryData().iso2!==selectedCountry.iso2){if(errorBox)errorBox.textContent='Country selection is not ready. Please select your country again.';return false;}
+    let valid=false;try{valid=phoneIti.isValidNumber();}catch(e){valid=false;}
+    if(!valid){if(errorBox)errorBox.textContent='Invalid '+selectedCountry.name+' phone number. Check the number and its length.';return false;}
+    if(errorBox)errorBox.textContent='';
+    return true;
+   };
+   window.uspValidateProfilePhone=validateSelectedPhone;
+   phoneInput.addEventListener('input',()=>{validateSelectedPhone();if(typeof updateProfileHealth==='function')updateProfileHealth();});
+   phoneInput.addEventListener('blur',()=>{if(phoneInput.value.trim())validateSelectedPhone();});
    if(savedPhone&&/^\\+/.test(savedPhone)&&phoneIti){
     try{
      phoneIti.setNumber(savedPhone);
@@ -655,7 +669,7 @@ window.USP_SUPABASE_CONFIG = {
      save.disabled=false;save.textContent='Save profile';return;
     }
     if(rawPhone&&!(await window.uspPhoneUtilsPromise)){if(phoneErrorBox)phoneErrorBox.textContent='Phone number validation is temporarily unavailable. Please try again.';save.disabled=false;save.textContent='Save profile';return;}
-    if(rawPhone&&(!window.uspPhoneIti.isValidNumber()||!window.uspPhoneIti.getNumber())){
+    if(rawPhone&&(!window.uspValidateProfilePhone?.()||!window.uspPhoneIti?.getNumber())){
      if(phoneErrorBox)phoneErrorBox.textContent='Please enter a valid phone number with the correct number of digits for the selected country.';
      save.disabled=false;save.textContent='Save profile';phoneInput?.focus();return;
     }
