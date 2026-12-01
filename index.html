@@ -722,7 +722,11 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 #uspProfileButton:hover{background:linear-gradient(180deg,#eaf7ff,#d7edfb)!important;border-color:#8fc6e8!important;transform:translateY(-1px)}
 #uspProfileButton .usp-profile-icon{width:23px;height:23px;display:inline-grid;place-items:center;border-radius:50%;background:#cce9fb;color:#155b89;font-size:15px;line-height:1;font-weight:950}
 @media(max-width:520px){#uspProfileButton{padding:8px 10px!important;gap:6px!important;font-size:12px!important;min-height:38px!important}#uspProfileButton .usp-profile-icon{width:21px;height:21px;font-size:14px}}
-</style></head>
+</style><style>
+/* Live marketplace search suggestions */
+.searchbox{position:relative;z-index:22}.usp-search-suggestions{position:relative;z-index:23;margin-top:8px;max-width:620px;max-height:440px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.usp-search-suggestions.hidden{display:none!important}.usp-search-result{width:100%;display:flex;align-items:center;gap:12px;padding:11px 13px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left;cursor:pointer}.usp-search-result:last-child{border-bottom:0}.usp-search-result:hover,.usp-search-result:focus{background:var(--surface2);outline:0}.usp-search-thumb{width:58px;height:52px;flex:0 0 58px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:var(--surface2);font-size:23px}.usp-search-thumb img{width:100%;height:100%;object-fit:cover}.usp-search-info{min-width:0;flex:1}.usp-search-info strong{display:block;font-size:13px;line-height:1.35}.usp-search-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;color:var(--muted);font-size:11px}.usp-search-price{font-weight:850;white-space:nowrap;font-size:13px}.usp-search-empty{padding:16px;color:var(--muted);font-size:13px}.usp-search-heading{padding:9px 13px 5px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}@media(max-width:520px){.usp-search-suggestions{max-height:55vh}.usp-search-result{gap:9px;padding:10px}.usp-search-thumb{width:48px;height:46px;flex-basis:48px}}
+</style>
+</head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
@@ -739,6 +743,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 <h1>Great work starts with the <span class="gradient">right people.</span></h1>
 <p class="lead">Discover digital services, connect with talented freelancers, and bring your next idea to life — from Pakistan to the world.</p>
 <form class="searchbox" id="searchForm"><input id="searchInput" type="search" placeholder="Try “video editing” or “logo design”" aria-label="Search services"><button class="btn" type="submit">Search services →</button></form>
+<div id="uspSearchSuggestions" class="usp-search-suggestions hidden" role="listbox" aria-label="Matching services"></div>
 <div class="hero-note">Explore services across creative, tech, marketing and more.</div></div>
 <div class="hero-art" aria-label="USP marketplace illustration"><span class="float f1">🎬 Video</span><span class="float f2">✦ Design</span><span class="float f3">🌐 Websites</span><span class="float f4">📈 Growth</span><div class="orbit"><div class="hub"><span class="gradient">USP</span></div></div></div>
 </section>
@@ -902,6 +907,45 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
  input.value=link.dataset.filter;filterServices(link.dataset.filter);
  document.getElementById('services').scrollIntoView({behavior:'smooth'});
 }));
+</script>
+<script>
+(()=> {
+ const input=document.getElementById('searchInput'),box=document.getElementById('uspSearchSuggestions'),grid=document.getElementById('serviceGrid');
+ if(!input||!box||!grid)return;
+ const cfg=window.USP_SUPABASE_CONFIG;let db=null,ratings={},timer=null,requestNo=0;
+ if(cfg?.url&&cfg?.anonKey&&window.supabase)db=window.supabase.createClient(cfg.url,cfg.anonKey);
+ function hide(){box.classList.add('hidden');box.replaceChildren();}
+ function cardText(c){return (c.querySelector('h3')?.textContent+' '+(c.dataset.category||'')+' '+(c.querySelector('.servicebody p')?.textContent||'')).toLowerCase();}
+ async function loadRatings(cards){
+  const ids=[...new Set(cards.map(c=>c.dataset.sellerId).filter(Boolean))];if(!db||!ids.length)return;
+  try{const {data,error}=await db.from('reviews').select('seller_id,rating').in('seller_id',ids).limit(3000);if(error||!data)return;
+   ratings={};data.forEach(r=>{const x=ratings[r.seller_id]||(ratings[r.seller_id]={sum:0,count:0});x.sum+=Number(r.rating)||0;x.count++;});
+   cards.forEach(c=>{const x=ratings[c.dataset.sellerId];c.dataset.rating=x?.count?String(x.sum/x.count):'0';c.dataset.reviewCount=String(x?.count||0);});
+  }catch(e){console.warn('USP search ratings unavailable',e);}
+ }
+ function render(q){
+  q=q.trim().toLowerCase();if(!q){hide();return;}
+  const cards=[...grid.querySelectorAll('.service[data-live-service="true"]')].filter(c=>cardText(c).includes(q));
+  cards.sort((a,b)=>(Number(b.dataset.rating||0)-Number(a.dataset.rating||0))||(Number(b.dataset.reviewCount||0)-Number(a.dataset.reviewCount||0)));
+  box.replaceChildren();const head=document.createElement('div');head.className='usp-search-heading';head.textContent=cards.length+' matching marketplace offer'+(cards.length===1?'':'s');box.append(head);
+  if(!cards.length){const empty=document.createElement('div');empty.className='usp-search-empty';empty.textContent='No approved offers match this search yet. Try another keyword.';box.append(empty);box.classList.remove('hidden');return;}
+  cards.slice(0,8).forEach(card=>{
+   const b=document.createElement('button');b.type='button';b.className='usp-search-result';b.setAttribute('role','option');
+   const thumb=document.createElement('span');thumb.className='usp-search-thumb';const source=card.querySelector('.servicevisual img');
+   if(source){const img=document.createElement('img');img.src=source.src;img.alt='';thumb.append(img);}else thumb.textContent=card.querySelector('.servicevisual')?.textContent||'✨';
+   const info=document.createElement('span');info.className='usp-search-info';const title=document.createElement('strong');title.textContent=card.querySelector('h3')?.textContent||'Marketplace service';
+   const meta=document.createElement('span');meta.className='usp-search-meta';const cat=document.createElement('span');cat.textContent=card.dataset.category||'Other';
+   const x=ratings[card.dataset.sellerId],rate=document.createElement('span');rate.textContent=x?.count?'★ '+(x.sum/x.count).toFixed(1)+' · '+x.count+' reviews':'New seller · No reviews yet';meta.append(cat,rate);info.append(title,meta);
+   const price=document.createElement('span');price.className='usp-search-price';price.textContent=card.querySelector('.price')?.textContent||'';b.append(thumb,info,price);
+   b.addEventListener('click',()=>{hide();input.blur();card.scrollIntoView({behavior:'smooth',block:'center'});card.click();});box.append(b);
+  });box.classList.remove('hidden');
+ }
+ input.addEventListener('input',()=>{const q=input.value;if(typeof filterServices==='function')filterServices(q);clearTimeout(timer);const n=++requestNo;timer=setTimeout(async()=>{const cards=[...grid.querySelectorAll('.service[data-live-service="true"]')];if(!Object.keys(ratings).length&&cards.length)await loadRatings(cards);if(n===requestNo)render(q);},150);});
+ input.addEventListener('focus',()=>{if(input.value.trim())render(input.value);});
+ document.addEventListener('click',e=>{if(!e.target.closest('#searchForm')&&!e.target.closest('#uspSearchSuggestions'))hide();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+ new MutationObserver(()=>{if(input.value.trim())render(input.value);}).observe(grid,{childList:true,subtree:true});
+})();
 </script>
 
 <!-- USP Authentication UI -->
