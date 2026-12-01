@@ -364,6 +364,9 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
     <p class="auth-terms">By continuing, you agree to use USP respectfully and keep your account secure.</p>
   </section>
 </div>
+<div id="uspMfaChallengeOverlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="uspMfaChallengeTitle">
+ <section class="auth-panel"><h2 id="uspMfaChallengeTitle">Google Authenticator verification</h2><p>Apni Google Authenticator app se current 6-digit code enter karein.</p><form id="uspMfaChallengeForm"><label for="uspMfaLoginCode">6-digit code</label><input id="uspMfaLoginCode" class="auth-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="000000"><button class="btn auth-submit" id="uspMfaLoginVerify" type="submit">Verify &amp; Continue</button><p id="uspMfaLoginMessage" class="auth-message" role="status"></p></form><button type="button" class="btn secondary" id="uspMfaLoginCancel">Cancel and log out</button></section>
+</div>
 <style>
  .usp-password-wrap{position:relative;display:flex;align-items:center}.usp-password-wrap .auth-input{width:100%;padding-right:48px}.usp-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:18px;padding:6px;color:var(--text,#222)}.usp-password-rules{font-size:12px;line-height:1.8;margin:8px 0 12px}.usp-password-rules [data-rule]{color:#dc2626}.usp-password-rules [data-rule].valid{color:#16a34a}
 .dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}#accountDashboard>.dashboard-grid:first-of-type{grid-template-columns:1fr}.profile-fields .profile-field label{margin:0 0 6px}.profile-form textarea{resize:vertical}
@@ -440,6 +443,45 @@ window.USP_SUPABASE_CONFIG = {
    loadDashboard(user);
    let logout=document.getElementById('uspLogout');
    if(!logout){logout=document.createElement('button');logout.id='uspLogout';logout.type='button';logout.className='btn secondary';logout.textContent='Log out';actions.appendChild(logout);logout.addEventListener('click',async()=>{if(client){const {error}=await client.auth.signOut();if(error){alert(error.message);return;}}window.location.reload();});}
+ }
+ let uspMfaGatePromise=null;
+ async function showSignedInSecure(user){
+  if(!user)return;
+  if(uspMfaGatePromise)return uspMfaGatePromise;
+  uspMfaGatePromise=(async()=>{
+   const gate=document.getElementById('uspMfaChallengeOverlay'),form=document.getElementById('uspMfaChallengeForm'),input=document.getElementById('uspMfaLoginCode'),message=document.getElementById('uspMfaLoginMessage'),submit=document.getElementById('uspMfaLoginVerify');
+   try{
+    const {data:aal,error:aalError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(aalError)throw aalError;
+    if(aal?.currentLevel==='aal1'&&aal?.nextLevel==='aal2'){
+     const {data:factors,error}=await client.auth.mfa.listFactors();if(error)throw error;
+     const factor=(factors?.totp||[]).find(x=>x.status==='verified');
+     if(factor){
+      overlay.classList.add('hidden');gate.classList.remove('hidden');input.value='';message.textContent='';
+      if(!form.dataset.bound){
+       form.dataset.bound='1';
+       form.addEventListener('submit',async e=>{
+        e.preventDefault();const code=input.value.trim();
+        if(!/^\\d{6}$/.test(code)){message.textContent='Enter the 6-digit code from Google Authenticator.';return;}
+        submit.disabled=true;message.textContent='Verifying…';
+        try{
+         const {data:challenge,error:challengeError}=await client.auth.mfa.challenge({factorId:factor.id});if(challengeError)throw challengeError;
+         const {error}=await client.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code});if(error)throw error;
+         gate.classList.add('hidden');showSignedIn(user);
+        }catch(err){message.textContent=err.message||'Incorrect code. Please try again.';input.value='';input.focus();}
+        finally{submit.disabled=false;}
+       });
+       document.getElementById('uspMfaLoginCancel').addEventListener('click',async()=>{await client.auth.signOut();gate.classList.add('hidden');overlay.classList.remove('hidden');message.textContent='You were signed out.';});
+      }
+      return;
+     }
+    }
+    showSignedIn(user);
+   }catch(err){
+    overlay.classList.remove('hidden');message.textContent='Could not verify sign-in security: '+(err.message||'Please try again.'); 
+   }
+  })();
+  try{return await uspMfaGatePromise;}finally{uspMfaGatePromise=null;}
  }
  async function loadDashboard(user){
    loadAdminApprovals(user);
@@ -601,7 +643,7 @@ window.USP_SUPABASE_CONFIG = {
      if(error)throw error;
      status.textContent='Password updated successfully. You can now use your new password.';
      field.value='';
-     if(data?.user)showSignedIn(data.user);
+     if(data?.user)showSignedInSecure(data.user);
    }catch(err){status.textContent=err.message||'Password update failed. Please try again.';}
    finally{button.disabled=false;}
  });
@@ -610,7 +652,7 @@ window.USP_SUPABASE_CONFIG = {
  document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.add('hidden');});
  if(client){
    loadPublicServices();
-   client.auth.getSession().then(({data})=>{if(data.session)showSignedIn(data.session.user);});
+   client.auth.getSession().then(({data})=>{if(data.session)showSignedInSecure(data.session.user);});
    client.auth.onAuthStateChange((event,session)=>{
      if(event==='PASSWORD_RECOVERY'){
        overlay.classList.remove('hidden');
@@ -621,7 +663,7 @@ window.USP_SUPABASE_CONFIG = {
        subtitle.textContent='Choose a new password for your USP account.';
        return;
      }
-     if(session)showSignedIn(session.user);
+     if(session)showSignedInSecure(session.user);
    });
  }
  form.addEventListener('submit',async e=>{
@@ -1188,7 +1230,7 @@ window.USP_SUPABASE_CONFIG = {
  const listingPage=makePage('uspListingPage','New Listing');
  const passwordPage=makePage('uspChangePasswordPage','Change Password');
  const securityPage=makePage('uspSecurityPage','Security & Authentication');
- securityPage.innerHTML=`<div class="step" style="max-width:760px;margin:0 auto"><button type="button" class="btn secondary" id="uspSecurityBack" style="margin-bottom:18px">← Back to Profile</button><span class="stepnum">ACCOUNT PROTECTION</span><h3>Security &amp; Authentication</h3><p class="muted">Manage your sign-in security. Verification features will activate after their secure server integrations are configured.</p><div class="profile-field" style="margin-top:22px"><label>Password</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>Change your account password</span><button type="button" class="btn secondary" id="uspSecurityChangePassword">Change Password</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="profile-field"><label for="uspSecurityEmail">Registered Email / Gmail</label><input class="auth-input" id="uspSecurityEmail" type="email" readonly aria-readonly="true"><button type="button" class="btn secondary" id="uspSecurityEmailChange" style="margin-top:10px">Change Email</button><div id="uspSecurityEmailChangeBox" class="hidden" style="margin-top:10px"><label for="uspSecurityNewEmail">New Email Address</label><input class="auth-input" id="uspSecurityNewEmail" type="email" autocomplete="email" placeholder="Enter your new email"><button type="button" class="btn secondary" id="uspSecurityEmailSave" style="margin-top:10px">Send Verification Email</button></div><small class="muted" id="uspSecurityEmailMessage" aria-live="polite">Supabase will send verification instructions according to your secure email-change settings.</small></div><div class="profile-field"><label>Authenticator App (2-step verification)</label><p class="muted">Add an authenticator app such as Google Authenticator or Microsoft Authenticator for an extra sign-in step.</p><button type="button" class="btn secondary" id="uspAuthenticatorSetup" disabled>Set up authenticator app</button><small class="muted" style="display:block;margin-top:8px">QR setup and login-time verification will be enabled after secure Supabase MFA enrollment and challenge handling are connected.</small></div></div>`;
+ securityPage.innerHTML=`<div class="step" style="max-width:760px;margin:0 auto"><button type="button" class="btn secondary" id="uspSecurityBack" style="margin-bottom:18px">← Back to Profile</button><span class="stepnum">ACCOUNT PROTECTION</span><h3>Security &amp; Authentication</h3><p class="muted">Manage your sign-in security. Verification features will activate after their secure server integrations are configured.</p><div class="profile-field" style="margin-top:22px"><label>Password</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>Change your account password</span><button type="button" class="btn secondary" id="uspSecurityChangePassword">Change Password</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="profile-field"><label for="uspSecurityEmail">Registered Email / Gmail</label><input class="auth-input" id="uspSecurityEmail" type="email" readonly aria-readonly="true"><button type="button" class="btn secondary" id="uspSecurityEmailChange" style="margin-top:10px">Change Email</button><div id="uspSecurityEmailChangeBox" class="hidden" style="margin-top:10px"><label for="uspSecurityNewEmail">New Email Address</label><input class="auth-input" id="uspSecurityNewEmail" type="email" autocomplete="email" placeholder="Enter your new email"><button type="button" class="btn secondary" id="uspSecurityEmailSave" style="margin-top:10px">Send Verification Email</button></div><small class="muted" id="uspSecurityEmailMessage" aria-live="polite">Supabase will send verification instructions according to your secure email-change settings.</small></div><div class="profile-field"><label>Google Authenticator (2-step verification)</label><p class="muted">Google Authenticator app se QR scan karein. Setup complete hone ke baad har new login par 6-digit code required hoga.</p><div id="uspAuthenticatorStatus" class="muted" role="status" style="margin:8px 0">Checking authenticator status…</div><button type="button" class="btn secondary" id="uspAuthenticatorSetup">Set up Google Authenticator</button><button type="button" class="btn secondary hidden" id="uspAuthenticatorRemove" style="margin-left:8px">Disable 2-step verification</button><div id="uspAuthenticatorEnrollBox" class="hidden" style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px"><p><b>Step 1:</b> Google Authenticator app mein QR code scan karein.</p><img id="uspAuthenticatorQr" alt="Google Authenticator setup QR code" style="display:block;width:190px;height:190px;max-width:100%;background:#fff;padding:8px;border-radius:8px"><p class="muted">QR scan na ho to ye setup key manually enter karein:</p><code id="uspAuthenticatorSecret" style="display:block;overflow-wrap:anywhere;user-select:all"></code><label for="uspAuthenticatorCode" style="display:block;margin-top:12px">Step 2: App ka 6-digit code enter karein</label><input id="uspAuthenticatorCode" class="auth-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"><button type="button" class="btn" id="uspAuthenticatorVerify" style="margin-top:10px">Verify &amp; Enable</button><button type="button" class="btn secondary" id="uspAuthenticatorCancel" style="margin-top:10px">Cancel</button><small id="uspAuthenticatorEnrollMessage" class="muted" role="status" style="display:block;margin-top:8px"></small></div></div></div>`;
  const profileCard=$('profileForm')?.closest('.step');
  const listingCard=$('serviceForm')?.closest('.step');
  const myListCard=$('myServiceList')?.closest('.step');
@@ -1253,6 +1295,64 @@ window.USP_SUPABASE_CONFIG = {
    finally{if(btn){btn.disabled=false;btn.textContent='Send Verification Email';}}
   });
   $('uspSecurityChangePassword')?.addEventListener('click',()=>go('changepassword'));
+  const setup=$('uspAuthenticatorSetup'),remove=$('uspAuthenticatorRemove'),status=$('uspAuthenticatorStatus'),box=$('uspAuthenticatorEnrollBox'),msg=$('uspAuthenticatorEnrollMessage');
+  const refresh=async()=>{
+   if(!status||!sb.auth.mfa)return;
+   const {data,error}=await sb.auth.mfa.listFactors();
+   if(error){status.textContent='Could not check authenticator status: '+error.message;return;}
+   const active=(data?.totp||[]).find(x=>x.status==='verified');
+   window.uspActiveTotpFactor=active?.id||null;
+   status.textContent=active?'Google Authenticator is enabled for this account.':'Google Authenticator is not enabled yet.';
+   if(setup){setup.classList.toggle('hidden',!!active);setup.textContent='Set up Google Authenticator';}
+   if(remove)remove.classList.toggle('hidden',!active);
+  };
+  if(setup)setup.onclick=async()=>{
+   if(!sb.auth.mfa){status.textContent='Supabase MFA is not available. Please refresh and try again.';return;}
+   setup.disabled=true;setup.textContent='Preparing QR code…';
+   try{
+    const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'USP Google Authenticator'});
+    if(error)throw error;
+    window.uspPendingTotpFactor=data.id;
+    const qr=$('uspAuthenticatorQr'),raw=data.totp?.qr_code||'';
+    if(qr)qr.src=raw.startsWith('data:')?raw:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw);
+    $('uspAuthenticatorSecret').textContent=data.totp?.secret||'';
+    $('uspAuthenticatorCode').value='';
+    if(msg)msg.textContent='QR code scan karne ke baad app ka current code enter karein.';
+    box?.classList.remove('hidden');
+    status.textContent='QR code ready. Scan karke code verify karein.';
+   }catch(e){status.textContent=e.message||'Could not create authenticator setup.';}
+   finally{setup.disabled=false;setup.textContent='Set up Google Authenticator';}
+  };
+  if($('uspAuthenticatorCancel'))$('uspAuthenticatorCancel').onclick=async()=>{
+   box?.classList.add('hidden');
+   const pending=window.uspPendingTotpFactor;window.uspPendingTotpFactor=null;
+   if(pending){const {error}=await sb.auth.mfa.unenroll({factorId:pending});if(error&&msg)msg.textContent=error.message;}
+  };
+  if($('uspAuthenticatorVerify'))$('uspAuthenticatorVerify').onclick=async()=>{
+   const factorId=window.uspPendingTotpFactor,code=$('uspAuthenticatorCode')?.value.trim();
+   if(!factorId){if(msg)msg.textContent='Please start setup again.';return;}
+   if(!/^\\d{6}$/.test(code||'')){if(msg)msg.textContent='Please enter the 6-digit code from Google Authenticator.';return;}
+   const btn=$('uspAuthenticatorVerify');btn.disabled=true;if(msg)msg.textContent='Verifying code…';
+   try{
+    const {data:challenge,error:challengeError}=await sb.auth.mfa.challenge({factorId});
+    if(challengeError)throw challengeError;
+    const {error}=await sb.auth.mfa.verify({factorId,challengeId:challenge.id,code});
+    if(error)throw error;
+    window.uspPendingTotpFactor=null;box?.classList.add('hidden');
+    if(status)status.textContent='Google Authenticator successfully enabled. It will be required at your next login.';
+    await refresh();
+   }catch(e){if(msg)msg.textContent=e.message||'Code verification failed. Please try again.';}
+   finally{btn.disabled=false;}
+  };
+  if(remove)remove.onclick=async()=>{
+   const factorId=window.uspActiveTotpFactor;if(!factorId)return;
+   if(!confirm('Disable Google Authenticator 2-step verification for this account?'))return;
+   remove.disabled=true;
+   try{const {error}=await sb.auth.mfa.unenroll({factorId});if(error)throw error;status.textContent='Google Authenticator has been disabled.';await refresh();}
+   catch(e){status.textContent=e.message||'Could not disable authenticator.';}
+   finally{remove.disabled=false;}
+  };
+  refresh();
  }
  function go(page){show(page,true);}
  document.addEventListener('click',e=>{
