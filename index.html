@@ -478,6 +478,53 @@ html[data-theme="dark"] #uspLaunchpad .usp-launch-item:hover{background:#1d3553!
 @media(prefers-reduced-motion:reduce){#uspLaunchpad .usp-launch-item,#uspLaunchpad .usp-stat,#uspLaunchpad .usp-activity{transition:none!important}}
 </style>
 
+
+<style id="usp-dashboard-stylish-refresh">
+#uspLaunchpad{padding:28px 0 56px!important;min-height:calc(100vh - 70px);background:radial-gradient(ellipse at 50% 0%,#eef2ff 0,#f7f8fc 52%,#edf3fb 100%)!important;color:#15213b!important}
+#uspLaunchpad>.usp-hub-layout{max-width:1480px;margin:0 auto;display:grid!important;grid-template-columns:minmax(230px,.82fr) minmax(440px,1.55fr) minmax(230px,.82fr)!important;gap:18px!important;align-items:stretch}
+#uspLaunchpad>.usp-hub-layout:before{content:"USP WORKSPACE\A Welcome back — your marketplace, all in one place.";white-space:pre-line;grid-column:1/-1;display:block;padding:0 4px 14px;font-size:clamp(22px,2.4vw,32px);line-height:1.45;font-weight:900;letter-spacing:-.8px;color:#172554}
+#uspLaunchpad .usp-side{gap:18px;min-width:0}
+#uspLaunchpad .usp-panel{border:1px solid #e0e7f2!important;border-radius:24px!important;background:rgba(255,255,255,.9)!important;box-shadow:0 16px 45px rgba(31,50,92,.08)!important;overflow:hidden}
+#uspLaunchpad .usp-welcome{padding:24px 22px 22px;background:linear-gradient(135deg,#172554 0%,#2647a8 58%,#3976d8 100%)!important}
+#uspLaunchpad .usp-welcome h2{font-size:23px;font-weight:900;letter-spacing:-.5px;color:#fff!important;margin:0 0 7px}
+#uspLaunchpad .usp-welcome p{font-size:13px;line-height:1.65;color:#e1eaff!important;margin:0}
+#uspLaunchpad .usp-stat{padding:18px 20px;border-top:1px solid #edf1f7!important;gap:14px}
+#uspLaunchpad .usp-stat-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:15px;background:#edf3ff!important;color:#315bc5;font-size:21px}
+#uspLaunchpad .usp-stat strong{display:block;font-size:23px;font-weight:900;color:#172554!important;line-height:1.25}
+#uspLaunchpad .usp-stat small{font-size:12px;font-weight:700;color:#71809a!important}
+#uspLaunchpad .usp-hub-center{min-width:0;padding:23px!important;border-radius:26px!important;border:1px solid #dce5f4!important;background:linear-gradient(145deg,#fff 0%,#f6f8ff 100%)!important;box-shadow:0 18px 50px rgba(38,65,125,.10)!important;position:relative;overflow:hidden}
+#uspLaunchpad .usp-hub-center:before{content:"QUICK ACCESS";display:block;margin:1px 2px 17px;color:#7182a5;font-size:11px;letter-spacing:2px;font-weight:900}
+#uspLaunchpad .usp-launch-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;width:100%;max-width:none;min-height:0!important}
+#uspLaunchpad .usp-launch-center{display:none!important}
+#uspLaunchpad .usp-launch-item{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;min-width:0;width:100%!important;min-height:108px!important;height:auto!important;padding:17px!important;border-radius:19px!important;border:1px solid #e2e9f5!important;background:#fff!important;color:#172554!important;box-shadow:0 5px 16px rgba(32,57,110,.045)!important;text-align:left!important;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s!important}
+#uspLaunchpad .usp-launch-item:hover{transform:translateY(-4px)!important;border-color:#91b4ff!important;background:#f8faff!important;box-shadow:0 14px 28px rgba(37,99,235,.12)!important}
+#uspLaunchpad .usp-launch-icon{display:grid!important;place-items:center!important;width:49px!important;height:49px!important;flex:0 0 49px!important;border-radius:16px!important;background:linear-gradient(145deg,#e9f0ff,#dce8ff)!important;color:#315bc5!important;font-size:25px!important;text-shadow:none!important}
+#uspLaunchpad .usp-launch-item small{font-size:14px!important;line-height:1.4!important;font-weight:850!important;color:#1e2d50!important;text-align:left!important}
+#uspLaunchpad .usp-activity-head{padding:20px 21px;font-size:15px;font-weight:900;color:#1e2d50;border-bottom:1px solid #edf1f7}
+#uspLaunchpad .usp-activity{padding:18px 19px;display:flex;align-items:center;gap:13px;border-bottom:1px solid #edf1f7}
+#uspLaunchpad .usp-activity-icon{width:43px;height:43px;flex:0 0 43px;border-radius:14px;display:grid;place-items:center;background:#edf3ff!important;color:#315bc5;font-size:20px}
+#uspLaunchpad .usp-activity strong{font-size:13px;font-weight:850;color:#243454!important}
+#uspLaunchpad .usp-activity small{font-size:11px;line-height:1.45;color:#8290a8!important}
+#uspLaunchpad .usp-promo{padding:22px!important;border-radius:22px!important;background:linear-gradient(135deg,#1c3a83,#315fc7 65%,#477de0)!important;color:white!important;box-shadow:0 14px 28px rgba(39,84,180,.18)!important}
+#uspLaunchpad .usp-promo strong{font-size:16px;font-weight:900;color:#fff!important}
+#uspLaunchpad .usp-promo p{font-size:12px;line-height:1.65;color:#e4edff!important;margin:7px 0 0}
+html[data-theme="dark"] #uspLaunchpad{background:radial-gradient(ellipse at 50% 0%,#1a2b49 0,#0c1628 55%,#080f1c 100%)!important;color:#eff5ff!important}
+html[data-theme="dark"] #uspLaunchpad>.usp-hub-layout:before{color:#f0f5ff}
+html[data-theme="dark"] #uspLaunchpad .usp-panel{background:#111e32!important;border-color:#2a3b56!important;box-shadow:0 16px 45px rgba(0,0,0,.25)!important}
+html[data-theme="dark"] #uspLaunchpad .usp-hub-center{background:linear-gradient(145deg,#14233a,#101c30)!important;border-color:#2a3e5c!important}
+html[data-theme="dark"] #uspLaunchpad .usp-hub-center:before{color:#9eb2d2}
+html[data-theme="dark"] #uspLaunchpad .usp-stat{border-color:#273952!important}
+html[data-theme="dark"] #uspLaunchpad .usp-stat strong,html[data-theme="dark"] #uspLaunchpad .usp-activity-head,html[data-theme="dark"] #uspLaunchpad .usp-activity strong,html[data-theme="dark"] #uspLaunchpad .usp-launch-item small{color:#edf4ff!important}
+html[data-theme="dark"] #uspLaunchpad .usp-stat small,html[data-theme="dark"] #uspLaunchpad .usp-activity small{color:#9fb0c9!important}
+html[data-theme="dark"] #uspLaunchpad .usp-stat-icon,html[data-theme="dark"] #uspLaunchpad .usp-activity-icon,html[data-theme="dark"] #uspLaunchpad .usp-launch-icon{background:#203754!important;color:#9fc1ff!important}
+html[data-theme="dark"] #uspLaunchpad .usp-launch-item{background:#172840!important;border-color:#2b4261!important;color:#f0f5ff!important}
+html[data-theme="dark"] #uspLaunchpad .usp-launch-item:hover{background:#203754!important;border-color:#6a9df0!important}
+html[data-theme="dark"] #uspLaunchpad .usp-activity,html[data-theme="dark"] #uspLaunchpad .usp-activity-head{border-color:#273952!important}
+@media(max-width:1050px){#uspLaunchpad>.usp-hub-layout{grid-template-columns:1fr 1fr!important}#uspLaunchpad .usp-hub-center{grid-column:1/-1;grid-row:1}#uspLaunchpad .usp-side-left{grid-column:1;grid-row:2}#uspLaunchpad .usp-side-right{grid-column:2;grid-row:2}}
+@media(max-width:650px){#uspLaunchpad{padding:18px 0 34px!important}#uspLaunchpad>.usp-hub-layout{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}#uspLaunchpad>.usp-hub-layout:before{font-size:22px;padding-bottom:5px}#uspLaunchpad .usp-hub-center{grid-column:1;grid-row:1;padding:15px!important;border-radius:21px!important}#uspLaunchpad .usp-launch-grid{gap:9px!important}#uspLaunchpad .usp-launch-item{min-height:88px!important;padding:11px!important;gap:9px!important;border-radius:15px!important}#uspLaunchpad .usp-launch-icon{width:39px!important;height:39px!important;flex-basis:39px!important;font-size:20px!important;border-radius:12px!important}#uspLaunchpad .usp-launch-item small{font-size:12px!important}#uspLaunchpad .usp-side-left{grid-column:1;grid-row:2}#uspLaunchpad .usp-side-right{grid-column:1;grid-row:3}}
+@media(prefers-reduced-motion:reduce){#uspLaunchpad .usp-launch-item{transition:none!important}}
+</style>
+
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
