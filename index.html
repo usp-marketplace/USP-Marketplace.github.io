@@ -1647,7 +1647,7 @@ async function initSellerLocations(){
   }else{
    var states=csc.getStatesOfCountry(code)||[];
    var stateOptions=states.map(function(x){return {value:x.isoCode,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);});
-   if(!stateOptions.length)stateOptions=[{value:'__not_listed__',name:'Region / Province not listed'}];
+   stateOptions.push({value:'__not_listed__',name:'Other / Not listed'});
    fillSelect('uspAppProvince',stateOptions,'Select province / state');
   }
   fillSelect('uspAppDistrict',[],'Select province / state first');fillSelect('uspAppTehsil',[],'Select district first');
@@ -1661,7 +1661,7 @@ async function initSellerLocations(){
   }else{
    var cities=this.value==='__not_listed__'?[]:(csc.getCitiesOfState(el('uspAppCountry').value,this.value)||[]);sellerLocation.districts=cities;
    var cityOptions=cities.map(function(x){return {value:x.name,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);});
-   if(!cityOptions.length)cityOptions=[{value:'__not_listed__',name:'District / City not listed'}];
+   cityOptions.push({value:'__not_listed__',name:'Other / Not listed'});
    fillSelect('uspAppDistrict',cityOptions,'Select district / city');
   }
   fillSelect('uspAppTehsil',[],'Select district first');
@@ -1675,7 +1675,9 @@ async function initSellerLocations(){
    autoPostalForLocation(district,'');
   }else{
    var district=this.value;
-   fillSelect('uspAppTehsil',[{value:district,name:district+' (locality; official tehsil data unavailable)'}],'Select locality');
+   var localityValue=district==='__not_listed__'?'__locality_not_listed__':district;
+   var localityName=district==='__not_listed__'?'Other locality / Sub-district not listed':district+' (locality)';
+   fillSelect('uspAppTehsil',[{value:localityValue,name:localityName}],'Select locality / sub-district');
   }
  });
  el('uspAppTehsil').addEventListener('change',function(){
