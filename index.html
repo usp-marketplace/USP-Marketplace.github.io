@@ -331,13 +331,13 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
     <h2 id="authTitle">Welcome to USP</h2>
     <p id="authSubtitle">Sign in to continue to your marketplace account.</p>
     <div class="auth-tabs"><button type="button" id="loginTab" class="active">Log in</button><button type="button" id="signupTab">Create account</button></div>
-    <form id="authForm">
+    <form id="authForm" autocomplete="off">
       <label id="nameLabel" class="hidden" for="authName">Full name</label>
       <input id="authName" class="auth-input hidden" type="text" autocomplete="name" placeholder="Your full name">
       <label for="authEmail">Email address</label>
-      <input id="authEmail" class="auth-input" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <input id="authEmail" class="auth-input" type="email" autocomplete="off" readonly placeholder="you@example.com" required>
       <label for="authPassword">Password</label>
-      <input id="authPassword" class="auth-input" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+      <input id="authPassword" class="auth-input" type="password" autocomplete="off" readonly minlength="8" placeholder="At least 8 characters" required>
       <button type="button" id="forgotPassword" class="auth-forgot">Forgot password?</button>
       <div id="accountTypeWrap" class="hidden"><label for="accountType">I want to</label><select id="accountType" class="auth-input"><option value="buyer">Buy services</option><option value="seller">Sell my services</option></select></div>
       <button class="btn secondary" id="uspGoogleAuth" type="button" style="width:100%;margin-top:12px">Continue with Google</button>
@@ -388,11 +388,13 @@ window.USP_SUPABASE_CONFIG = {
  const typeWrap=document.getElementById('accountTypeWrap'), submit=document.getElementById('authSubmit');
  const title=document.getElementById('authTitle'), subtitle=document.getElementById('authSubtitle');
  const message=document.getElementById('authMessage'), password=document.getElementById('authPassword');
+ document.getElementById('authEmail').addEventListener('focus',function(){this.removeAttribute('readonly');});
+ password.addEventListener('focus',function(){this.removeAttribute('readonly');});
  let mode='login';
  const configured=window.USP_SUPABASE_CONFIG && window.USP_SUPABASE_CONFIG.anonKey && !window.USP_SUPABASE_CONFIG.anonKey.includes('PASTE_');
  let client=null;
  if(configured && window.supabase) client=window.supabase.createClient(window.USP_SUPABASE_CONFIG.url,window.USP_SUPABASE_CONFIG.anonKey);
- function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;typeWrap.classList.toggle('hidden',!signup);document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Sign in to continue to your marketplace account.';password.autocomplete=signup?'new-password':'current-password';message.textContent='';}
+ function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;typeWrap.classList.toggle('hidden',!signup);document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');if(!signup){emailField.value='';password.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');}message.textContent='';}
  function showSignedIn(user){
    if(!user)return;
    overlay.classList.add('hidden');
