@@ -944,7 +944,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
  input.addEventListener('focus',()=>{if(input.value.trim())render(input.value);});
  document.addEventListener('click',e=>{if(!e.target.closest('#searchForm')&&!e.target.closest('#uspSearchSuggestions'))hide();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
- new MutationObserver(()=>{if(input.value.trim())render(input.value);}).observe(grid,{childList:true,subtree:true});
+ new MutationObserver(async()=>{const cards=[...grid.querySelectorAll('.service[data-live-service="true"]')];if(cards.length&&!Object.keys(ratings).length)await loadRatings(cards);if(input.value.trim())render(input.value);}).observe(grid,{childList:true,subtree:true});
 })();
 </script>
 
@@ -1384,7 +1384,7 @@ window.USP_SUPABASE_CONFIG = {
  }
  async function loadPublicServices(){
    const grid=document.getElementById('serviceGrid');
-   const {data,error}=await client.from('services').select('id,title,description,category,price,delivery_days,delivery_time_minutes,status,seller_id,image_paths').order('created_at',{ascending:false}).limit(60);
+   const {data,error}=await client.from('services').select('id,title,description,category,price,delivery_days,delivery_time_minutes,status,seller_id,image_paths').eq('status','approved').order('created_at',{ascending:false}).limit(60);
    if(error){console.warn('Could not load public services:',error.message);return;}
    grid.querySelectorAll('[data-live-service="true"]').forEach(el=>el.remove());
    const iconMap={'Video Editing':'🎬','CapCut Editing':'✂️','AI Video Creation':'🤖','TikTok Services':'♪','YouTube Services':'▶️','Facebook Services':'f','Social Media':'📱','Social Media Management':'📊','Monetization Support':'💰','Graphic Design':'🎨','Web Development':'💻','Digital Marketing':'📈','Writing':'✍️'};
