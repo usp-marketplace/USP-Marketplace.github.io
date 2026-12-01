@@ -504,7 +504,10 @@ window.USP_SUPABASE_CONFIG = {
    const phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,countrySelectorMode:'OFF',autoPlaceholder:'off',formatAsYouType:false,strictMode:true,loadUtils:()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')});
    await Promise.all([countryIti.promise,phoneIti.promise]);
    window.uspCountryIti=countryIti;window.uspPhoneIti=phoneIti;
-   countryInput.readOnly=true;
+   countryInput.readOnly=false;
+   countryInput.style.cursor='pointer';
+   countryInput.addEventListener('click',()=>{try{countryIti.openDropdown();}catch(e){}});
+   countryInput.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();try{countryIti.openDropdown();}catch(err){}}});
    const syncCountry=()=>{
     const c=countryIti.getSelectedCountry();
     const selected=!!c?.iso2;
@@ -520,9 +523,10 @@ window.USP_SUPABASE_CONFIG = {
      phoneIti.setSelectedCountry();
      phoneInput.value='';
     }
+    if(typeof updateProfileHealth==='function')updateProfileHealth();
    };
    countryInput.addEventListener('countrychange',syncCountry);
-   phoneInput.addEventListener('input',()=>{if(errorBox)errorBox.textContent='';});
+   phoneInput.addEventListener('input',()=>{if(errorBox)errorBox.textContent='';if(typeof updateProfileHealth==='function')updateProfileHealth();});
    syncCountry();
    if(savedPhone&&/^\\+/.test(savedPhone)){
     phoneIti.setNumber(savedPhone);
@@ -559,7 +563,7 @@ window.USP_SUPABASE_CONFIG = {
     document.getElementById('profileUsername').value=profile.username||'';
     document.getElementById('profileCountry').value=profile.country||'';
     document.getElementById('profileEmail').value=user.email||'';
-    window.uspPhoneInitPromise=initProfilePhoneFields(profile.country||'',user.user_metadata?.phone_number||'');
+    window.uspPhoneInitPromise=initProfilePhoneFields(profile.country||'',user.user_metadata?.phone_number||'').then(()=>updateProfileHealth());
     window.uspAccountType=profile.account_type||'buyer';
     updateRoleUI(profile.account_type||'buyer');
     msg.textContent='';
@@ -1361,6 +1365,7 @@ window.USP_SUPABASE_CONFIG = {
    !!$('profileCountry')?.value.trim(),
    !!$('profileDob')?.value,
    !!$('profileAvatarPreview')?.getAttribute('src'),
+   !!(window.uspPhoneIti&&$('profilePhone')?.value.trim()&&window.uspPhoneIti.isValidNumber()),
   ];
   let verifiedEmail=false,authEnabled=false;
   try{
@@ -1368,9 +1373,9 @@ window.USP_SUPABASE_CONFIG = {
    verifiedEmail=!!user?.email_confirmed_at;
    if(securityClient.auth.mfa){const {data,error}=await securityClient.auth.mfa.listFactors();if(!error)authEnabled=(data?.totp||[]).some(f=>f.status==='verified');}
   }catch(e){}
-  const score=checks.filter(Boolean).length*10+(verifiedEmail?20:0)+(authEnabled?30:0);
+  const score=Math.round(checks.filter(Boolean).length*(50/6))+(verifiedEmail?20:0)+(authEnabled?30:0);
   percent.textContent=score+'%';fill.style.width=score+'%';
-  if(hint)hint.textContent=score===100?'Excellent! Your profile and account security are fully completed.':(authEnabled?'Google Authenticator is enabled. Complete remaining profile details to improve your score.':'Complete profile details, verify your email and enable Google Authenticator for a stronger account.');
+  if(hint)hint.textContent=score===100?'Excellent! Your profile and account security are fully completed.':'Profile health includes your country and a valid phone number, along with your other profile and security details. Complete the remaining items to improve your score.';
  }
  function initSecurityPage(){
   const email=$('uspSecurityEmail'),profileEmail=$('profileEmail');
