@@ -893,11 +893,13 @@ function filterServices(term){
  const delivery=Number(document.getElementById('uspDeliveryFilter')?.value||0);
  const monetized=!!document.getElementById('uspMonetizedOnly')?.checked,stock=!!document.getElementById('uspInStockOnly')?.checked;
  const seller=document.getElementById('uspSellerFilter')?.value||'';
- const aliases={'video editing':['video editing','video editing'],'thumbnails':['thumbnail','thumbnails'],'page setup':['page setup','facebook services'],'monetization help':['monetization','monetized','monetization support'],'content writing':['writing','content writing'],'voice-over':['voice-over','voice over','voiceover'],'ai videos':['ai video','ai videos','ai video creation'],'graphic design':['graphic design','design'],'ads management':['ads management','ad management','digital marketing'],'page management':['page management','social media management'],'channel growth':['channel growth','youtube services','tiktok services'],'monetized page':['monetized page'],'monetized account':['monetized account'],'tiktok account':['tiktok account'],'facebook followers':['facebook followers'],'tiktok followers':['tiktok followers'],'facebook views':['facebook views'],'tiktok views':['tiktok views'],'google flow':['google flow'],'capcut':['capcut'],'something else':['something else','other']};
+ const aliases={'video editing':['video editing','video editor','video editors','editing'],'thumbnails':['thumbnail','thumbnails','youtube thumbnail'],'page setup':['page setup','facebook services','page creation','account setup'],'monetization help':['monetization','monetized','monetisation','monetization support'],'content writing':['writing','content writing','script writing','article'],'voice-over':['voice-over','voice over','voiceover','voice narration'],'ai videos':['ai video','ai videos','ai video creation','ai generated video'],'graphic design':['graphic design','design','logo','banner'],'ads management':['ads management','ad management','advertising','paid ads','digital marketing'],'page management':['page management','social media management','account management'],'channel growth':['channel growth','youtube services','tiktok services','followers growth','views growth'],'monetized page':['monetized page','monetised page','monetized facebook page'],'monetized account':['monetized account','monetised account'],'tiktok account':['tiktok account','tiktok accounts'],'facebook followers':['facebook followers','fb followers'],'tiktok followers':['tiktok followers','tiktok follower'],'facebook views':['facebook views','fb views'],'tiktok views':['tiktok views','tiktok video views'],'google flow':['google flow'],'capcut':['capcut'],'something else':['something else','other','miscellaneous']};
+ const normalize=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  let shown=0;
  cards.forEach(card=>{
-  const haystack=(card.innerText+' '+(card.dataset.category||'')).toLowerCase();
-  const categoryMatch=activeCategory==='all'||(aliases[activeCategory]||[activeCategory]).some(v=>haystack.includes(v));
+  const categoryText=normalize(card.dataset.category||'');
+  const haystack=normalize((card.innerText||'')+' '+(card.dataset.category||''));
+  const categoryMatch=activeCategory==='all'||(aliases[activeCategory]||[activeCategory]).some(v=>{const needle=normalize(v);return categoryText===needle||categoryText.includes(needle)||haystack.includes(needle);});
   const price=Number(card.dataset.price||0),mins=Number(card.dataset.deliveryMinutes||0);
   const budgetMatch=(!min||price>=min)&&(!max||price<=max);
   const deliveryMatch=!delivery||(mins>0&&mins<=delivery);
@@ -939,7 +941,9 @@ function filterServices(term){
  const controls=['uspBudgetMin','uspBudgetMax','uspDeliveryFilter','uspMonetizedOnly','uspInStockOnly','uspSellerFilter'];
  controls.forEach(id=>document.getElementById(id)?.addEventListener('input',()=>filterServices(document.getElementById('searchInput').value)));
  controls.forEach(id=>document.getElementById(id)?.addEventListener('change',()=>filterServices(document.getElementById('searchInput').value)));
- document.querySelectorAll('.usp-filter-category').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.usp-filter-category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');filterServices(document.getElementById('searchInput').value);}));
+ const categoryFilterList=document.getElementById('uspCategoryFilters');
+ categoryFilterList?.addEventListener('click',e=>{const btn=e.target.closest('.usp-filter-category');if(!btn)return;categoryFilterList.querySelectorAll('.usp-filter-category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');filterServices(document.getElementById('searchInput').value);});
+
  document.getElementById('uspClearFilters')?.addEventListener('click',()=>{document.getElementById('uspBudgetMin').value='';document.getElementById('uspBudgetMax').value='';document.getElementById('uspDeliveryFilter').value='0';document.getElementById('uspMonetizedOnly').checked=false;document.getElementById('uspInStockOnly').checked=false;sellerSelect.value='';document.querySelectorAll('.usp-filter-category').forEach(x=>x.classList.toggle('active',x.dataset.catFilter==='all'));filterServices(document.getElementById('searchInput').value);});
  new MutationObserver(refreshSellers).observe(grid,{childList:true});refreshSellers();
 })();
