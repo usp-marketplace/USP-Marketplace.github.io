@@ -1619,6 +1619,8 @@ async function initSellerLocations(){
  });
  el('uspAppCountry').addEventListener('change',function(){
   var code=this.value;
+  el('uspAppDistrictSearch').previousElementSibling.textContent=code==='PK'?'District':'District / City';
+  el('uspAppTehsilSearch').previousElementSibling.textContent=code==='PK'?'Tehsil':'Tehsil / Locality';
   if(code==='PK'){
    var states=sellerLocation.pk.provinces.slice().sort(function(a,b){return a.name.en.localeCompare(b.name.en);});
    fillSelect('uspAppProvince',states.map(function(x){return {value:x.id,name:x.name.en};}),'Select province / territory');
