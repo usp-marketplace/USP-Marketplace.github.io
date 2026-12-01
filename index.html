@@ -465,8 +465,10 @@ window.USP_SUPABASE_CONFIG = {
         if(!/^\\d{6}$/.test(code)){message.textContent='Enter the 6-digit code from Google Authenticator.';return;}
         submit.disabled=true;message.textContent='Verifying…';
         try{
-         const {data:challenge,error:challengeError}=await client.auth.mfa.challenge({factorId:factor.id});if(challengeError)throw challengeError;
-         const {error}=await client.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code});if(error)throw error;
+         const {data:latestFactors,error:factorError}=await client.auth.mfa.listFactors();if(factorError)throw factorError;
+         const currentFactor=(latestFactors?.totp||[]).find(x=>x.status==='verified');if(!currentFactor)throw new Error('No verified Google Authenticator is available for this account.');
+         const {data:challenge,error:challengeError}=await client.auth.mfa.challenge({factorId:currentFactor.id});if(challengeError)throw challengeError;
+         const {error}=await client.auth.mfa.verify({factorId:currentFactor.id,challengeId:challenge.id,code});if(error)throw error;
          gate.classList.add('hidden');showSignedIn(user);
         }catch(err){message.textContent=err.message||'Incorrect code. Please try again.';input.value='';input.focus();}
         finally{submit.disabled=false;}
@@ -1223,6 +1225,8 @@ window.USP_SUPABASE_CONFIG = {
 /* USP page navigation: URL-backed single-tab views with Back/Forward support. */
 (()=> {
  const $=id=>document.getElementById(id);
+ const securityCfg=window.USP_SUPABASE_CONFIG;
+ const securityClient=securityCfg?.url&&securityCfg?.anonKey&&window.supabase?window.supabase.createClient(securityCfg.url,securityCfg.anonKey):null;
  const main=document.querySelector('main');
  if(!main)return;
  const makePage=(id,title)=>{let p=$(id);if(!p){p=document.createElement('section');p.id=id;p.className='wrap section hidden';p.innerHTML='<div class="sectionhead"><div><h2>'+title+'</h2></div></div>';main.append(p);}return p;};
@@ -1290,15 +1294,15 @@ window.USP_SUPABASE_CONFIG = {
    const next=$('uspSecurityNewEmail')?.value.trim(),msg=$('uspSecurityEmailMessage'),btn=$('uspSecurityEmailSave');
    if(!next||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(next)){if(msg)msg.textContent='Please enter a valid email address.';return;}
    if(btn){btn.disabled=true;btn.textContent='Sending…';}
-   try{const {error}=await sb.auth.updateUser({email:next});if(error)throw error;if(msg)msg.textContent='Verification email sent. Open the verification message(s) and complete the confirmation to change your login email.';}
+   try{const {error}=await securityClient.auth.updateUser({email:next});if(error)throw error;if(msg)msg.textContent='Verification email sent. Open the verification message(s) and complete the confirmation to change your login email.';}
    catch(e){if(msg)msg.textContent=e.message||'Could not start email change. Please try again.';}
    finally{if(btn){btn.disabled=false;btn.textContent='Send Verification Email';}}
   });
   $('uspSecurityChangePassword')?.addEventListener('click',()=>go('changepassword'));
   const setup=$('uspAuthenticatorSetup'),remove=$('uspAuthenticatorRemove'),status=$('uspAuthenticatorStatus'),box=$('uspAuthenticatorEnrollBox'),msg=$('uspAuthenticatorEnrollMessage');
   const refresh=async()=>{
-   if(!status||!sb.auth.mfa)return;
-   const {data,error}=await sb.auth.mfa.listFactors();
+   if(!status||!securityClient.auth.mfa)return;
+   const {data,error}=await securityClient.auth.mfa.listFactors();
    if(error){status.textContent='Could not check authenticator status: '+error.message;return;}
    const active=(data?.totp||[]).find(x=>x.status==='verified');
    window.uspActiveTotpFactor=active?.id||null;
@@ -1307,10 +1311,10 @@ window.USP_SUPABASE_CONFIG = {
    if(remove)remove.classList.toggle('hidden',!active);
   };
   if(setup)setup.onclick=async()=>{
-   if(!sb.auth.mfa){status.textContent='Supabase MFA is not available. Please refresh and try again.';return;}
+   if(!securityClient.auth.mfa){status.textContent='Supabase MFA is not available. Please refresh and try again.';return;}
    setup.disabled=true;setup.textContent='Preparing QR code…';
    try{
-    const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'USP Google Authenticator'});
+    const {data,error}=await securityClient.auth.mfa.enroll({factorType:'totp',friendlyName:'USP Google Authenticator'});
     if(error)throw error;
     window.uspPendingTotpFactor=data.id;
     const qr=$('uspAuthenticatorQr'),raw=data.totp?.qr_code||'';
@@ -1326,7 +1330,7 @@ window.USP_SUPABASE_CONFIG = {
   if($('uspAuthenticatorCancel'))$('uspAuthenticatorCancel').onclick=async()=>{
    box?.classList.add('hidden');
    const pending=window.uspPendingTotpFactor;window.uspPendingTotpFactor=null;
-   if(pending){const {error}=await sb.auth.mfa.unenroll({factorId:pending});if(error&&msg)msg.textContent=error.message;}
+   if(pending){const {error}=await securityClient.auth.mfa.unenroll({factorId:pending});if(error&&msg)msg.textContent=error.message;}
   };
   if($('uspAuthenticatorVerify'))$('uspAuthenticatorVerify').onclick=async()=>{
    const factorId=window.uspPendingTotpFactor,code=$('uspAuthenticatorCode')?.value.trim();
@@ -1334,9 +1338,9 @@ window.USP_SUPABASE_CONFIG = {
    if(!/^\\d{6}$/.test(code||'')){if(msg)msg.textContent='Please enter the 6-digit code from Google Authenticator.';return;}
    const btn=$('uspAuthenticatorVerify');btn.disabled=true;if(msg)msg.textContent='Verifying code…';
    try{
-    const {data:challenge,error:challengeError}=await sb.auth.mfa.challenge({factorId});
+    const {data:challenge,error:challengeError}=await securityClient.auth.mfa.challenge({factorId});
     if(challengeError)throw challengeError;
-    const {error}=await sb.auth.mfa.verify({factorId,challengeId:challenge.id,code});
+    const {error}=await securityClient.auth.mfa.verify({factorId,challengeId:challenge.id,code});
     if(error)throw error;
     window.uspPendingTotpFactor=null;box?.classList.add('hidden');
     if(status)status.textContent='Google Authenticator successfully enabled. It will be required at your next login.';
@@ -1348,7 +1352,7 @@ window.USP_SUPABASE_CONFIG = {
    const factorId=window.uspActiveTotpFactor;if(!factorId)return;
    if(!confirm('Disable Google Authenticator 2-step verification for this account?'))return;
    remove.disabled=true;
-   try{const {error}=await sb.auth.mfa.unenroll({factorId});if(error)throw error;status.textContent='Google Authenticator has been disabled.';await refresh();}
+   try{const {error}=await securityClient.auth.mfa.unenroll({factorId});if(error)throw error;status.textContent='Google Authenticator has been disabled.';await refresh();}
    catch(e){status.textContent=e.message||'Could not disable authenticator.';}
    finally{remove.disabled=false;}
   };
