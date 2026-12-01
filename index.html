@@ -514,10 +514,17 @@ window.USP_SUPABASE_CONFIG = {
     countryHidden.value=selected?(c.name||''):'';
     dialCode.textContent=selected?'+'+c.dialCode:'+—';
     phoneInput.disabled=!selected;
+    phoneInput.readOnly=false;
+    phoneInput.style.pointerEvents='auto';
+    phoneInput.style.cursor=selected?'text':'not-allowed';
+    phoneInput.tabIndex=selected?0:-1;
     phoneInput.placeholder=selected?'Enter your phone number':'Select country first';
     help.textContent=selected?'Enter the full phone number for '+c.name+' without the +'+c.dialCode+' country code. The number will be checked before saving.':'Select your country first. Enter the full national phone number without the country calling code.';
     if(selected){
      phoneIti.setSelectedCountry(c.iso2);
+     phoneInput.disabled=false;
+     phoneInput.removeAttribute('disabled');
+     phoneInput.focus({preventScroll:true});
      if(errorBox)errorBox.textContent='';
     }else{
      phoneIti.setSelectedCountry();
@@ -526,6 +533,7 @@ window.USP_SUPABASE_CONFIG = {
     if(typeof updateProfileHealth==='function')updateProfileHealth();
    };
    countryInput.addEventListener('countrychange',syncCountry);
+   countryInput.addEventListener('change',syncCountry);
    phoneInput.addEventListener('input',()=>{if(errorBox)errorBox.textContent='';if(typeof updateProfileHealth==='function')updateProfileHealth();});
    syncCountry();
    if(savedPhone&&/^\\+/.test(savedPhone)){
