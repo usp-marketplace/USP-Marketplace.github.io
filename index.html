@@ -87,6 +87,7 @@
 @media(max-width:1050px){.usp-hub-layout{grid-template-columns:1fr 1fr;max-width:900px;margin:auto}.usp-side-left,.usp-side-right{display:flex}.usp-hub-center{grid-column:1/-1;grid-row:1}.usp-side-left{grid-column:1;grid-row:2}.usp-side-right{grid-column:2;grid-row:2}}
 @media(max-width:650px){#uspLaunchpad{padding:18px 0 30px}.usp-hub-layout{grid-template-columns:1fr;gap:14px}.usp-hub-center{grid-column:1;grid-row:1;padding:14px}.usp-side-left{grid-column:1;grid-row:2}.usp-side-right{grid-column:1;grid-row:3}.usp-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.usp-launch-item,.usp-launch-grid .launch-dashboard,.usp-launch-grid .launch-profile,.usp-launch-grid .launch-wallet,.usp-launch-grid .launch-messages,.usp-launch-grid .launch-listing,.usp-launch-grid .launch-orders,.usp-launch-grid .launch-payments,.usp-launch-grid .launch-support{min-height:100px;padding:13px 8px;border-radius:15px}.usp-launch-icon{width:40px;height:40px;font-size:23px}.usp-launch-item small{font-size:12px}}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css"><script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js" defer></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
@@ -159,7 +160,7 @@
      <div class="profile-field"><label for="profileCountry">Country</label><input class="auth-input" id="profileCountry" maxlength="80" placeholder="e.g. Pakistan"></div>
      <div class="profile-field"><label for="profilePhone">Phone Number</label><input class="auth-input" id="profilePhone" type="tel" maxlength="30" autocomplete="tel" placeholder="+92 300 1234567"></div>
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
-     <div class="profile-field"><label>Account Security</label><button class="btn secondary" id="profilePasswordOpen" type="button" style="width:100%">Change Password</button></div>
+     <div class="profile-field profile-field-full"><label>Account Security</label><button class="btn secondary" id="profileSecurityOpen" type="button" style="width:100%">Security &amp; Authentication →</button><small class="muted">Manage your password, email, phone verification and authenticator settings.</small></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
      <div class="profile-field"><label>Profile Picture</label><div style="display:flex;align-items:center;gap:14px"><img id="profileAvatarPreview" alt="Your profile picture" src="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;background:#eef1f5;border:1px solid #d8dee8"><label class="btn secondary" for="profileAvatar" style="cursor:pointer;margin:0">Change Profile Picture</label></div><input class="auth-input" id="profileAvatar" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"><small class="muted">JPG, PNG or WEBP · maximum 5 MB</small></div>
      <button class="btn auth-submit profile-field-full" id="profileSave" type="submit">Save profile</button>
@@ -1105,7 +1106,7 @@ window.USP_SUPABASE_CONFIG = {
   const oldLogout=$('uspLogout');if(oldLogout)oldLogout.classList.add('hidden');
   const status=$('uspAccountStatus');if(status)status.classList.add('hidden');
   if(!$('profileLogout')){const lo=document.createElement('button');lo.id='profileLogout';lo.type='button';lo.className='btn secondary';lo.textContent='Log out';lo.style.marginTop='16px';$('profileForm').after(lo);lo.onclick=async()=>{await sb.auth.signOut();location.reload();};}
-  $('profilePasswordOpen').onclick=()=>{window.uspNavigate?.('changepassword');};
+  $('profileSecurityOpen').onclick=()=>{window.uspNavigate?.('security');};
   const passwordPageMarkup='<div class="step" style="max-width:620px;margin:0 auto"><button type="button" class="btn secondary" id="uspPasswordBack" style="margin-bottom:18px">← Back to Profile</button><span class="stepnum">ACCOUNT SECURITY</span><h3>Change Password</h3><p class="muted">Update your USP Marketplace account password securely.</p><div id="uspPasswordCurrentStage"><label for="uspCurrentPassword">Current Password</label><input class="auth-input" id="uspCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password"><label for="uspNewPassword" style="display:block;margin-top:14px">New Password</label><input class="auth-input" id="uspNewPassword" type="password" autocomplete="new-password" placeholder="Create a strong password"><label for="uspConfirmNewPassword" style="display:block;margin-top:14px">Confirm New Password</label><input class="auth-input" id="uspConfirmNewPassword" type="password" autocomplete="new-password" placeholder="Enter new password again"><p class="muted" style="font-size:12px">Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special symbol.</p><button type="button" class="btn auth-submit" id="uspPasswordCurrentSave">Save New Password</button><button type="button" class="btn secondary" id="uspForgotPasswordStart" style="width:100%;margin-top:12px">Forgot Password?</button></div><div id="uspPasswordForgotStage" class="hidden"><h4>Verify Your Email</h4><label for="uspResetEmail">Gmail / Email Address</label><input class="auth-input" id="uspResetEmail" type="email" autocomplete="email" placeholder="Enter your registered Gmail"><button type="button" class="btn auth-submit" id="uspSendResetCode">Send Verification Code</button><div id="uspResetCodeStage" class="hidden"><label for="uspResetCode" style="display:block;margin-top:16px">6-Digit Verification Code</label><input class="auth-input" id="uspResetCode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="Enter 6-digit code"><p id="uspResetOtpTimer" class="muted" role="status" aria-live="polite" style="margin:8px 0;font-weight:600">Code expires in 05:00</p><button type="button" class="btn auth-submit" id="uspVerifyResetCode">Verify Code</button></div><div id="uspResetNewPasswordStage" class="hidden"><label for="uspResetNewPassword" style="display:block;margin-top:16px">New Password</label><input class="auth-input" id="uspResetNewPassword" type="password" autocomplete="new-password" placeholder="New password"><label for="uspResetConfirmPassword" style="display:block;margin-top:14px">Confirm New Password</label><input class="auth-input" id="uspResetConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm new password"><button type="button" class="btn auth-submit" id="uspResetPasswordSave">Update Password</button></div></div><p class="auth-message" id="uspPasswordMessage" aria-live="polite"></p></div>';
   if(!document.getElementById('uspChangePasswordPage')){const page=document.createElement('section');page.id='uspChangePasswordPage';page.className='wrap section hidden';document.querySelector('main')?.append(page);}
   const passwordPage=document.getElementById('uspChangePasswordPage');if(passwordPage)passwordPage.innerHTML='<div class="sectionhead"><div><h2>Change Password</h2></div></div>'+passwordPageMarkup;
@@ -1186,6 +1187,8 @@ window.USP_SUPABASE_CONFIG = {
  const profilePage=makePage('uspProfilePage','Profile Settings');
  const listingPage=makePage('uspListingPage','New Listing');
  const passwordPage=makePage('uspChangePasswordPage','Change Password');
+ const securityPage=makePage('uspSecurityPage','Security & Authentication');
+ securityPage.innerHTML=`<div class="step" style="max-width:760px;margin:0 auto"><button type="button" class="btn secondary" id="uspSecurityBack" style="margin-bottom:18px">← Back to Profile</button><span class="stepnum">ACCOUNT PROTECTION</span><h3>Security &amp; Authentication</h3><p class="muted">Manage your sign-in security. Verification features will activate after their secure server integrations are configured.</p><div class="profile-field" style="margin-top:22px"><label>Password</label><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>Change your account password</span><button type="button" class="btn secondary" id="uspSecurityChangePassword">Change Password</button></div></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="profile-field"><label for="uspSecurityEmail">Registered Email / Gmail</label><input class="auth-input" id="uspSecurityEmail" type="email" readonly aria-readonly="true"><small class="muted">Email changes require verification of the new address.</small></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="profile-field"><label for="uspSecurityPhone">Phone Number</label><input class="auth-input" id="uspSecurityPhone" type="tel" autocomplete="tel" placeholder="Select country, then enter number"><small class="muted">Choose your country from the flag/country menu. The country calling code is added automatically; enter your local number without the country code.</small><div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span id="uspPhoneVerifyStatus" aria-live="polite" class="muted">Not verified</span><span id="uspPhoneVerifiedTick" aria-label="Phone verified" style="display:none;color:#16a34a;font-size:18px;font-weight:800">✓</span></div><button type="button" class="btn secondary" id="uspSendPhoneCode" disabled style="margin-top:12px">Send verification code</button><small class="muted" style="display:block;margin-top:8px">WhatsApp first, then SMS fallback. OTP delivery is currently unavailable because a WhatsApp/SMS provider has not been connected yet.</small></div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="profile-field"><label>Authenticator App (2-step verification)</label><p class="muted">Add an authenticator app such as Google Authenticator or Microsoft Authenticator for an extra sign-in step.</p><button type="button" class="btn secondary" id="uspAuthenticatorSetup" disabled>Set up authenticator app</button><small class="muted" style="display:block;margin-top:8px">QR setup and login-time verification will be enabled after secure Supabase MFA enrollment and challenge handling are connected.</small></div></div>`;
  const profileCard=$('profileForm')?.closest('.step');
  const listingCard=$('serviceForm')?.closest('.step');
  const myListCard=$('myServiceList')?.closest('.step');
@@ -1200,6 +1203,7 @@ window.USP_SUPABASE_CONFIG = {
   messages:['uspMessagesPage'],
   orders:['uspReceivedOrdersPage'],
   profile:['uspProfilePage'],
+  security:['uspSecurityPage'],
   changepassword:['uspChangePasswordPage'],
   listing:['uspListingPage'],
   admin:['uspAdminReports','uspSupportAdmin'],
@@ -1228,11 +1232,23 @@ window.USP_SUPABASE_CONFIG = {
    ['how','join'].forEach(id=>$(id)?.classList.remove('hidden'));
   }
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
-  document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
+  document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
+  if(page==='security')initSecurityPage();
   if(page==='wallet')window.uspRouteLoadWallet?.();
   if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering orders.'))}
   if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering messages.'))}
   window.scrollTo({top:0,behavior:'instant'});
+ }
+ function initSecurityPage(){
+  const email=$('uspSecurityEmail'),profileEmail=$('profileEmail');
+  if(email)email.value=profileEmail?.value||'';
+  $('uspSecurityBack')?.addEventListener('click',()=>go('profile'));
+  $('uspSecurityChangePassword')?.addEventListener('click',()=>go('changepassword'));
+  const phone=$('uspSecurityPhone');
+  if(phone&&!phone.dataset.itiBound&&window.intlTelInput){
+   window.intlTelInput(phone,{initialCountry:'pk',separateDialCode:true, nationalMode:true,autoPlaceholder:'polite'});
+   phone.dataset.itiBound='1';
+  }
  }
  function go(page){show(page,true);}
  document.addEventListener('click',e=>{
