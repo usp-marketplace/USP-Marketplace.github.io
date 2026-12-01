@@ -994,6 +994,10 @@ window.USP_SUPABASE_CONFIG = {
    });
   }catch(error){target.textContent='Received Orders error: '+(error?.message||String(error));console.error('USP received orders load failed:',error);}
  }
+ // Register page loaders immediately after their definitions, before optional UI listeners are attached.
+ // This prevents a later unrelated form/listener error from leaving Messages and Orders unavailable.
+ window.uspRouteLoadOrders=loadReceivedOrders;
+ window.uspRouteLoadMessages=loadConversationList;
  async function loadWallet(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
   const {data:ledger,error}=await sb.from('usp_wallet_ledger').select('id,entry_type,amount,status,description,created_at,order_id,deposit_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(500);
@@ -1068,7 +1072,7 @@ window.USP_SUPABASE_CONFIG = {
    $('uspReleaseWalletHolds').onclick=async()=>{const {data,error}=await sb.rpc('usp_admin_release_matured_wallet_holds');$('uspAdminWalletMessage').textContent=error?error.message:'Released '+data+' matured wallet entries.';};
   }
  }
- window.uspRouteLoadWallet=loadWallet; window.uspRouteLoadOrders=loadReceivedOrders; window.uspRouteLoadMessages=loadConversationList;
+ window.uspRouteLoadWallet=loadWallet;
  sb.auth.onAuthStateChange((ev,session)=>{if(session?.user)setUser(session.user);});
  sb.auth.getSession().then(({data})=>{if(data.session)setUser(data.session.user);});
 })();
