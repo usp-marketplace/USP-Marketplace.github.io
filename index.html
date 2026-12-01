@@ -159,7 +159,7 @@
      <div class="profile-field"><label for="profileCountry">Country</label><input class="auth-input" id="profileCountry" maxlength="80" placeholder="e.g. Pakistan"></div>
      <div class="profile-field"><label for="profilePhone">Phone Number</label><input class="auth-input" id="profilePhone" type="tel" maxlength="30" autocomplete="tel" placeholder="+92 300 1234567"></div>
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
-     <div class="profile-field"><label for="profileNewPassword">Change Password</label><input class="auth-input" id="profileNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="New password (min. 8 characters)"><button class="btn secondary" id="profilePasswordSave" type="button" style="width:100%;margin-top:8px">Update Password</button></div>
+     <div class="profile-field"><label>Account Security</label><button class="btn secondary" id="profilePasswordOpen" type="button" style="width:100%">Change Password</button></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
      <div class="profile-field"><label for="profileAvatar">Profile Picture</label><input class="auth-input" id="profileAvatar" type="file" accept="image/jpeg,image/png,image/webp"></div>
      <div class="profile-field profile-field-full"><label for="profileRole">Account type</label><select class="auth-input" id="profileRole"><option value="buyer">Buy services</option><option value="seller">Sell my services</option></select></div>
@@ -1106,7 +1106,40 @@ window.USP_SUPABASE_CONFIG = {
   const oldLogout=$('uspLogout');if(oldLogout)oldLogout.classList.add('hidden');
   const status=$('uspAccountStatus');if(status)status.classList.add('hidden');
   if(!$('profileLogout')){const lo=document.createElement('button');lo.id='profileLogout';lo.type='button';lo.className='btn secondary';lo.textContent='Log out';lo.style.marginTop='16px';$('profileForm').after(lo);lo.onclick=async()=>{await sb.auth.signOut();location.reload();};}
-  $('profilePasswordSave').onclick=async()=>{const pw=$('profileNewPassword').value;if(pw.length<8){$('profileMessage').textContent='Password must be at least 8 characters.';return;}const {error}=await sb.auth.updateUser({password:pw});$('profileMessage').textContent=error?'Password update failed: '+error.message:'Password updated successfully.';$('profileNewPassword').value='';};
+  $('profilePasswordOpen').onclick=()=>{window.uspNavigate?.('changepassword');};
+  const passwordPageMarkup='<div class="step" style="max-width:620px;margin:0 auto"><button type="button" class="btn secondary" id="uspPasswordBack" style="margin-bottom:18px">← Back to Profile</button><span class="stepnum">ACCOUNT SECURITY</span><h3>Change Password</h3><p class="muted">Update your USP Marketplace account password securely.</p><div id="uspPasswordCurrentStage"><label for="uspCurrentPassword">Current Password</label><input class="auth-input" id="uspCurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password"><label for="uspNewPassword" style="display:block;margin-top:14px">New Password</label><input class="auth-input" id="uspNewPassword" type="password" autocomplete="new-password" placeholder="Create a strong password"><label for="uspConfirmNewPassword" style="display:block;margin-top:14px">Confirm New Password</label><input class="auth-input" id="uspConfirmNewPassword" type="password" autocomplete="new-password" placeholder="Enter new password again"><p class="muted" style="font-size:12px">Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special symbol.</p><button type="button" class="btn auth-submit" id="uspPasswordCurrentSave">Save New Password</button><button type="button" class="btn secondary" id="uspForgotPasswordStart" style="width:100%;margin-top:12px">Forgot Password?</button></div><div id="uspPasswordForgotStage" class="hidden"><h4>Verify Your Email</h4><label for="uspResetEmail">Gmail / Email Address</label><input class="auth-input" id="uspResetEmail" type="email" autocomplete="email" placeholder="Enter your registered Gmail"><button type="button" class="btn auth-submit" id="uspSendResetCode">Send Verification Code</button><div id="uspResetCodeStage" class="hidden"><label for="uspResetCode" style="display:block;margin-top:16px">8-Digit Verification Code</label><input class="auth-input" id="uspResetCode" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" autocomplete="one-time-code" placeholder="Enter 8-digit code"><button type="button" class="btn auth-submit" id="uspVerifyResetCode">Verify Code</button></div><div id="uspResetNewPasswordStage" class="hidden"><label for="uspResetNewPassword" style="display:block;margin-top:16px">New Password</label><input class="auth-input" id="uspResetNewPassword" type="password" autocomplete="new-password" placeholder="New password"><label for="uspResetConfirmPassword" style="display:block;margin-top:14px">Confirm New Password</label><input class="auth-input" id="uspResetConfirmPassword" type="password" autocomplete="new-password" placeholder="Confirm new password"><button type="button" class="btn auth-submit" id="uspResetPasswordSave">Update Password</button></div></div><p class="auth-message" id="uspPasswordMessage" aria-live="polite"></p></div>';
+  const passwordPage=document.getElementById('uspChangePasswordPage');if(passwordPage)passwordPage.innerHTML='<div class="sectionhead"><div><h2>Change Password</h2></div></div>'+passwordPageMarkup;
+  const pwRule=v=>v.length>=8&&/[A-Z]/.test(v)&&/[a-z]/.test(v)&&/[0-9]/.test(v)&&/[^A-Za-z0-9]/.test(v);
+  const pwMsg=()=>document.getElementById('uspPasswordMessage');
+  const setPwBusy=(id,busy,label)=>{const b=document.getElementById(id);if(b){b.disabled=busy;if(label)b.textContent=label;}};
+  document.addEventListener('click',async e=>{
+   const id=e.target?.id;if(!id)return;
+   if(id==='uspPasswordBack'){window.uspNavigate?.('profile');return;}
+   if(id==='uspForgotPasswordStart'){document.getElementById('uspPasswordCurrentStage')?.classList.add('hidden');document.getElementById('uspPasswordForgotStage')?.classList.remove('hidden');document.getElementById('uspResetEmail').value=document.getElementById('profileEmail')?.value||'';pwMsg().textContent='';return;}
+   if(id==='uspPasswordCurrentSave'){
+    const current=document.getElementById('uspCurrentPassword').value,newPw=document.getElementById('uspNewPassword').value,confirm=document.getElementById('uspConfirmNewPassword').value;
+    if(!current){pwMsg().textContent='Please enter your current password.';return;}if(!pwRule(newPw)){pwMsg().textContent='New password must meet all security requirements.';return;}if(newPw!==confirm){pwMsg().textContent='New password and confirm password do not match.';return;}
+    setPwBusy(id,true,'Updating…');const {error}=await sb.auth.updateUser({password:newPw,currentPassword:current});setPwBusy(id,false,'Save New Password');
+    if(error){pwMsg().textContent='Password update failed: '+error.message;return;}window.uspNavigate?.('profile');$('profileMessage').textContent='Password updated successfully.';
+   }
+   if(id==='uspSendResetCode'){
+    const email=document.getElementById('uspResetEmail').value.trim();if(!email){pwMsg().textContent='Please enter your registered email address.';return;}
+    setPwBusy(id,true,'Sending…');const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});setPwBusy(id,false,'Send Verification Code');
+    if(error){pwMsg().textContent='Could not send verification code: '+error.message;return;}document.getElementById('uspResetCodeStage').classList.remove('hidden');pwMsg().textContent='Verification code sent. Please check your email inbox and spam folder.';
+   }
+   if(id==='uspVerifyResetCode'){
+    const email=document.getElementById('uspResetEmail').value.trim(),token=document.getElementById('uspResetCode').value.trim();if(!/^\\d{8}$/.test(token)){pwMsg().textContent='Enter the complete 8-digit verification code.';return;}
+    setPwBusy(id,true,'Verifying…');const {error}=await sb.auth.verifyOtp({email,token,type:'email'});setPwBusy(id,false,'Verify Code');
+    if(error){pwMsg().textContent='Verification failed: '+error.message;return;}document.getElementById('uspResetNewPasswordStage').classList.remove('hidden');document.getElementById('uspResetCode').disabled=true;pwMsg().textContent='Email verified. Set your new password below.';
+   }
+   if(id==='uspResetPasswordSave'){
+    const newPw=document.getElementById('uspResetNewPassword').value,confirm=document.getElementById('uspResetConfirmPassword').value;
+    if(!pwRule(newPw)){pwMsg().textContent='New password must meet all security requirements.';return;}if(newPw!==confirm){pwMsg().textContent='New password and confirm password do not match.';return;}
+    setPwBusy(id,true,'Updating…');const {error}=await sb.auth.updateUser({password:newPw});setPwBusy(id,false,'Update Password');
+    if(error){pwMsg().textContent='Password update failed: '+error.message;return;}window.uspNavigate?.('profile');$('profileMessage').textContent='Password updated successfully.';
+   }
+  });
+  document.addEventListener('input',e=>{if(e.target?.id==='uspResetCode')e.target.value=e.target.value.replace(/\\D/g,'').slice(0,8);});
   $('profileAvatar').addEventListener('change',async()=>{const file=$('profileAvatar').files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880){$('profileMessage').textContent='Use JPG, PNG or WEBP up to 5 MB.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+file.name.split('.').pop().toLowerCase();const {error}=await sb.storage.from('usp-listing-images').upload(path,file,{upsert:true,contentType:file.type});if(error){$('profileMessage').textContent=error.message;return;}const {error:pe}=await sb.from('profiles').update({avatar_path:path}).eq('id',user.id);$('profileMessage').textContent=pe?'Avatar saved to storage but profile update failed: '+pe.message:'Profile picture updated.';});
   const {data:admin}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(admin){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
@@ -1141,6 +1174,7 @@ window.USP_SUPABASE_CONFIG = {
  const makePage=(id,title)=>{let p=$(id);if(!p){p=document.createElement('section');p.id=id;p.className='wrap section hidden';p.innerHTML='<div class="sectionhead"><div><h2>'+title+'</h2></div></div>';main.append(p);}return p;};
  const profilePage=makePage('uspProfilePage','Profile Settings');
  const listingPage=makePage('uspListingPage','New Listing');
+ const passwordPage=makePage('uspChangePasswordPage','Change Password');
  const profileCard=$('profileForm')?.closest('.step');
  const listingCard=$('serviceForm')?.closest('.step');
  const myListCard=$('myServiceList')?.closest('.step');
@@ -1155,6 +1189,7 @@ window.USP_SUPABASE_CONFIG = {
   messages:['uspMessagesPage'],
   orders:['uspReceivedOrdersPage'],
   profile:['uspProfilePage'],
+  changepassword:['uspChangePasswordPage'],
   listing:['uspListingPage'],
   admin:['uspAdminReports','uspSupportAdmin'],
   marketplace:['categories','services','how','join']
@@ -1182,7 +1217,7 @@ window.USP_SUPABASE_CONFIG = {
    ['how','join'].forEach(id=>$(id)?.classList.remove('hidden'));
   }
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
-  document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
+  document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
   if(page==='wallet')window.uspRouteLoadWallet?.();
   if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering orders.'))}
   if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering messages.'))}
