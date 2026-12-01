@@ -500,7 +500,7 @@ window.USP_SUPABASE_CONFIG = {
   try{
    if(window.uspCountryIti){window.uspCountryIti.destroy();window.uspCountryIti=null;}
    if(window.uspPhoneIti){window.uspPhoneIti.destroy();window.uspPhoneIti=null;}
-   const countryIti=window.intlTelInput(countryInput,{initialCountry:'',separateDialCode:true,nationalMode:true,countrySearch:true,countrySelectorMode:'DROPDOWN',autoPlaceholder:'off',formatAsYouType:false,loadUtils:()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')});
+   const countryIti=window.intlTelInput(countryInput,{initialCountry:'',separateDialCode:false,nationalMode:true,countrySearch:true,countrySelectorMode:'DROPDOWN',autoPlaceholder:'off',formatAsYouType:false,loadUtils:()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')});
    const phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,countrySelectorMode:'OFF',autoPlaceholder:'off',formatAsYouType:false,strictMode:true,loadUtils:()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')});
    await Promise.all([countryIti.promise,phoneIti.promise]);
    window.uspCountryIti=countryIti;window.uspPhoneIti=phoneIti;
@@ -512,6 +512,7 @@ window.USP_SUPABASE_CONFIG = {
     const c=countryIti.getSelectedCountry();
     const selected=!!c?.iso2;
     countryHidden.value=selected?(c.name||''):'';
+    countryInput.value=selected?(c.name||''):'';
     dialCode.textContent=selected?'+'+c.dialCode:'+—';
     phoneInput.disabled=!selected;
     phoneInput.readOnly=false;
@@ -524,7 +525,6 @@ window.USP_SUPABASE_CONFIG = {
      phoneIti.setSelectedCountry(c.iso2);
      phoneInput.disabled=false;
      phoneInput.removeAttribute('disabled');
-     phoneInput.focus({preventScroll:true});
      if(errorBox)errorBox.textContent='';
     }else{
      phoneIti.setSelectedCountry();
