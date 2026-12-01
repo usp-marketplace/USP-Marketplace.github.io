@@ -1595,25 +1595,29 @@ function descriptionProblem(v){
 function tell(v){el('uspAppMessage').textContent=v;}
 async function userNow(){var r=await db.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Please log in first.');return r.data.user;}
 function goodFile(f,max){return f&&f.size<=max&&['image/jpeg','image/png','image/webp'].indexOf(f.type)>=0;}
-var sellerLocation={countries:[],world:[],states:[],districts:[],tehsils:[],csc:null,pk:{provinces:[],districts:[],tehsils:[]}};
+var sellerLocation={countries:[],world:[],states:[],districts:[],tehsils:[],csc:null,pk:{provinces:[],districts:[],tehsils:[],postal:[]}};
+var postalManuallyEdited=false;
+function autoPostalForLocation(district,tehsil){
+ if(postalManuallyEdited)return;
+ var province=el('uspAppProvince').value,records=sellerLocation.pk.postal||[],matches=[];
+ if(tehsil)matches=records.filter(function(x){return x.province===province&&x.district===district&&x.city.toLowerCase()===tehsil.toLowerCase()&&x.primary;});
+ if(!matches.length&&district)matches=records.filter(function(x){return x.province===province&&x.district===district&&x.city.toLowerCase()===district.toLowerCase()&&x.primary;});
+ if(!matches.length&&district)matches=records.filter(function(x){return x.province===province&&x.district===district&&x.primary;});
+ if(matches.length)el('uspAppPostal').value=matches[0].postalCode;
+}
 function updateLocationTick(id){var tick=el(id+'Tick');if(tick)tick.style.display=el(id).value?'inline-block':'none';}function fillSelect(id,items,placeholder){var node=el(id);node.innerHTML='';var first=document.createElement('option');first.value='';first.textContent=placeholder;node.appendChild(first);items.forEach(function(item){var op=document.createElement('option');op.value=item.value;op.textContent=item.name;op.dataset.postal=(item.postal||[]).join(', ');node.appendChild(op);});node.disabled=!items.length;updateLocationTick(id);}
 function continentFor(c){var w=sellerLocation.world.find(function(x){return x.cca2===c.isoCode;});if(!w)return '';if(w.region==='Africa')return 'Africa';if(w.region==='Asia')return 'Asia';if(w.region==='Europe')return 'Europe';if(w.region==='Oceania')return 'Oceania';if(w.region==='Americas')return w.subregion==='South America'?'South America':'North America';if(w.region==='Antarctic')return 'Antarctica';return '';}
 
 async function initSellerLocations(){
- var urls=[
-  'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-province.json',
-  'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-district.json',
-  'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-tehsil.json'
- ];
- var [csc,world]=await Promise.all([
+ var [csc,world,pkDistrictData,pkTehsilData,pkPostalData]=await Promise.all([
   import('https://esm.sh/country-state-city@3.2.1'),
-  fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json').then(function(r){if(!r.ok)throw new Error('Country list unavailable');return r.json();})
+  fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json').then(function(r){if(!r.ok)throw new Error('Country list unavailable');return r.json();}),
+  fetch('./data/pakistan-districts.json').then(function(r){if(!r.ok)throw new Error('Pakistan district data unavailable');return r.json();}),
+  fetch('./data/pakistan-tehsils.json').then(function(r){if(!r.ok)throw new Error('Pakistan tehsil data unavailable');return r.json();}),
+  fetch('./data/pakistan-postal-codes.json').then(function(r){if(!r.ok)throw new Error('Pakistan postal code data unavailable');return r.json();})
  ]);
  sellerLocation.csc=csc;sellerLocation.world=world;sellerLocation.countries=world.filter(function(w){return !!w.cca2&&!!w.name&&!!w.name.common;}).map(function(w){return {isoCode:w.cca2,name:w.name.common};});
- try{
-  var pkData=await Promise.all(urls.map(function(url){return fetch(url).then(function(r){if(!r.ok)throw new Error('Pakistan location dataset unavailable');return r.json();});}));
-  sellerLocation.pk={provinces:pkData[0],districts:pkData[1],tehsils:pkData[2]};
- }catch(pkError){sellerLocation.pk={provinces:[],districts:[],tehsils:[]};}
+ sellerLocation.pk={districts:pkDistrictData.records||[],tehsils:pkTehsilData.records||[],postal:pkPostalData.records||[],provinces:Array.from(new Set((pkDistrictData.records||[]).map(function(x){return x.province;}))).sort()};
 
  el('uspAppContinent').addEventListener('change',function(){
   updateLocationTick('uspAppContinent');var continent=this.value,arr=sellerLocation.countries.filter(function(c){return continentFor(c)===continent;}).sort(function(a,b){return a.name.localeCompare(b.name);});
@@ -1625,8 +1629,8 @@ async function initSellerLocations(){
   el('uspAppDistrictLabel').textContent=code==='PK'?'District':'District / City';
   el('uspAppTehsilLabel').textContent=code==='PK'?'Tehsil':'Tehsil / Locality';
   if(code==='PK'){
-   var states=sellerLocation.pk.provinces.slice().sort(function(a,b){return a.name.en.localeCompare(b.name.en);});
-   fillSelect('uspAppProvince',states.map(function(x){return {value:x.id,name:x.name.en};}),'Select province / territory');
+   var states=sellerLocation.pk.provinces.slice();
+   fillSelect('uspAppProvince',states.map(function(x){return {value:x,name:x};}),'Select province / territory');
   }else{
    var states=csc.getStatesOfCountry(code)||[];
    fillSelect('uspAppProvince',states.map(function(x){return {value:x.isoCode,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);}),states.length?'Select province / state':'No province/state list available');
@@ -1635,9 +1639,10 @@ async function initSellerLocations(){
  });
  el('uspAppProvince').addEventListener('change',function(){
   updateLocationTick('uspAppProvince');if(el('uspAppCountry').value==='PK'){
-   var districts=sellerLocation.pk.districts.filter(function(x){return x.parent&&x.parent.id===el('uspAppProvince').value;}).sort(function(a,b){return a.name.en.localeCompare(b.name.en);});
+   var province=this.value;
+   var districts=sellerLocation.pk.districts.filter(function(x){return x.province===province;}).sort(function(a,b){return a.district.localeCompare(b.district);});
    sellerLocation.districts=districts;
-   fillSelect('uspAppDistrict',districts.map(function(x){return {value:x.id,name:x.name.en,postal:x.zip_codes||[]};}),'Select district');
+   fillSelect('uspAppDistrict',districts.map(function(x){return {value:x.district,name:x.district};}),'Select district');
   }else{
    var cities=csc.getCitiesOfState(el('uspAppCountry').value,this.value)||[];sellerLocation.districts=cities;
    fillSelect('uspAppDistrict',cities.map(function(x){return {value:x.name,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);}),cities.length?'Select district / city':'No district list available');
@@ -1646,17 +1651,18 @@ async function initSellerLocations(){
  });
  el('uspAppDistrict').addEventListener('change',function(){
   updateLocationTick('uspAppDistrict');if(el('uspAppCountry').value==='PK'){
-   var tehsils=sellerLocation.pk.tehsils.filter(function(x){return x.parent&&x.parent.id===el('uspAppDistrict').value;}).sort(function(a,b){return a.name.en.localeCompare(b.name.en);});
+   var district=this.value,province=el('uspAppProvince').value;
+   var tehsils=sellerLocation.pk.tehsils.filter(function(x){return x.province===province&&(x.currentDistrict===district||(!x.currentDistrict&&x.censusDistrict===district));}).sort(function(a,b){return a.tehsil.localeCompare(b.tehsil);});
    sellerLocation.tehsils=tehsils;
-   fillSelect('uspAppTehsil',tehsils.map(function(x){return {value:x.id,name:x.name.en,postal:x.zip_codes||[]};}),'Select tehsil');
+   fillSelect('uspAppTehsil',tehsils.map(function(x){return {value:x.tehsil,name:x.tehsil};}),'Select tehsil');
+   autoPostalForLocation(district,'');
   }else{
    var district=this.value;
    fillSelect('uspAppTehsil',[{value:district,name:district+' (locality; official tehsil data unavailable)'}],'Select locality');
   }
  });
  el('uspAppTehsil').addEventListener('change',function(){
-  updateLocationTick('uspAppTehsil');var postal=this.selectedOptions[0]?.dataset.postal;
-  if(postal&&!el('uspAppPostal').value)el('uspAppPostal').value=postal.split(',')[0];
+  updateLocationTick('uspAppTehsil');if(el('uspAppCountry').value==='PK')autoPostalForLocation(el('uspAppDistrict').value,this.value);
  });
 }
 var sellerLocationsReady=initSellerLocations().catch(function(err){tell('Location lists could not load. Please refresh and try again. '+err.message);throw err;});
@@ -1684,7 +1690,7 @@ window.uspLoadSellerApplication=async function(){try{
  if(a.data){
   el('uspAppShopName').value=a.data.shop_name||'';el('uspAppShopDesc').value=a.data.shop_description||'';
   el('uspAppFirst').value=a.data.first_name||'';el('uspAppLast').value=a.data.last_name||'';
-  el('uspAppFather').value=a.data.father_husband_name||'';el('uspAppPostal').value=a.data.postal_code||'';
+  el('uspAppFather').value=a.data.father_husband_name||'';el('uspAppPostal').value=a.data.postal_code||'';postalManuallyEdited=!!a.data.postal_code;
   el('uspAppAddress1').value=a.data.address_line1||'';el('uspAppAddress2').value=a.data.address_line2||'';
   el('uspAppType').value=a.data.identity_type||'';el('uspAppWordCount').textContent=words(a.data.shop_description)+' / 50 words (minimum 10)';
   el('uspAppDescError').textContent=descriptionProblem(a.data.shop_description);
@@ -1708,6 +1714,7 @@ window.uspLoadSellerApplication=async function(){try{
  }catch(e){tell(e.message);}};
 window.uspPrepareSellerIdentity=function(){var t=el('uspAppType').value;el('uspIdentityTitle').textContent=({id_card:'ID Card Pictures',driving_licence:'Driving Licence Pictures',passport:'Passport Pictures'})[t]||'Identity Document Pictures';};
 el('uspAppShopDesc').addEventListener('input',function(){var n=words(this.value),problem=descriptionProblem(this.value);el('uspAppWordCount').textContent=n+' / 50 words (minimum 10)';el('uspAppDescError').textContent=problem;});
+el('uspAppPostal').addEventListener('input',function(){postalManuallyEdited=!!this.value;});
 el('uspAppShopImage').addEventListener('change',function(){var f=this.files[0];if(f){if(!goodFile(f,5242880)){this.value='';tell('Shop image must be JPG, PNG or WEBP, maximum 5 MB.');return;}el('uspAppShopPreview').src=URL.createObjectURL(f);el('uspAppShopPreview').style.display='block';}});
 el('uspAppType').addEventListener('change',function(){el('uspAppIdentityOpen').disabled=!this.value;files.front=null;files.back=null;files.selfie=null;el('uspAppIdentityStatus').textContent='';});
 el('uspAppIdentityOpen').addEventListener('click',function(){window.uspNavigate('selleridentity');});
