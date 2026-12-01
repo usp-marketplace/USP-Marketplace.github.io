@@ -548,7 +548,7 @@ window.USP_SUPABASE_CONFIG = {
     dialCode.textContent='+'+c.dialCode;
     phoneInput.disabled=false;
     phoneInput.removeAttribute('disabled');
-    phoneInput.placeholder='Enter your phone number';
+    phoneInput.placeholder='Enter your number';
     phoneInput.style.cursor='text';
     phoneInput.style.pointerEvents='auto';
     phoneInput.tabIndex=0;
@@ -582,7 +582,7 @@ window.USP_SUPABASE_CONFIG = {
    }
   }catch(e){
    phoneInput.disabled=false;
-   phoneInput.placeholder='Enter your phone number';
+   phoneInput.placeholder='Enter your number';
    phoneInput.style.pointerEvents='auto';
    if(errorBox)errorBox.textContent='Phone number setup issue. You can still select a country and enter your number; please refresh if validation does not work.';
    console.error('USP phone selector:',e);
