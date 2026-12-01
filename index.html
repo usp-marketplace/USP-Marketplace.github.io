@@ -560,7 +560,7 @@ window.USP_SUPABASE_CONFIG = {
     if(errorBox)errorBox.textContent='';
     closeOptions();
     phoneInput.focus();
-    if(typeof updateProfileHealth==='function')updateProfileHealth();
+    if(typeof updateProfileHealth==='function')(window.updateProfileHealth && window.updateProfileHealth());
    };
    countryInput.addEventListener('focus',()=>renderOptions(countryInput.value===selectedCountry?.name?'':countryInput.value));
    countryInput.addEventListener('click',()=>renderOptions(countryInput.value===selectedCountry?.name?'':countryInput.value));
@@ -599,7 +599,7 @@ window.USP_SUPABASE_CONFIG = {
     }catch(e){return '';}
    };
    window.uspPhoneUtilsPromise?.then(ready=>{if(ready&&phoneInput.value.trim())validateSelectedPhone();});
-   phoneInput.addEventListener('input',()=>{validateSelectedPhone();if(typeof updateProfileHealth==='function')updateProfileHealth();});
+   phoneInput.addEventListener('input',()=>{validateSelectedPhone();if(typeof updateProfileHealth==='function')(window.updateProfileHealth && window.updateProfileHealth());});
    phoneInput.addEventListener('blur',()=>{if(phoneInput.value.trim())validateSelectedPhone();});
    if(savedPhone&&/^\\+/.test(savedPhone)&&phoneIti){
     try{
@@ -641,7 +641,7 @@ window.USP_SUPABASE_CONFIG = {
     document.getElementById('profileUsername').value=profile.username||'';
     document.getElementById('profileCountry').value=profile.country||'';
     document.getElementById('profileEmail').value=user.email||'';
-    window.uspPhoneInitPromise=initProfilePhoneFields(profile.country||'',user.user_metadata?.phone_number||'').then(()=>updateProfileHealth());
+    window.uspPhoneInitPromise=initProfilePhoneFields(profile.country||'',user.user_metadata?.phone_number||'').then(()=>(window.updateProfileHealth && window.updateProfileHealth()));
     window.uspAccountType=profile.account_type||'buyer';
     updateRoleUI(profile.account_type||'buyer');
     msg.textContent='';
@@ -1423,13 +1423,13 @@ window.USP_SUPABASE_CONFIG = {
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
   document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
   if(page==='security')initSecurityPage();
-  if(page==='profile')updateProfileHealth();
+  if(page==='profile')(window.updateProfileHealth && window.updateProfileHealth());
   if(page==='wallet')window.uspRouteLoadWallet?.();
   if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering orders.'))}
   if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering messages.'))}
   window.scrollTo({top:0,behavior:'instant'});
  }
- async function updateProfileHealth(){
+ window.updateProfileHealth = async function updateProfileHealth(){
   const percent=$('uspProfileHealthPercent'),fill=$('uspProfileHealthFill'),hint=$('uspProfileHealthHint');
   if(!percent||!fill)return;
   const checks=[
@@ -1523,7 +1523,7 @@ window.USP_SUPABASE_CONFIG = {
     window.uspPendingTotpFactor=null;box?.classList.add('hidden');
     await refresh();
     if(status)status.textContent='Google Authenticator successfully enabled.';
-    await updateProfileHealth();
+    await (window.updateProfileHealth && window.updateProfileHealth());
    }catch(e){if(msg)msg.textContent=e.message||'Code verification failed. Please try again.';}
    finally{btn.disabled=false;}
   };
@@ -1537,7 +1537,7 @@ window.USP_SUPABASE_CONFIG = {
   };
   refresh();
  }
- document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob'].includes(e.target.id))updateProfileHealth();});
+ document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
  function go(page){show(page,true);}
  document.addEventListener('click',e=>{
   const b=e.target.closest('#uspLaunchpad [data-launch-page]');if(!b)return;
