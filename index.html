@@ -1128,7 +1128,7 @@ window.USP_SUPABASE_CONFIG = {
     if(error){pwMsg().textContent='Could not send verification code: '+error.message;return;}document.getElementById('uspResetCodeStage').classList.remove('hidden');pwMsg().textContent='Verification code sent. Please check your email inbox and spam folder.';
    }
    if(id==='uspVerifyResetCode'){
-    const email=document.getElementById('uspResetEmail').value.trim(),token=document.getElementById('uspResetCode').value.trim();if(!/^\\d{8}$/.test(token)){pwMsg().textContent='Enter the complete 8-digit verification code.';return;}
+    const email=document.getElementById('uspResetEmail').value.trim(),token=document.getElementById('uspResetCode').value.trim();if(!/^\d{8}$/.test(token)){pwMsg().textContent='Enter the complete 8-digit verification code.';return;}
     setPwBusy(id,true,'Verifying…');const {error}=await sb.auth.verifyOtp({email,token,type:'email'});setPwBusy(id,false,'Verify Code');
     if(error){pwMsg().textContent='Verification failed: '+error.message;return;}document.getElementById('uspResetNewPasswordStage').classList.remove('hidden');document.getElementById('uspResetCode').disabled=true;pwMsg().textContent='Email verified. Set your new password below.';
    }
@@ -1139,7 +1139,7 @@ window.USP_SUPABASE_CONFIG = {
     if(error){pwMsg().textContent='Password update failed: '+error.message;return;}window.uspNavigate?.('profile');$('profileMessage').textContent='Password updated successfully.';
    }
   });
-  document.addEventListener('input',e=>{if(e.target?.id==='uspResetCode')e.target.value=e.target.value.replace(/\\D/g,'').slice(0,8);});
+  document.addEventListener('input',e=>{if(e.target?.id==='uspResetCode')e.target.value=e.target.value.replace(/\D/g,'').slice(0,8);});
   $('profileAvatar').addEventListener('change',async()=>{const file=$('profileAvatar').files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880){$('profileMessage').textContent='Use JPG, PNG or WEBP up to 5 MB.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+file.name.split('.').pop().toLowerCase();const {error}=await sb.storage.from('usp-listing-images').upload(path,file,{upsert:true,contentType:file.type});if(error){$('profileMessage').textContent=error.message;return;}const {error:pe}=await sb.from('profiles').update({avatar_path:path}).eq('id',user.id);$('profileMessage').textContent=pe?'Avatar saved to storage but profile update failed: '+pe.message:'Profile picture updated.';});
   const {data:admin}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(admin){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
