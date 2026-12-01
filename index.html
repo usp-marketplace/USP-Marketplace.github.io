@@ -336,8 +336,20 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
       <input id="authName" class="auth-input hidden" type="text" autocomplete="name" placeholder="Your full name">
       <label for="authEmail">Email address</label>
       <input id="authEmail" class="auth-input" type="email" autocomplete="off" readonly placeholder="you@example.com" required>
-      <label for="authPassword">Password</label>
-      <input id="authPassword" class="auth-input" type="password" autocomplete="off" readonly minlength="8" placeholder="At least 8 characters" required>
+      <label for="authPassword" id="authPasswordLabel">Password</label>
+      <div class="usp-password-wrap"><input id="authPassword" class="auth-input" type="password" autocomplete="off" readonly minlength="8" placeholder="At least 8 characters" required><button type="button" class="usp-eye" data-eye="authPassword" aria-label="Show password">👁</button></div>
+      <div id="signupPasswordExtras" class="hidden">
+       <label for="authConfirmPassword">Confirm Password</label>
+       <div class="usp-password-wrap"><input id="authConfirmPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Enter password again"><button type="button" class="usp-eye" data-eye="authConfirmPassword" aria-label="Show confirm password">👁</button></div>
+       <div id="uspPasswordRules" class="usp-password-rules">
+        <div data-rule="upper">● At least 1 capital letter (A–Z)</div>
+        <div data-rule="lower">● At least 1 small letter (a–z)</div>
+        <div data-rule="number">● At least 1 number (0–9)</div>
+        <div data-rule="symbol">● At least 1 special symbol (!@#$...)</div>
+        <div data-rule="length">● At least 8 characters</div>
+        <div data-rule="match">● Passwords match</div>
+       </div>
+      </div>
       <button type="button" id="forgotPassword" class="auth-forgot">Forgot password?</button>
       <div id="accountTypeWrap" class="hidden"><label for="accountType">I want to</label><select id="accountType" class="auth-input"><option value="buyer">Buy services</option><option value="seller">Sell my services</option></select></div>
       <button class="btn secondary" id="uspGoogleAuth" type="button" style="width:100%;margin-top:12px">Continue with Google</button>
@@ -354,6 +366,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
   </section>
 </div>
 <style>
+ .usp-password-wrap{position:relative;display:flex;align-items:center}.usp-password-wrap .auth-input{width:100%;padding-right:48px}.usp-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:18px;padding:6px;color:var(--text,#222)}.usp-password-rules{font-size:12px;line-height:1.8;margin:8px 0 12px}.usp-password-rules [data-rule]{color:#dc2626}.usp-password-rules [data-rule].valid{color:#16a34a}
 .dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}#accountDashboard>.dashboard-grid:first-of-type{grid-template-columns:1fr}.profile-fields .profile-field label{margin:0 0 6px}.profile-form textarea{resize:vertical}
 .profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .profile-field{min-width:0}
@@ -388,13 +401,19 @@ window.USP_SUPABASE_CONFIG = {
  const typeWrap=document.getElementById('accountTypeWrap'), submit=document.getElementById('authSubmit');
  const title=document.getElementById('authTitle'), subtitle=document.getElementById('authSubtitle');
  const message=document.getElementById('authMessage'), password=document.getElementById('authPassword');
+ const confirmPassword=document.getElementById('authConfirmPassword'),signupPasswordExtras=document.getElementById('signupPasswordExtras'),passwordRules=document.getElementById('uspPasswordRules');
+ const passwordRuleState=()=>{const v=password.value,c=confirmPassword.value;return {upper:/[A-Z]/.test(v),lower:/[a-z]/.test(v),number:/[0-9]/.test(v),symbol:/[^A-Za-z0-9]/.test(v),length:v.length>=8,match:v.length>0&&v===c};};
+ function updatePasswordRules(){const state=passwordRuleState();Object.keys(state).forEach(k=>{const el=passwordRules.querySelector('[data-rule="'+k+'"]');if(el)el.classList.toggle('valid',state[k]);});if(mode==='signup')submit.disabled=!Object.values(state).every(Boolean);}
+ password.addEventListener('input',updatePasswordRules);confirmPassword.addEventListener('input',updatePasswordRules);
+ document.querySelectorAll('[data-eye]').forEach(btn=>btn.addEventListener('click',()=>{const field=document.getElementById(btn.dataset.eye);const show=field.type==='password';field.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.setAttribute('aria-label',show?'Hide password':'Show password');}));
+
  document.getElementById('authEmail').addEventListener('focus',function(){this.removeAttribute('readonly');});
  password.addEventListener('focus',function(){this.removeAttribute('readonly');});
  let mode='login';
  const configured=window.USP_SUPABASE_CONFIG && window.USP_SUPABASE_CONFIG.anonKey && !window.USP_SUPABASE_CONFIG.anonKey.includes('PASTE_');
  let client=null;
  if(configured && window.supabase) client=window.supabase.createClient(window.USP_SUPABASE_CONFIG.url,window.USP_SUPABASE_CONFIG.anonKey);
- function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;typeWrap.classList.toggle('hidden',!signup);document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');if(!signup){emailField.value='';password.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');}message.textContent='';}
+ function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;typeWrap.classList.toggle('hidden',!signup);signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
  function showSignedIn(user){
    if(!user)return;
    overlay.classList.add('hidden');
@@ -612,6 +631,7 @@ window.USP_SUPABASE_CONFIG = {
    if(!client){message.textContent=(!window.USP_SUPABASE_CONFIG || !window.USP_SUPABASE_CONFIG.anonKey || window.USP_SUPABASE_CONFIG.anonKey.includes('PASTE_'))?'Supabase key file is not loading. Refresh the page after a minute.':'Supabase library did not load. Check your internet connection or browser content blocker, then refresh.';return;}
    submit.disabled=true;submit.textContent=mode==='signup'?'Creating account…':'Signing in…';
    const email=document.getElementById('authEmail').value.trim(), pass=password.value;
+   if(mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean)){message.textContent='Please meet all password requirements and confirm the password.';updatePasswordRules();return;}
    try{
     if(mode==='signup'){
       const fullName=nameInput.value.trim(), accountType=document.getElementById('accountType').value;
@@ -626,7 +646,7 @@ window.USP_SUPABASE_CONFIG = {
       showSignedIn(data.user);
     }
    }catch(err){message.textContent=err.message||'Something went wrong. Please try again.';}
-   finally{submit.disabled=false;submit.textContent=mode==='signup'?'Create account':'Log in';}
+   finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create account':'Log in';}
  });
 })();
 </script>
