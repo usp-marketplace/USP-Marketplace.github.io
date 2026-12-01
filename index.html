@@ -898,7 +898,9 @@ window.USP_SUPABASE_CONFIG = {
 
 <script>
 (()=> {
- const cfg=window.USP_SUPABASE_CONFIG;if(!cfg||!window.supabase)return;
+ window.uspRouteModuleStarted=true;
+ const cfg=window.USP_SUPABASE_CONFIG;
+ if(!cfg||!window.supabase){window.uspRouteModuleError=!cfg?'Supabase configuration is missing.':'Supabase JavaScript library did not load.';return;}
  const sb=window.supabase.createClient(cfg.url,cfg.anonKey),$=id=>document.getElementById(id);
  let currentUser=null;
  const fmt=n=>Number(n||0).toFixed(6)+' USDT';
@@ -998,6 +1000,7 @@ window.USP_SUPABASE_CONFIG = {
  // This prevents a later unrelated form/listener error from leaving Messages and Orders unavailable.
  window.uspRouteLoadOrders=loadReceivedOrders;
  window.uspRouteLoadMessages=loadConversationList;
+ window.uspRouteModuleReady=true;
  async function loadWallet(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
   const {data:ledger,error}=await sb.from('usp_wallet_ledger').select('id,entry_type,amount,status,description,created_at,order_id,deposit_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(500);
@@ -1129,8 +1132,8 @@ window.USP_SUPABASE_CONFIG = {
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
   document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
   if(page==='wallet')window.uspRouteLoadWallet?.();
-  if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module is not ready. Please refresh the page.';}
-  if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module is not ready. Please refresh the page.';}
+  if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering orders.'))}
+  if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering messages.'))}
   window.scrollTo({top:0,behavior:'instant'});
  }
  function go(page){show(page,true);}
