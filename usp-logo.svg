@@ -1,4 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 110" role="img" aria-labelledby="title">
 <title id="title">USP</title>
-<text x="150" y="78" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="88" font-weight="900" letter-spacing="-5" fill="#123b70">USP</text>
+<defs>
+  <linearGradient id="googleColors" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#4285F4"/>
+    <stop offset="34%" stop-color="#EA4335"/>
+    <stop offset="67%" stop-color="#FBBC05"/>
+    <stop offset="100%" stop-color="#34A853"/>
+  </linearGradient>
+</defs>
+<text x="180" y="84" text-anchor="middle"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="94" font-weight="900" font-style="italic"
+      letter-spacing="-5" fill="url(#googleColors)">USP</text>
 </svg>
