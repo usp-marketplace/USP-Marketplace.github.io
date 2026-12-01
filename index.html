@@ -547,7 +547,20 @@ window.USP_SUPABASE_CONFIG = {
     window.uspPhoneIti=null;
     window.uspPhoneUtilsPromise=Promise.resolve(false);
    }
-   const countries=window.intlTelInput?.getCountryData?.()||[];
+   const itiCountries=window.intlTelInput?.getCountryData?.()||[];
+   let countries=itiCountries;
+   try{
+    const worldResponse=await fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json');
+    if(worldResponse.ok){
+     const worldCountries=await worldResponse.json();
+     const phoneByIso=new Map(itiCountries.map(c=>[String(c.iso2||'').toUpperCase(),c]));
+     countries=worldCountries.filter(w=>w.cca2&&w.name?.common).map(w=>{
+      const phone=phoneByIso.get(String(w.cca2).toUpperCase());
+      const calling=Array.isArray(w.callingCode)?w.callingCode.find(Boolean):'';
+      return {name:w.name.common,iso2:String(w.cca2).toLowerCase(),dialCode:String(phone?.dialCode||calling||'')};
+     }).filter(c=>c.dialCode);
+    }
+   }catch(countryListError){console.warn('Using phone library country list fallback:',countryListError);}
    let selectedCountry=null;
    const closeOptions=()=>{options.style.display='none';countryInput.setAttribute('aria-expanded','false');};
    const renderOptions=(query='')=>{
@@ -604,7 +617,7 @@ window.USP_SUPABASE_CONFIG = {
     if(!selectedCountry){if(errorBox)errorBox.textContent='Please select your country first.';return false;}
     if(/^[+]|^00/.test(raw)){if(errorBox)errorBox.textContent='Enter your national phone number only, without the country code.';return false;}
     if(!/^[0-9()\s.-]+$/.test(raw)){if(errorBox)errorBox.textContent='Please enter digits only (spaces, brackets and hyphens are allowed).';return false;}
-    if(!phoneIti||!phoneIti.getSelectedCountryData()?.iso2||phoneIti.getSelectedCountryData().iso2!==selectedCountry.iso2){if(errorBox)errorBox.textContent='Country selection is not ready. Please select your country again.';return false;}
+    const activePhoneCountry=phoneIti?.getSelectedCountryData?.();if(activePhoneCountry?.iso2&&activePhoneCountry.iso2!==selectedCountry.iso2){if(errorBox)errorBox.textContent='Country selection is not ready. Please select your country again.';return false;}
     const digits=raw.replace(/\D/g,'');
     let parsed=null;
     try{
@@ -719,7 +732,7 @@ window.USP_SUPABASE_CONFIG = {
     try{
      await waitWithTimeout(window.uspPhoneInitPromise||Promise.resolve(),'Phone setup');
      const rawPhone=phoneInput?.value.trim()||'';
-     if(rawPhone&&(!window.uspPhoneIti||!window.uspPhoneIti?.getSelectedCountryData()?.iso2))throw new Error('Please select your country before entering your phone number.');
+     if(rawPhone&&!(document.getElementById('profileCountry')?.value||'').trim())throw new Error('Please select your country before entering your phone number.');
      if(rawPhone&&!(await waitWithTimeout(window.uspPhoneUtilsPromise||Promise.resolve(false),'Phone validation library')))throw new Error('Phone validation is temporarily unavailable. Please refresh and try again.');
      if(rawPhone&&(!window.uspValidateProfilePhone?.()||!window.uspGetProfilePhoneE164?.()))throw new Error('Please enter a valid phone number with the correct number of digits for the selected country.');
      if(phoneErrorBox)phoneErrorBox.textContent='';
