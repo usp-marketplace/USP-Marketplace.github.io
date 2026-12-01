@@ -315,6 +315,69 @@ body.usp-dashboard-only #publicNavLinks>a .usp-menu-icon{width:36px!important;he
 }
 </style>
 
+
+<style id="usp-dashboard-theme-fix-v2">
+/* Explicitly theme the signed-in home dashboard, including its fixed-color legacy cards. */
+html[data-theme="dark"] #uspLaunchpad{
+ background:radial-gradient(ellipse at 50% 45%,#182641 0%,#101a2d 52%,#080e1b 100%)!important;
+ color:#edf2ff!important;
+}
+html[data-theme="dark"] #uspLaunchpad .usp-panel{
+ background:#121d30!important;color:#edf2ff!important;
+ border:1px solid #34445e!important;box-shadow:0 14px 38px rgba(0,0,0,.35)!important;
+}
+html[data-theme="dark"] #uspLaunchpad .usp-welcome h2,
+html[data-theme="dark"] #uspLaunchpad .usp-welcome p,
+html[data-theme="dark"] #uspLaunchpad .usp-stat strong,
+html[data-theme="dark"] #uspLaunchpad .usp-stat small,
+html[data-theme="dark"] #uspLaunchpad .usp-activity-head,
+html[data-theme="dark"] #uspLaunchpad .usp-activity strong,
+html[data-theme="dark"] #uspLaunchpad .usp-activity small{color:#edf2ff!important}
+html[data-theme="dark"] #uspLaunchpad .usp-stat,
+html[data-theme="dark"] #uspLaunchpad .usp-activity{border-color:#34445e!important}
+html[data-theme="dark"] #uspLaunchpad .usp-stat-icon,
+html[data-theme="dark"] #uspLaunchpad .usp-activity-icon{background:#22334e!important;color:#bcd3ff!important}
+html[data-theme="dark"] #uspLaunchpad .usp-promo{
+ background:linear-gradient(125deg,#183b65,#172a50 65%,#163b65)!important;
+ border:1px solid #35577e!important;color:#f4f7ff!important;
+}
+html[data-theme="dark"] #uspLaunchpad .usp-promo strong,
+html[data-theme="dark"] #uspLaunchpad .usp-promo p{color:#f4f7ff!important}
+html[data-theme="dark"] #uspLaunchpad .usp-launch-item{
+ background:linear-gradient(145deg,#29466f,#172943 75%,#101c30)!important;
+ border:3px solid #7294c8!important;color:#fff!important;
+ box-shadow:0 0 0 4px rgba(96,145,230,.13),0 0 20px rgba(75,125,220,.35)!important;
+}
+html[data-theme="dark"] #uspLaunchpad .usp-launch-item small,
+html[data-theme="dark"] #uspLaunchpad .usp-launch-icon{color:#fff!important}
+html[data-theme="dark"] #uspLaunchpad .usp-launch-center{
+ background:radial-gradient(circle at 35% 25%,#385783,#172849 70%,#101a30)!important;
+ border-color:#8aa9dc!important;
+ box-shadow:0 0 0 7px rgba(91,130,210,.16),0 0 25px rgba(75,125,220,.4)!important;
+}
+html[data-theme="light"] #uspLaunchpad{
+ background:radial-gradient(ellipse at 50% 45%,#f1efff 0%,#e9e8ff 48%,#f8f9ff 100%)!important;
+ color:#10154a!important;
+}
+html[data-theme="light"] #uspLaunchpad .usp-panel{
+ background:rgba(255,255,255,.86)!important;color:#172033!important;
+ border:1px solid #dfe4f2!important;box-shadow:0 12px 30px rgba(60,65,180,.12)!important;
+}
+html[data-theme="light"] #uspLaunchpad .usp-welcome h2,
+html[data-theme="light"] #uspLaunchpad .usp-stat strong,
+html[data-theme="light"] #uspLaunchpad .usp-activity-head,
+html[data-theme="light"] #uspLaunchpad .usp-activity strong{color:#172554!important}
+html[data-theme="light"] #uspLaunchpad .usp-welcome p,
+html[data-theme="light"] #uspLaunchpad .usp-stat small,
+html[data-theme="light"] #uspLaunchpad .usp-activity small{color:#52617d!important}
+html[data-theme="light"] #uspLaunchpad .usp-promo{
+ background:linear-gradient(125deg,#e2f4ff,#e9eaff 65%,#e0edff)!important;
+ border:1px solid #cbdcf5!important;color:#17345c!important;
+}
+html[data-theme="light"] #uspLaunchpad .usp-promo strong,
+html[data-theme="light"] #uspLaunchpad .usp-promo p{color:#17345c!important}
+</style>
+
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
