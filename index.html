@@ -500,16 +500,17 @@ window.USP_SUPABASE_CONFIG = {
   try{
    if(window.uspCountryIti){window.uspCountryIti.destroy();window.uspCountryIti=null;}
    if(window.uspPhoneIti){window.uspPhoneIti.destroy();window.uspPhoneIti=null;}
-   const countryIti=window.intlTelInput(countryInput,{initialCountry:'',separateDialCode:false,nationalMode:true,countrySearch:true,countrySelectorMode:'DROPDOWN',autoPlaceholder:'off',formatAsYouType:false,loadUtils:()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')});
-   const phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,countrySelectorMode:'OFF',autoPlaceholder:'off',formatAsYouType:false,strictMode:true,loadUtils:()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')});
-   await Promise.all([countryIti.promise,phoneIti.promise]);
+   const countryIti=window.intlTelInput(countryInput,{initialCountry:'',separateDialCode:false,nationalMode:true,countrySearch:true,countrySelectorMode:'DROPDOWN',autoPlaceholder:'off',formatAsYouType:false});
+   const phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,countrySelectorMode:'OFF',autoPlaceholder:'off',formatAsYouType:false,strictMode:true});
+   window.uspPhoneUtilsPromise=window.intlTelInput.attachUtils?window.intlTelInput.attachUtils(()=>import('https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js')).catch(err=>{console.warn('USP phone validation utilities unavailable:',err);return false;}):Promise.resolve(false);
+   await countryIti.promise;
    window.uspCountryIti=countryIti;window.uspPhoneIti=phoneIti;
    countryInput.readOnly=false;
    countryInput.style.cursor='pointer';
    countryInput.addEventListener('click',()=>{try{countryIti.openDropdown();}catch(e){}});
    countryInput.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();try{countryIti.openDropdown();}catch(err){}}});
    const syncCountry=()=>{
-    const c=countryIti.getSelectedCountry();
+    const c=countryIti.getSelectedCountryData();
     const selected=!!c?.iso2;
     countryHidden.value=selected?(c.name||''):'';
     countryInput.value=selected?(c.name||''):'';
@@ -538,10 +539,10 @@ window.USP_SUPABASE_CONFIG = {
    syncCountry();
    if(savedPhone&&/^\\+/.test(savedPhone)){
     phoneIti.setNumber(savedPhone);
-    const detected=phoneIti.getSelectedCountry()?.iso2;
+    const detected=phoneIti.getSelectedCountryData()?.iso2;
     if(detected){countryIti.setSelectedCountry(detected);syncCountry();phoneIti.setNumber(savedPhone);}
    }else if(savedCountry){
-    const countries=window.intlTelInput.getAllCountries?.()||[];
+    const countries=window.intlTelInput.getCountryData?.()||[];
     const match=countries.find(c=>c.name.toLowerCase()===String(savedCountry).toLowerCase());
     if(match){countryIti.setSelectedCountry(match.iso2);syncCountry();}
    }
