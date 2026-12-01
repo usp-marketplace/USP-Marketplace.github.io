@@ -698,11 +698,23 @@ body:not(.usp-account-view) .usp-dashboard-only{display:none!important}
 .topbar .wrap.nav{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important}
 .topbar .brand{flex:0 1 auto!important;margin-right:auto!important}
 .topbar .navactions{display:flex!important;align-items:center!important;flex:0 0 auto!important}
+</style><style id="usp-laptop-menu-scroll-and-seller-button">
+/* Laptop hamburger: scroll the menu itself, never the page behind it. */
+#uspAccountMenu{position:fixed!important;top:76px!important;left:14px!important;right:auto!important;width:min(370px,calc(100vw - 28px))!important;max-height:calc(100dvh - 92px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;scrollbar-gutter:stable!important;z-index:10050!important}
+body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
+#uspAccountMenu button{flex:0 0 auto!important;min-height:48px!important}
+.usp-seller-header{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-height:44px!important;padding:10px 19px!important;margin:0 clamp(12px,2vw,30px)!important;border-radius:12px!important;background:linear-gradient(135deg,#1769d2,#0d4fae)!important;border:1px solid #0b4aa8!important;color:#fff!important;font-weight:900!important;font-size:14px!important;letter-spacing:.15px!important;text-decoration:none!important;white-space:nowrap!important;box-shadow:0 5px 14px rgba(18,83,174,.2)!important}
+.usp-seller-header:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:720px){
+ #uspAccountMenu{top:64px!important;left:10px!important;right:10px!important;width:auto!important;max-height:calc(100dvh - 76px)!important}
+ .usp-seller-header{display:none!important}
+}
 </style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
 <a class="brand" href="#" aria-label="USP Marketplace home"><img src="/usp-logo.svg" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
+<a class="usp-seller-header" id="uspSellerHeaderButton" href="#join">＋ Become a Seller</a>
 
 <div class="navactions"><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary" href="#login" data-auth="login">Log in</a><a class="btn" href="#signup" data-auth="signup">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button">👤 Profile</button></div>
 </div></header>
