@@ -779,7 +779,7 @@ window.USP_SUPABASE_CONFIG = {
      });
     }
     if(card.querySelector('[data-usp-chat]'))return;
-    const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent='ASK OFFER';b.style.marginTop='10px';
+    const b=document.createElement('button');b.type='button';b.dataset.uspChat='offer';b.className='btn secondary';b.textContent='ASK OFFER';b.style.marginTop='10px';
     b.addEventListener('click',e=>{e.stopPropagation();openServiceDetail(card,seller,service);});
     card.querySelector('.servicebody')?.append(b);
    });
