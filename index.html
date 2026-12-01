@@ -1605,13 +1605,16 @@ async function initSellerLocations(){
   'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-district.json',
   'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-tehsil.json'
  ];
- var [csc,world,pr,di,te]=await Promise.all([
+ var [csc,world]=await Promise.all([
   import('https://esm.sh/country-state-city@3.2.1'),
-  fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json').then(function(r){if(!r.ok)throw new Error('Country list unavailable');return r.json();}),
-  ...urls.map(function(url){return fetch(url).then(function(r){if(!r.ok)throw new Error('Pakistan location dataset unavailable');return r.json();});})
+  fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json').then(function(r){if(!r.ok)throw new Error('Country list unavailable');return r.json();})
  ]);
  sellerLocation.csc=csc;sellerLocation.world=world;sellerLocation.countries=csc.getAllCountries();
- sellerLocation.pk={provinces:pr,districts:di,tehsils:te};
+ try{
+  var pkData=await Promise.all(urls.map(function(url){return fetch(url).then(function(r){if(!r.ok)throw new Error('Pakistan location dataset unavailable');return r.json();});}));
+  sellerLocation.pk={provinces:pkData[0],districts:pkData[1],tehsils:pkData[2]};
+ }catch(pkError){sellerLocation.pk={provinces:[],districts:[],tehsils:[]};}
+
  el('uspAppContinent').addEventListener('change',function(){
   updateLocationTick('uspAppContinent');var continent=this.value,arr=sellerLocation.countries.filter(function(c){return continentFor(c)===continent;}).sort(function(a,b){return a.name.localeCompare(b.name);});
   fillSelect('uspAppCountry',arr.map(function(c){return {value:c.isoCode,name:c.name};}),'Select country');
