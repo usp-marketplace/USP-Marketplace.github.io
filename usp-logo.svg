@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-labelledby="t d"><title id="t">USP Marketplace</title><desc id="d">USP Marketplace, Ummi Service Provider</desc><defs><linearGradient id="o" x1="0" x2="1"><stop stop-color="#ff8a00"/><stop offset="1" stop-color="#ff4d00"/></linearGradient><linearGradient id="b" x1="0" x2="1"><stop stop-color="#0758c8"/><stop offset="1" stop-color="#061b49"/></linearGradient></defs><rect width="720" height="190" rx="24" fill="#fff"/><g transform="translate(18 14)"><path d="M22 35 Q22 12 46 12 H112 Q136 12 136 35" fill="none" stroke="#071d4c" stroke-width="10" stroke-linecap="round"/><path d="M24 40 H134 L122 112 H38 Z" fill="url(#b)"/><path d="M52 55 H110 L103 91 H59 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="64" cy="101" r="6" fill="#fff"/><circle cx="99" cy="101" r="6" fill="#fff"/><text x="160" y="105" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="900" letter-spacing="-8" fill="url(#b)">U</text><text x="238" y="105" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="900" letter-spacing="-8" fill="url(#o)">S</text><text x="320" y="105" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="900" letter-spacing="-8" fill="url(#b)">P</text><path d="M430 26 H690 Q704 26 704 40 V115 Q704 129 690 129 H430 Q416 129 416 115 V40 Q416 26 430 26Z" fill="#071d4c"/><text x="560" y="91" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="800" fill="#fff">MARKETPLACE</text><path d="M160 132 H680" stroke="url(#o)" stroke-width="5" stroke-linecap="round"/><text x="420" y="166" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="800" letter-spacing="1" fill="#071d4c">UMMI SERVICE PROVIDER</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">USP Marketplace</title><desc id="desc">USP in bold navy and blue letters with an orange swoosh and shopping cart, Marketplace beneath.</desc>
+<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0758d8"/><stop offset="1" stop-color="#061b49"/></linearGradient><linearGradient id="orange" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff9a00"/><stop offset="1" stop-color="#ff5a00"/></linearGradient></defs>
+<rect width="1200" height="760" rx="34" fill="#fff"/>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="900" text-anchor="middle">
+<text x="250" y="435" font-size="440" letter-spacing="-35" fill="#071d4c">U</text>
+<text x="585" y="435" font-size="440" letter-spacing="-35" fill="#0758d8">S</text>
+<text x="925" y="435" font-size="440" letter-spacing="-35" fill="#071d4c">P</text>
+</g>
+<path d="M90 470 C330 440 560 300 765 125 C850 53 975 58 1030 115 C1070 158 1030 218 985 260" fill="none" stroke="url(#orange)" stroke-width="34" stroke-linecap="round"/>
+<g transform="translate(825 205)" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0h38l25 115h155l33-88H54"/>
+<path d="M83 53h145M92 80h128M116 28l12 87M174 28l-2 87"/>
+<circle cx="105" cy="145" r="14" fill="#fff" stroke="none"/><circle cx="213" cy="145" r="14" fill="#fff" stroke="none"/>
+</g>
+<text x="600" y="590" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="104" font-weight="800" letter-spacing="24" fill="#071d4c">MARKETPLACE</text>
+<path d="M105 650H520M680 650H1095" stroke="url(#orange)" stroke-width="12" stroke-linecap="round"/><path d="M600 628l22 22-22 22-22-22z" fill="#ff7900"/>
+</svg>
