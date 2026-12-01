@@ -236,7 +236,14 @@ toggle.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'lig
 document.getElementById('year').textContent=new Date().getFullYear();
 const publicMenuToggle=document.getElementById('publicMenuToggle'),publicNavLinks=document.getElementById('publicNavLinks');
 publicMenuToggle.addEventListener('click',()=>{const open=publicNavLinks.classList.toggle('open');publicMenuToggle.setAttribute('aria-expanded',String(open));});
-publicNavLinks.addEventListener('click',e=>{if(e.target.closest('a')){publicNavLinks.classList.remove('open');publicMenuToggle.setAttribute('aria-expanded','false');}});
+publicNavLinks.addEventListener('click',e=>{
+ const link=e.target.closest('a');if(!link)return;
+ e.preventDefault();
+ publicNavLinks.classList.remove('open');publicMenuToggle.setAttribute('aria-expanded','false');
+ const targetId=(link.getAttribute('href')||'').replace(/^#/,'');
+ window.uspNavigate?.('marketplace');
+ setTimeout(()=>{const target=document.getElementById(targetId);if(target)target.scrollIntoView({behavior:'smooth'});},100);
+});
 /* Close the public navigation when the user taps anywhere outside it. */
 document.addEventListener('click',e=>{
  if(publicNavLinks.classList.contains('open')&&!publicNavLinks.contains(e.target)&&!publicMenuToggle.contains(e.target)){
