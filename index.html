@@ -88,6 +88,9 @@
 @media(max-width:650px){#uspLaunchpad{padding:18px 0 30px}.usp-hub-layout{grid-template-columns:1fr;gap:14px}.usp-hub-center{grid-column:1;grid-row:1;padding:14px}.usp-side-left{grid-column:1;grid-row:2}.usp-side-right{grid-column:1;grid-row:3}.usp-launch-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.usp-launch-item,.usp-launch-grid .launch-dashboard,.usp-launch-grid .launch-profile,.usp-launch-grid .launch-wallet,.usp-launch-grid .launch-messages,.usp-launch-grid .launch-listing,.usp-launch-grid .launch-orders,.usp-launch-grid .launch-payments,.usp-launch-grid .launch-support{min-height:100px;padding:13px 8px;border-radius:15px}.usp-launch-icon{width:40px;height:40px;font-size:23px}.usp-launch-item small{font-size:12px}}
 </style>
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/css/intlTelInput.css">
+<script defer src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/intlTelInput.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.4/build/js/utils.js"></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
@@ -158,8 +161,8 @@
      <div class="profile-field profile-field-full" id="uspProfileHealth" style="padding:15px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><label style="margin:0">Profile Health</label><strong id="uspProfileHealthPercent" style="font-size:20px">0%</strong></div><div style="height:10px;background:#facc15;border-radius:99px;overflow:hidden;margin:10px 0 7px"><div id="uspProfileHealthFill" style="height:100%;width:0%;background:#16a34a;border-radius:99px;transition:width .25s"></div></div><small id="uspProfileHealthHint" class="muted">Complete your profile and enable Google Authenticator to improve account security.</small></div>
      <div class="profile-field"><label for="profileFullName">Full Name</label><input class="auth-input" id="profileFullName" maxlength="100" required placeholder="Your full name"></div>
      <div class="profile-field"><label for="profileUsername">Username</label><input class="auth-input" id="profileUsername" maxlength="30" placeholder="Choose a username"></div>
-     <div class="profile-field"><label for="profileCountry">Country</label><input class="auth-input" id="profileCountry" maxlength="80" placeholder="e.g. Pakistan"></div>
-     <div class="profile-field"><label for="profilePhone">Phone Number</label><input class="auth-input" id="profilePhone" type="tel" maxlength="30" autocomplete="tel" placeholder="+92 300 1234567"></div>
+     <div class="profile-field"><label for="profileCountryPicker">Country</label><input class="auth-input" id="profileCountryPicker" type="tel" autocomplete="off" placeholder="Select your country" readonly><input id="profileCountry" type="hidden"><small class="muted">Select a country. Search is available in the country list (200+ countries and territories).</small></div>
+     <div class="profile-field"><label for="profilePhone">Phone Number</label><div style="display:flex;align-items:center;gap:9px"><span id="profilePhoneDialCode" style="flex:0 0 auto;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);font-weight:700;color:var(--text)">+—</span><input class="auth-input" id="profilePhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="Select country first" style="min-width:0;flex:1" disabled></div><small id="profilePhoneHelp" class="muted">Select your country first. Enter the full national phone number without the country calling code.</small><small id="profilePhoneError" role="alert" style="display:block;color:#dc2626;margin-top:4px"></small></div>
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
      <div class="profile-field profile-field-full"><label>Account Security</label><button class="btn secondary" id="profileSecurityOpen" type="button" style="width:100%">Security &amp; Authentication →</button><small class="muted">Manage your password, email and Google Authenticator settings.</small></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
@@ -486,6 +489,54 @@ window.USP_SUPABASE_CONFIG = {
   })();
   try{return await uspMfaGatePromise;}finally{uspMfaGatePromise=null;}
  }
+ function initProfilePhoneFields(savedCountry,savedPhone){
+  const countryInput=document.getElementById('profileCountryPicker');
+  const phoneInput=document.getElementById('profilePhone');
+  const countryHidden=document.getElementById('profileCountry');
+  const dialCode=document.getElementById('profilePhoneDialCode');
+  const help=document.getElementById('profilePhoneHelp');
+  const errorBox=document.getElementById('profilePhoneError');
+  if(!countryInput||!phoneInput||!window.intlTelInput)return;
+  try{
+   if(window.uspCountryIti){window.uspCountryIti.destroy();window.uspCountryIti=null;}
+   if(window.uspPhoneIti){window.uspPhoneIti.destroy();window.uspPhoneIti=null;}
+   const countryIti=window.intlTelInput(countryInput,{initialCountry:'',separateDialCode:true,nationalMode:true,countrySearch:true,countrySelectorMode:'DROPDOWN',autoPlaceholder:'off',formatAsYouType:false});
+   const phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,countrySelectorMode:'OFF',autoPlaceholder:'off',formatAsYouType:false,strictMode:true});
+   window.uspCountryIti=countryIti;window.uspPhoneIti=phoneIti;
+   countryInput.readOnly=true;
+   const syncCountry=()=>{
+    const c=countryIti.getSelectedCountryData();
+    const selected=!!c?.iso2;
+    countryHidden.value=selected?(c.name||''):'';
+    dialCode.textContent=selected?'+'+c.dialCode:'+—';
+    phoneInput.disabled=!selected;
+    phoneInput.placeholder=selected?'Enter your phone number':'Select country first';
+    help.textContent=selected?'Enter the full phone number for '+c.name+' without the +'+c.dialCode+' country code. The number will be checked before saving.':'Select your country first. Enter the full national phone number without the country calling code.';
+    if(selected){
+     phoneIti.setCountry(c.iso2);
+     if(errorBox)errorBox.textContent='';
+    }else{
+     phoneIti.setCountry('');
+     phoneInput.value='';
+    }
+   };
+   countryInput.addEventListener('countrychange',syncCountry);
+   phoneInput.addEventListener('input',()=>{if(errorBox)errorBox.textContent='';});
+   syncCountry();
+   if(savedPhone&&/^\\+/.test(savedPhone)){
+    phoneIti.setNumber(savedPhone);
+    const detected=phoneIti.getSelectedCountryData()?.iso2;
+    if(detected){countryIti.setCountry(detected);syncCountry();phoneIti.setNumber(savedPhone);}
+   }else if(savedCountry){
+    const countries=window.intlTelInput.getCountryData?.()||[];
+    const match=countries.find(c=>c.name.toLowerCase()===String(savedCountry).toLowerCase());
+    if(match){countryIti.setCountry(match.iso2);syncCountry();}
+   }
+  }catch(e){
+   if(errorBox)errorBox.textContent='Phone country selector could not load. Please refresh the page and try again.';
+   console.error('USP phone selector:',e);
+  }
+ }
  async function loadDashboard(user){
    loadAdminApprovals(user);
    const section=document.getElementById('accountDashboard');
@@ -506,8 +557,8 @@ window.USP_SUPABASE_CONFIG = {
     document.getElementById('profileFullName').value=profile.full_name||'';
     document.getElementById('profileUsername').value=profile.username||'';
     document.getElementById('profileCountry').value=profile.country||'';
-    document.getElementById('profilePhone').value=user.user_metadata?.phone_number||'';
     document.getElementById('profileEmail').value=user.email||'';
+    initProfilePhoneFields(profile.country||'',user.user_metadata?.phone_number||'');
     window.uspAccountType=profile.account_type||'buyer';
     updateRoleUI(profile.account_type||'buyer');
     msg.textContent='';
@@ -542,11 +593,23 @@ window.USP_SUPABASE_CONFIG = {
    await refreshMyServices();
    form.onsubmit=async e=>{
     e.preventDefault();const save=document.getElementById('profileSave');save.disabled=true;save.textContent='Saving…';msg.textContent='';
+    const phoneInput=document.getElementById('profilePhone'),phoneErrorBox=document.getElementById('profilePhoneError');
+    const rawPhone=phoneInput?.value.trim()||'';
+    if(rawPhone&&(!window.uspPhoneIti||!window.uspCountryIti?.getSelectedCountryData()?.iso2)){
+     if(phoneErrorBox)phoneErrorBox.textContent='Please select your country before entering your phone number.';
+     save.disabled=false;save.textContent='Save profile';return;
+    }
+    if(rawPhone&&(!window.uspPhoneIti.isValidNumber()||!window.uspPhoneIti.getNumber())){
+     if(phoneErrorBox)phoneErrorBox.textContent='Please enter a valid phone number with the correct number of digits for the selected country.';
+     save.disabled=false;save.textContent='Save profile';phoneInput?.focus();return;
+    }
+    if(phoneErrorBox)phoneErrorBox.textContent='';
     const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null};
     try{
      const {error}=await client.from('profiles').upsert(payload,{onConflict:'id'});
      if(error)throw error;
-     const {error:phoneError}=await client.auth.updateUser({data:{...(user.user_metadata||{}),phone_number:document.getElementById('profilePhone').value.trim()}});
+     const fullPhone=rawPhone?window.uspPhoneIti.getNumber():'';
+     const {error:phoneError}=await client.auth.updateUser({data:{...(user.user_metadata||{}),phone_number:fullPhone}});
      if(phoneError)throw phoneError;
      updateRoleUI(window.uspAccountType||'buyer');msg.textContent='Profile saved successfully.';
     }catch(err){msg.textContent='Save failed: '+(err.message||'Please try again.');}
