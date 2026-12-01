@@ -1595,53 +1595,79 @@ function descriptionProblem(v){
 function tell(v){el('uspAppMessage').textContent=v;}
 async function userNow(){var r=await db.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Please log in first.');return r.data.user;}
 function goodFile(f,max){return f&&f.size<=max&&['image/jpeg','image/png','image/webp'].indexOf(f.type)>=0;}
-var sellerLocation={countries:[],world:[],states:[],districts:[],csc:null};
-function fillSelect(id,items,placeholder){var node=el(id);node.innerHTML='';var first=document.createElement('option');first.value='';first.textContent=placeholder;node.appendChild(first);items.forEach(function(item){var op=document.createElement('option');op.value=item.value;op.textContent=item.name;node.appendChild(op);});node.disabled=!items.length;}
+var sellerLocation={countries:[],world:[],states:[],districts:[],tehsils:[],csc:null,pk:{provinces:[],districts:[],tehsils:[]}};
+function fillSelect(id,items,placeholder){var node=el(id);node.innerHTML='';var first=document.createElement('option');first.value='';first.textContent=placeholder;node.appendChild(first);items.forEach(function(item){var op=document.createElement('option');op.value=item.value;op.textContent=item.name;op.dataset.postal=(item.postal||[]).join(', ');node.appendChild(op);});node.disabled=!items.length;}
 function continentFor(c){var w=sellerLocation.world.find(function(x){return x.cca2===c.isoCode;});if(!w)return '';if(w.region==='Africa')return 'Africa';if(w.region==='Asia')return 'Asia';if(w.region==='Europe')return 'Europe';if(w.region==='Oceania')return 'Oceania';if(w.region==='Americas')return w.subregion==='South America'?'South America':'North America';if(w.region==='Antarctic')return 'Antarctica';return '';}
 async function initSellerLocations(){
- var [csc,world]=await Promise.all([
+ var urls=[
+  'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-province.json',
+  'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-district.json',
+  'https://raw.githubusercontent.com/open-admin-data/pakistan-administrative-divisions/main/data/all-tehsil.json'
+ ];
+ var [csc,world,pr,di,te]=await Promise.all([
   import('https://esm.sh/country-state-city@3.2.1'),
-  fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json').then(function(r){if(!r.ok)throw new Error('Country list unavailable');return r.json();})
+  fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json').then(function(r){if(!r.ok)throw new Error('Country list unavailable');return r.json();}),
+  ...urls.map(function(url){return fetch(url).then(function(r){if(!r.ok)throw new Error('Pakistan location dataset unavailable');return r.json();});})
  ]);
  sellerLocation.csc=csc;sellerLocation.world=world;sellerLocation.countries=csc.getAllCountries();
+ sellerLocation.pk={provinces:pr,districts:di,tehsils:te};
  el('uspAppContinent').addEventListener('change',function(){
   var continent=this.value,arr=sellerLocation.countries.filter(function(c){return continentFor(c)===continent;}).sort(function(a,b){return a.name.localeCompare(b.name);});
   fillSelect('uspAppCountry',arr.map(function(c){return {value:c.isoCode,name:c.name};}),'Select country');
   fillSelect('uspAppProvince',[],'Select country first');fillSelect('uspAppDistrict',[],'Select province / state first');fillSelect('uspAppTehsil',[],'Select district first');
  });
  el('uspAppCountry').addEventListener('change',function(){
-  var states=csc.getStatesOfCountry(this.value);sellerLocation.states=states;
-  fillSelect('uspAppProvince',states.map(function(x){return {value:x.isoCode,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);}),states.length?'Select province / state':'No province/state list available');
+  var code=this.value;
+  if(code==='PK'){
+   var states=sellerLocation.pk.provinces.slice().sort(function(a,b){return a.name.en.localeCompare(b.name.en);});
+   fillSelect('uspAppProvince',states.map(function(x){return {value:x.id,name:x.name.en};}),'Select province / territory');
+  }else{
+   var states=csc.getStatesOfCountry(code)||[];
+   fillSelect('uspAppProvince',states.map(function(x){return {value:x.isoCode,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);}),states.length?'Select province / state':'No province/state list available');
+  }
   fillSelect('uspAppDistrict',[],'Select province / state first');fillSelect('uspAppTehsil',[],'Select district first');
  });
  el('uspAppProvince').addEventListener('change',function(){
-  var cities=csc.getCitiesOfState(el('uspAppCountry').value,this.value)||[];sellerLocation.districts=cities;
-  fillSelect('uspAppDistrict',cities.map(function(x){return {value:x.name,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);}),cities.length?'Select district / city':'No district list available');
+  if(el('uspAppCountry').value==='PK'){
+   var districts=sellerLocation.pk.districts.filter(function(x){return x.parent&&x.parent.id===el('uspAppProvince').value;}).sort(function(a,b){return a.name.en.localeCompare(b.name.en);});
+   sellerLocation.districts=districts;
+   fillSelect('uspAppDistrict',districts.map(function(x){return {value:x.id,name:x.name.en,postal:x.zip_codes||[]};}),'Select district');
+  }else{
+   var cities=csc.getCitiesOfState(el('uspAppCountry').value,this.value)||[];sellerLocation.districts=cities;
+   fillSelect('uspAppDistrict',cities.map(function(x){return {value:x.name,name:x.name};}).sort(function(a,b){return a.name.localeCompare(b.name);}),cities.length?'Select district / city':'No district list available');
+  }
   fillSelect('uspAppTehsil',[],'Select district first');
  });
  el('uspAppDistrict').addEventListener('change',function(){
-  var country=el('uspAppCountry').value,province=el('uspAppProvince').value,dist=this.value,opts=[];
-  if(country==='PK'&&province==='PB'&&dist==='Bhakkar'){
-   opts=['Bhakkar','Darya Khan','Kallur Kot','Mankera'].map(function(n){return {value:n,name:n};});
+  if(el('uspAppCountry').value==='PK'){
+   var tehsils=sellerLocation.pk.tehsils.filter(function(x){return x.parent&&x.parent.id===el('uspAppDistrict').value;}).sort(function(a,b){return a.name.en.localeCompare(b.name.en);});
+   sellerLocation.tehsils=tehsils;
+   fillSelect('uspAppTehsil',tehsils.map(function(x){return {value:x.id,name:x.name.en,postal:x.zip_codes||[]};}),'Select tehsil');
   }else{
-   // The public location dataset does not provide official tehsil boundaries worldwide.
-   // Use the selected locality as the only verifiable fallback rather than inventing tehsils.
-   opts=[{value:dist,name:dist+' (locality; tehsil list not published)'}];
+   var district=this.value;
+   fillSelect('uspAppTehsil',[{value:district,name:district+' (locality; official tehsil data unavailable)'}],'Select locality');
   }
-  fillSelect('uspAppTehsil',opts,'Select tehsil / locality');
+ });
+ el('uspAppTehsil').addEventListener('change',function(){
+  var postal=this.selectedOptions[0]?.dataset.postal;
+  if(postal&&!el('uspAppPostal').value)el('uspAppPostal').value=postal.split(',')[0];
  });
 }
-var sellerLocationsReady=initSellerLocations().catch(function(err){tell('Location lists could not load. Please refresh and try again. '+err.message);});
+var sellerLocationsReady=initSellerLocations().catch(function(err){tell('Location lists could not load. Please refresh and try again. '+err.message);throw err;});
 function selectLocationFromSaved(a,profileCountry){
  return sellerLocationsReady.then(function(){
   var c=sellerLocation.countries.find(function(x){return x.name.toLowerCase()===String(a?.country||profileCountry||'').toLowerCase()||x.isoCode===profileCountry;});
   if(!c)return;
-  var cont=continentFor(c);el('uspAppContinent').value=cont;el('uspAppContinent').dispatchEvent(new Event('change'));
+  el('uspAppContinent').value=continentFor(c);el('uspAppContinent').dispatchEvent(new Event('change'));
   el('uspAppCountry').value=c.isoCode;el('uspAppCountry').dispatchEvent(new Event('change'));
-  var state=sellerLocation.states.find(function(x){return x.name===a?.province_state||x.isoCode===a?.province_state;});
-  if(state){el('uspAppProvince').value=state.isoCode;el('uspAppProvince').dispatchEvent(new Event('change'));
-   var district=sellerLocation.districts.find(function(x){return x.name===a?.district;});
-   if(district){el('uspAppDistrict').value=district.name;el('uspAppDistrict').dispatchEvent(new Event('change'));if(a?.tehsil)el('uspAppTehsil').value=a.tehsil;}
+  if(a?.province_state){
+   var province=Array.from(el('uspAppProvince').options).find(function(o){return o.textContent===a.province_state;});
+   if(province){el('uspAppProvince').value=province.value;el('uspAppProvince').dispatchEvent(new Event('change'));
+    var district=Array.from(el('uspAppDistrict').options).find(function(o){return o.textContent===a.district;});
+    if(district){el('uspAppDistrict').value=district.value;el('uspAppDistrict').dispatchEvent(new Event('change'));
+     var tehsil=Array.from(el('uspAppTehsil').options).find(function(o){return o.textContent===a.tehsil;});if(tehsil)el('uspAppTehsil').value=tehsil.value;
+    }
+   }
   }
  });
 }
