@@ -709,6 +709,19 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
  #uspAccountMenu{top:64px!important;left:10px!important;right:10px!important;width:auto!important;max-height:calc(100dvh - 76px)!important}
  .usp-seller-header{display:none!important}
 }
+</style>
+<style id="usp-profile-button-polish">
+#uspProfileButton{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;padding:10px 16px!important;min-height:42px!important;
+ border-radius:12px!important;border:1px solid #b8d9ee!important;
+ background:linear-gradient(180deg,#f5fbff,#e5f4fd)!important;
+ color:#174b70!important;font-size:14px!important;font-weight:900!important;
+ letter-spacing:.1px!important;box-shadow:0 3px 9px rgba(40,112,157,.12)!important;
+}
+#uspProfileButton:hover{background:linear-gradient(180deg,#eaf7ff,#d7edfb)!important;border-color:#8fc6e8!important;transform:translateY(-1px)}
+#uspProfileButton .usp-profile-icon{width:23px;height:23px;display:inline-grid;place-items:center;border-radius:50%;background:#cce9fb;color:#155b89;font-size:15px;line-height:1;font-weight:950}
+@media(max-width:520px){#uspProfileButton{padding:8px 10px!important;gap:6px!important;font-size:12px!important;min-height:38px!important}#uspProfileButton .usp-profile-icon{width:21px;height:21px;font-size:14px}}
 </style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
@@ -716,7 +729,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 <a class="brand" href="#" aria-label="USP Marketplace home"><img src="/usp-logo.svg" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
 <a class="usp-seller-header" id="uspSellerHeaderButton" href="#join">＋ Become a Seller</a>
 
-<div class="navactions"><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary" href="#login" data-auth="login">Log in</a><a class="btn" href="#signup" data-auth="signup">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button">👤 Profile</button></div>
+<div class="navactions"><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary" href="#login" data-auth="login">Log in</a><a class="btn" href="#signup" data-auth="signup">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button"><span class="usp-profile-icon" aria-hidden="true">♟</span><span>Profile</span></button></div>
 </div></header>
 <main>
 
