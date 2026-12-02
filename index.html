@@ -2084,6 +2084,8 @@ window.USP_SUPABASE_CONFIG = {
  const main=document.querySelector('main');
  if(!main)return;
  const makePage=(id,title)=>{let p=$(id);if(!p){p=document.createElement('section');p.id=id;p.className='wrap section hidden';p.innerHTML='<div class="sectionhead"><div><h2>'+title+'</h2></div></div>';main.append(p);}return p;};
+ const categoryPage=makePage('uspCategoryPage','Category');
+ categoryPage.innerHTML='<div class="sectionhead"><div><h2 id="uspCategoryTitle">Category</h2><p id="uspCategorySubtitle">Browse approved services in this category.</p></div><button type="button" class="btn secondary" id="uspCategoryBack">← Back to categories</button></div><div class="services" id="uspCategoryServiceGrid"></div>';
  const profilePage=makePage('uspProfilePage','Profile Settings');
  const listingPage=makePage('uspListingPage','New Listing');
  const passwordPage=makePage('uspChangePasswordPage','Change Password');
@@ -2108,12 +2110,26 @@ window.USP_SUPABASE_CONFIG = {
   selleridentity:['uspSellerIdentityPage'],
   listing:['uspListingPage'],
   admin:['uspAdminReports','uspSupportAdmin'],
-  marketplace:['categories','services','how','join']
+  marketplace:['categories','services','how','join'],
+  category:['uspCategoryPage']
  };
  const known=new Set(Object.keys(pages));
  function show(page,writeUrl){
   if(!known.has(page))page='marketplace';
   const allowed=new Set(pages[page]);
+  if(page==='category'){
+   const params=new URL(location.href).searchParams;
+   const selected=params.get('category')||window.uspSelectedCategory||'';
+   window.uspSelectedCategory=selected;
+   const title=$('uspCategoryTitle'),subtitle=$('uspCategorySubtitle'),target=$('uspCategoryServiceGrid');
+   if(title)title.textContent=selected||'Category';
+   if(subtitle)subtitle.textContent='Approved services in '+(selected||'this category');
+   if(target){target.replaceChildren();const normalize=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const matches=[...document.querySelectorAll('#serviceGrid .service[data-live-service="true"]')].filter(card=>normalize(card.dataset.category)===normalize(selected));
+    matches.forEach(card=>target.append(card.cloneNode(true)));
+    if(!matches.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No approved services are available in this category yet.';target.append(empty);}
+   }
+  }
   if(page==='listing'){
    const card=$('serviceForm')?.closest('.step');
    card?.classList.remove('hidden');
@@ -2132,8 +2148,8 @@ window.USP_SUPABASE_CONFIG = {
    if(hero)hero.classList.remove('hidden');
    ['how','join'].forEach(id=>$(id)?.classList.remove('hidden'));
   }
-  if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
-  document.title='USP Marketplace · '+({sellerapply:'Become a Seller',selleridentity:'Identity Verification',wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace'}[page]);
+  if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);if(page==='category'&&window.uspSelectedCategory)u.searchParams.set('category',window.uspSelectedCategory);else if(page!=='category')u.searchParams.delete('category');history.pushState({uspPage:page},'',u);}
+  document.title='USP Marketplace · '+({sellerapply:'Become a Seller',selleridentity:'Identity Verification',wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace',category:window.uspSelectedCategory||'Category'}[page]);
   if(page==='security')initSecurityPage();
   if(page==='sellerapply')window.uspLoadSellerApplication&&window.uspLoadSellerApplication();
   if(page==='selleridentity')window.uspPrepareSellerIdentity&&window.uspPrepareSellerIdentity();
@@ -2254,6 +2270,11 @@ window.USP_SUPABASE_CONFIG = {
  }
  document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
  function go(page){show(page,true);}
+ document.addEventListener('click',e=>{
+  const category=e.target.closest('#categoryGrid [data-filter]');
+  if(category){e.preventDefault();window.uspSelectedCategory=category.dataset.filter||'';go('category');return;}
+  if(e.target.closest('#uspCategoryBack')){e.preventDefault();go('marketplace');document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'});}
+ });
  document.addEventListener('click',e=>{
   const b=e.target.closest('#uspLaunchpad [data-launch-page]');if(!b)return;
   const page=b.dataset.launchPage==='payments'?'wallet':b.dataset.launchPage;
