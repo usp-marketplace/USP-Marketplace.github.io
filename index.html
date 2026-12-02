@@ -1108,6 +1108,28 @@ window.USP_SUPABASE_CONFIG = {
  let client=null;
  if(configured && window.supabase) client=window.supabase.createClient(window.USP_SUPABASE_CONFIG.url,window.USP_SUPABASE_CONFIG.anonKey);
  function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
+ function forceAccountRoute(page,writeUrl=true){
+  const pageIds={
+   wallet:['uspWalletPage'],messages:['uspMessagesPage'],orders:['uspReceivedOrdersPage'],
+   profile:['uspProfilePage'],security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
+   sellerapply:['uspSellerApplicationPage'],selleridentity:['uspSellerIdentityPage'],
+   listing:['uspListingPage'],adminreports:['uspAdminReports'],adminwallet:['uspWalletPage']
+  };
+  const ids=pageIds[page];if(!ids)return false;
+  const main=document.querySelector('main');if(!main)return false;
+  const allowed=new Set(ids);
+  Array.from(main.children).forEach(el=>el.classList.toggle('hidden',!allowed.has(el.id)));
+  document.querySelector('.hero')?.classList.add('hidden');
+  ['how','join'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
+  if(writeUrl){
+   const u=new URL(location.href);
+   if(u.searchParams.get('page')!==page){u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
+  }
+  document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',sellerapply:'Become a Seller',selleridentity:'Identity Verification',listing:'New Listing',adminreports:'Admin Reports',adminwallet:'Admin Payments'}[page]||'My Account');
+  window.scrollTo({top:0,behavior:'instant'});
+  return true;
+ }
+ window.uspForceAccountRoute=forceAccountRoute;
  function showSignedIn(user){
    if(!user)return;
    overlay.classList.add('hidden');
@@ -1125,7 +1147,12 @@ window.USP_SUPABASE_CONFIG = {
        accountMenu.classList.add('hidden');
        if(item.dataset.page==='logout'){await client.auth.signOut();window.location.reload();return;}
        if(item.dataset.page==='marketplace'&&item.dataset.section){window.uspNavigate?.('marketplace');setTimeout(()=>document.getElementById(item.dataset.section)?.scrollIntoView({behavior:'smooth'}),120);return;}
-       window.uspNavigate?.(item.dataset.page);
+       const page=item.dataset.page;
+       let routed=false;
+       try{if(typeof window.uspNavigate==='function'){window.uspNavigate(page);routed=true;}}catch(routeError){console.error('USP menu route failed:',page,routeError);}
+       const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
+       const targetId=targetMap[page],target=targetId&&document.getElementById(targetId);
+       if(!routed||!target||target.classList.contains('hidden'))forceAccountRoute(page,true);
      });
    }
    const actions=document.querySelector('.navactions');
@@ -1134,6 +1161,8 @@ window.USP_SUPABASE_CONFIG = {
    account.textContent='Signed in';
    document.querySelectorAll('[data-auth]').forEach(el=>el.classList.add('hidden'));
    loadDashboard(user);
+   const requestedPage=new URL(location.href).searchParams.get('page');
+   if(requestedPage&&requestedPage!=='marketplace'&&requestedPage!=='dashboard')setTimeout(()=>forceAccountRoute(requestedPage,false),0);
    let logout=document.getElementById('uspLogout');
    if(!logout){logout=document.createElement('button');logout.id='uspLogout';logout.type='button';logout.className='btn secondary';logout.textContent='Log out';actions.appendChild(logout);logout.addEventListener('click',async()=>{if(client){const {error}=await client.auth.signOut();if(error){alert(error.message);return;}}window.location.reload();});}
  }
