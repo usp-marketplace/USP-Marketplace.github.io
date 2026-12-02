@@ -290,9 +290,30 @@
     }
     if (target.closest('#profileSecurityOpen')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      await routeAccountPage('security');
+      // Bypass legacy SPA routing: enforce the actual security page directly.
+      const ok = window.uspForceAccountRoute?.('security', true);
       const securityPage = $('uspSecurityPage');
-      if (!securityPage || securityPage.classList.contains('hidden')) window.uspForceAccountRoute?.('security', true);
+      if (!ok || !securityPage) console.error('USP Security page route is unavailable.');
+      else {
+        securityPage.classList.remove('hidden'); securityPage.removeAttribute('hidden');
+        securityPage.style.setProperty('display','block','important');
+      }
+      return;
+    }
+    if (target.closest('#uspSecurityChangePassword')) {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      const ok = window.uspForceAccountRoute?.('changepassword', true);
+      const passwordPage = $('uspChangePasswordPage');
+      if (ok && passwordPage) {
+        passwordPage.classList.remove('hidden'); passwordPage.removeAttribute('hidden');
+        passwordPage.style.setProperty('display','block','important');
+      } else console.error('USP Change Password page route is unavailable.');
+      return;
+    }
+    if (target.closest('#uspSecurityBack, #uspPasswordBack')) {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      if (target.closest('#uspPasswordBack')) window.uspForceAccountRoute?.('security', true);
+      else window.uspForceAccountRoute?.('profile', true);
       return;
     }
     if (target.closest('#uspProfileButton')) {
@@ -326,16 +347,23 @@
     const back = target.closest('#uspCategoryBack');
     if (back) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      let routed = false;
-      try { routed = typeof window.uspNavigate === 'function' && window.uspNavigate('marketplace') !== false; } catch (error) { console.error('USP category back navigation failed:', error); }
+      // Restore the marketplace landing view without relying on competing click routers.
       const main = document.querySelector('main');
-      if (main) Array.from(main.children).forEach(node => node.classList.toggle('hidden', !['categories','services','join'].includes(node.id)));
-      ['categories','services','join'].forEach(id => { const node = $(id); if(node){node.classList.remove('hidden');node.removeAttribute('hidden');} });
-      $('uspCategoryPage')?.classList.add('hidden');
-      document.querySelector('.hero')?.classList.remove('hidden');
-      ['how','join'].forEach(id => $(id)?.classList.remove('hidden'));
-      const url = new URL(location.href); url.searchParams.set('page','marketplace'); url.searchParams.delete('category');
+      const visibleIds = new Set(['categories','services','how','join']);
+      if (main) Array.from(main.children).forEach(node => node.classList.toggle('hidden', !visibleIds.has(node.id)));
+      ['categories','services','how','join'].forEach(id => {
+        const node = $(id);
+        if (node) { node.classList.remove('hidden'); node.removeAttribute('hidden'); node.style.removeProperty('display'); }
+      });
+      const hero = document.querySelector('.hero');
+      if (hero) { hero.classList.remove('hidden'); hero.removeAttribute('hidden'); }
+      const categoryPage = $('uspCategoryPage');
+      if (categoryPage) categoryPage.classList.add('hidden');
+      const url = new URL(location.href);
+      url.searchParams.set('page','marketplace');
+      url.searchParams.delete('category');
       history.replaceState({uspPage:'marketplace'},'',url);
+      document.title='USP Marketplace · TEST — UMMI SERVICE PROVIDER';
       window.scrollTo({top:0,behavior:'instant'});
       setTimeout(() => $('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
       return;
