@@ -2178,10 +2178,14 @@ window.USP_SUPABASE_CONFIG = {
   const allowed=new Set(pages[page]);
   if(page==='profile'||page==='listing'){
    const routePage=$(page==='profile'?'uspProfilePage':'uspListingPage');
-   routePage?.classList.remove('hidden');routePage?.removeAttribute('hidden');
-   const routeCard=page==='profile'?routePage?.querySelector('#profileForm')?.closest('.step'):routePage?.querySelector('#serviceForm')?.closest('.step');
-   routeCard?.classList.remove('hidden');routeCard?.removeAttribute('hidden');
-   if(routeCard)routeCard.style.display='block';
+   const routeCard=page==='profile'?profileCard:listingCard;
+   // Reattach the real form card at navigation time as well, so it cannot remain
+   // trapped in the hidden dashboard if another account script re-renders it.
+   if(routePage&&routeCard&&!routePage.contains(routeCard))routePage.append(routeCard);
+   if(routePage){routePage.classList.remove('hidden');routePage.removeAttribute('hidden');routePage.style.setProperty('display','block','important');}
+   if(routeCard){routeCard.classList.remove('hidden');routeCard.removeAttribute('hidden');routeCard.style.setProperty('display','block','important');}
+   const form=routeCard?.querySelector(page==='profile'?'#profileForm':'#serviceForm');
+   if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.setProperty('display','block','important');}
   }
   if(page==='category'){
    const params=new URL(location.href).searchParams,selected=params.get('category')||window.uspSelectedCategory||'';
