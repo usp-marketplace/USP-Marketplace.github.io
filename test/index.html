@@ -2169,8 +2169,10 @@ window.USP_SUPABASE_CONFIG = {
   try{
   window.uspRouterStep='category-page-create';
     const categoryPage=makePage('uspCategoryPage','Category');
+   window.uspRouterStep='category-page-markup';
    categoryPage.innerHTML='<div class="sectionhead"><div><h2 id="uspCategoryTitle">Category</h2><p id="uspCategorySubtitle">Browse approved services in this category.</p></div><button type="button" class="btn secondary" id="uspCategoryBack">← Back to categories</button></div><div class="usp-category-layout"><aside class="usp-category-sidebar"><div class="usp-filter-block"><h3>Subcategory</h3><div id="uspSubcategoryOptions" class="usp-subcategory-options"></div></div></aside><div class="usp-category-results"><div class="usp-price-filter-top"><h3>Price Range <small>(USDT)</small></h3><div class="usp-price-filter-fields"><label for="uspCategoryMin">Minimum price</label><input id="uspCategoryMin" type="number" min="0" step="0.01" placeholder="Min USDT"><label for="uspCategoryMax">Maximum price</label><input id="uspCategoryMax" type="number" min="0" step="0.01" placeholder="Max USDT"><button type="button" class="btn secondary" id="uspCategoryPriceApply">Apply Price</button><button type="button" class="usp-filter-reset" id="uspCategoryReset">Reset</button></div></div><div class="usp-category-result-head"><strong id="uspCategoryResultCount">0 services</strong><span class="muted">Approved listings</span></div><div class="services" id="uspCategoryServiceGrid"></div></div></div>';
    // Keep all marketplace category navigation and listing choices in A–Z order.
+   window.uspRouterStep='category-sort-helper';
    const sortByLabel=(parent,selector,labelSelector,keepFirst=false)=>{
     if(!parent)return;
     const nodes=Array.from(parent.querySelectorAll(selector));
@@ -2178,8 +2180,11 @@ window.USP_SUPABASE_CONFIG = {
     nodes.sort((a,b)=>(labelSelector(a)||'').localeCompare(labelSelector(b)||'',undefined,{sensitivity:'base'}));
     [...fixed,...nodes].forEach(node=>parent.appendChild(node));
    };
+   window.uspRouterStep='sort-category-grid';
    sortByLabel(document.getElementById('categoryGrid'),':scope > .category',n=>n.querySelector('strong')?.textContent||'');
+   window.uspRouterStep='sort-category-filters';
    sortByLabel(document.getElementById('uspCategoryFilters'),':scope > .usp-filter-category',n=>n.querySelector('span')?.textContent||'',true);
+   window.uspRouterStep='sort-select-options';
    document.querySelectorAll('select').forEach(select=>{
     const opts=Array.from(select.options),first=opts[0];
     const rest=opts.slice(1).sort((a,b)=>a.textContent.localeCompare(b.textContent,undefined,{sensitivity:'base'}));
