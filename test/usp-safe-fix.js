@@ -207,9 +207,9 @@
     }
   }
 
-  window.uspRouteLoadMessages = loadMessages;
-  window.uspRouteLoadOrders = loadOrders;
-  window.uspRouteLoadWallet = loadWallet;
+  if (typeof window.uspRouteLoadMessages !== 'function') window.uspRouteLoadMessages = loadMessages;
+  if (typeof window.uspRouteLoadOrders !== 'function') window.uspRouteLoadOrders = loadOrders;
+  if (typeof window.uspRouteLoadWallet !== 'function') window.uspRouteLoadWallet = loadWallet;
   window.uspTestCoreReady = true;
   const initialPage = new URLSearchParams(location.search).get('page');
   if (initialPage === 'messages') loadMessages();
