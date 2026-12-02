@@ -2456,10 +2456,20 @@ window.USP_SUPABASE_CONFIG = {
     const h=document.createElement('h2');h.textContent=page==='profile'?'Profile Settings':'New Listing';
     head.append(h);route.append(head);main.append(route);
    }
-   const card=page==='profile'?document.getElementById('profileForm')?.closest('.step'):(document.getElementById('sellerPublishCard')||document.getElementById('serviceForm')?.closest('.step'));
+   const form=document.getElementById(page==='profile'?'profileForm':'serviceForm');
+   let card=page==='profile'?form?.closest('.step'):(document.getElementById('sellerPublishCard')||form?.closest('.step'));
+   // Profile content can be left inside the retired, hidden dashboard wrapper by
+   // older auth initialization. Move the actual form card into the visible route.
+   if(page==='profile'&&!card)card=document.querySelector('#accountDashboard .dashboard-grid > .step');
    const extra=page==='listing'?[document.getElementById('myServiceList')?.closest('.step'),document.getElementById('adminApprovalPanel')]:[];
    [card,...extra].forEach(node=>{if(node&&!route.contains(node))route.append(node);if(node){node.classList.remove('hidden');node.removeAttribute('hidden');node.style.removeProperty('display');}});
-   const form=document.getElementById(page==='profile'?'profileForm':'serviceForm');
+   if(page==='profile'){
+    route.classList.remove('hidden');route.removeAttribute('hidden');route.style.setProperty('display','block','important');
+    if(!route.querySelector('.sectionhead')){
+     const head=document.createElement('div');head.className='sectionhead';
+     const h=document.createElement('h2');h.textContent='Profile Settings';head.append(h);route.prepend(head);
+    }
+   }
    if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.removeProperty('display');}
   }
   const allowed=new Set(routeIds[page]);
