@@ -95,7 +95,11 @@
  function openFooterInfo(label){/* footer is already handled by the earlier patch */}
  function routeFromUrl(){
   const u=new URL(location.href),p=u.searchParams.get('page');
-  if(p==='category')categoryRoute(u.searchParams.get('category'),false);
+  if(p==='security'){
+   if(typeof window.uspNavigate==='function')window.uspNavigate('security');
+   else console.error('USP Security route requested before the central router is ready.');
+  }
+  else if(p==='category')categoryRoute(u.searchParams.get('category'),false);
   else if(p==='sellerapply')sellerRoute(false);
   else if(p==='marketplace'||!p){
    $('uspCategoryPage')?.classList.add('hidden');
@@ -106,6 +110,11 @@
  // Window capture phase runs before legacy document-level capture handlers.
  window.addEventListener('click',e=>{
   const target=e.target instanceof Element?e.target:null;if(!target)return;
+  if(target.closest('#profileSecurityOpen')){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   if(typeof window.uspNavigate==='function')window.uspNavigate('security');
+   return;
+  }
   const catLink=target.closest('#categoryGrid a.category');
   if(catLink){e.preventDefault();e.stopImmediatePropagation();categoryRoute(catLink.dataset.filter||catLink.querySelector('strong')?.textContent||catLink.textContent);return;}
   if(target.closest('#uspCategoryBack')){
@@ -133,9 +142,13 @@
   setTimeout(()=>{if(next==='sellerapply')sellerRoute(false);else if(next==='support')supportChat();},250);
  });
  function boot(){
-  const u=new URL(location.href);
-  if(u.searchParams.get('page')==='category')categoryRoute(u.searchParams.get('category'),false);
-  else if(u.searchParams.get('page')==='sellerapply')sellerRoute(false);
+  const u=new URL(location.href),page=u.searchParams.get('page');
+  if(page==='security'){
+   if(typeof window.uspNavigate==='function')window.uspNavigate('security');
+   else console.error('USP Security route requested before the central router is ready.');
+  }
+  else if(page==='category')categoryRoute(u.searchParams.get('category'),false);
+  else if(page==='sellerapply')sellerRoute(false);
   // Normalize legacy seller links so their destination is explicit and inspectable.
   document.querySelectorAll('#uspSellerHeaderButton,#uspBecomeSellerLink,a[href="#seller-application"],a[href="#join"]').forEach(a=>a.setAttribute('href','?page=sellerapply'));
  }
