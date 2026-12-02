@@ -2487,6 +2487,10 @@ window.USP_SUPABASE_CONFIG = {
   // Always resolve Profile from the real form at click time. Create its page
   // if needed, move the complete form card into it, then show that page alone.
   if(page==='profile'){
+   // Profile uses the same SPA renderer as the other working account pages.
+   return typeof window.uspNavigate==='function' ? window.uspNavigate('profile')===true : false;
+  }
+  if(page==='profile__legacy'){
    let destination=document.getElementById('uspProfilePage');
    const form=document.getElementById('profileForm');
    const card=form?.closest('.step');
@@ -2577,7 +2581,7 @@ window.USP_SUPABASE_CONFIG = {
   try{
    // This control is only shown after authentication. Avoid creating a second
    // Supabase client here; route the signed-in user directly to the real form.
-   const opened=routeAccountMenu('profile','');
+   const opened=typeof window.uspNavigate==='function' && window.uspNavigate('profile')===true;
    if(!opened)throw new Error('Profile form or page is not available.');
    return true;
   }catch(err){
@@ -2624,7 +2628,7 @@ window.USP_SUPABASE_CONFIG = {
    if(requested==='logout')return; // Let the authenticated sign-out handler run.
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    document.getElementById('uspAccountMenu')?.classList.add('hidden');
-   routeAccountMenu(requested,item.dataset.section||'');return;
+   if(requested==='profile'){window.uspNavigate?.('profile');return;}routeAccountMenu(requested,item.dataset.section||'');return;
   }
   if(target.closest('#uspProfileButton')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
