@@ -2328,6 +2328,37 @@ window.USP_SUPABASE_CONFIG = {
  }
  document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
  function go(page){show(page,true);}
+ // One early, unified navigation handler. Run before other document-level click handlers
+ // so older menu listeners cannot swallow clicks or leave the current page unchanged.
+ window.addEventListener('click',e=>{
+  const category=e.target.closest('#categoryGrid a.category[data-filter]');
+  if(category){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   window.uspSelectedCategory=category.dataset.filter||category.textContent.trim();
+   go('category');return;
+  }
+  const back=e.target.closest('#uspCategoryBack');
+  if(back){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   go('marketplace');
+   setTimeout(()=>document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+   return;
+  }
+  const item=e.target.closest('#uspAccountMenu [data-page]');
+  if(item){
+   const requested=item.dataset.page;
+   if(requested==='logout')return;
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   document.getElementById('uspAccountMenu')?.classList.add('hidden');
+   if(requested==='marketplace'&&item.dataset.section){
+    go('marketplace');
+    setTimeout(()=>document.getElementById(item.dataset.section)?.scrollIntoView({behavior:'smooth',block:'start'}),150);
+    return;
+   }
+   const page=requested==='adminreports'?'admin':requested==='adminwallet'?'wallet':requested;
+   go(page);return;
+  }
+ },true);
  document.addEventListener('click',e=>{
   const category=e.target.closest('#categoryGrid a.category[data-filter]');
   if(category){
