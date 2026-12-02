@@ -1117,6 +1117,26 @@ window.USP_SUPABASE_CONFIG = {
   };
   const ids=pageIds[page];if(!ids)return false;
   const main=document.querySelector('main');if(!main)return false;
+  // The account-menu fallback can run independently of the main SPA router.
+  // Always attach the real listing form to its route before making that route visible.
+  if(page==='listing'){
+   let listingPage=document.getElementById('uspListingPage');
+   if(!listingPage){
+    listingPage=document.createElement('section');
+    listingPage.id='uspListingPage';
+    listingPage.className='wrap section';
+    listingPage.innerHTML='<div class="sectionhead"><div><h2>New Listing</h2><p>Create and publish a service on USP Marketplace.</p></div></div>';
+    main.appendChild(listingPage);
+   }
+   const publishCard=document.getElementById('sellerPublishCard')||document.getElementById('serviceForm')?.closest('.step');
+   const listingsCard=document.getElementById('myServiceList')?.closest('.step');
+   [publishCard,listingsCard].forEach(card=>{
+    if(card&&!listingPage.contains(card))listingPage.appendChild(card);
+    if(card){card.classList.remove('hidden');card.removeAttribute('hidden');card.style.removeProperty('display');}
+   });
+   const form=document.getElementById('serviceForm');
+   if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.removeProperty('display');}
+  }
   const allowed=new Set(ids);
   Array.from(main.children).forEach(el=>el.classList.toggle('hidden',!allowed.has(el.id)));
   document.querySelector('.hero')?.classList.add('hidden');
