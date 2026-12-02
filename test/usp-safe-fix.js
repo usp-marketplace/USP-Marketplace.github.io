@@ -207,14 +207,19 @@
     }
   }
 
-  if (typeof window.uspRouteLoadMessages !== 'function') window.uspRouteLoadMessages = loadMessages;
-  if (typeof window.uspRouteLoadOrders !== 'function') window.uspRouteLoadOrders = loadOrders;
-  if (typeof window.uspRouteLoadWallet !== 'function') window.uspRouteLoadWallet = loadWallet;
+  const nativeLoaders = {
+    messages: typeof window.uspRouteLoadMessages === 'function',
+    orders: typeof window.uspRouteLoadOrders === 'function',
+    wallet: typeof window.uspRouteLoadWallet === 'function'
+  };
+  if (!nativeLoaders.messages) window.uspRouteLoadMessages = loadMessages;
+  if (!nativeLoaders.orders) window.uspRouteLoadOrders = loadOrders;
+  if (!nativeLoaders.wallet) window.uspRouteLoadWallet = loadWallet;
   window.uspTestCoreReady = true;
   const initialPage = new URLSearchParams(location.search).get('page');
-  if (initialPage === 'messages') loadMessages();
-  else if (initialPage === 'orders') loadOrders();
-  else if (initialPage === 'wallet') loadWallet();
+  if (initialPage === 'messages' && !nativeLoaders.messages) loadMessages();
+  else if (initialPage === 'orders' && !nativeLoaders.orders) loadOrders();
+  else if (initialPage === 'wallet' && !nativeLoaders.wallet) loadWallet();
 
   document.addEventListener('DOMContentLoaded',setupListingSubcategory,{once:true});
   if (document.readyState !== 'loading') setupListingSubcategory();
