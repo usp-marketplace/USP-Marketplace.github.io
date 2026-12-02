@@ -273,39 +273,6 @@
     else if (page === 'wallet') (window.uspRouteLoadWallet || loadWallet)();
   }
 
-  document.addEventListener('submit', async event => {
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.id !== 'uspTestChangePasswordForm') return;
-    event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-    const current = $('uspTestCurrentPassword')?.value || '';
-    const next = $('uspTestNewPassword')?.value || '';
-    const confirm = $('uspTestConfirmPassword')?.value || '';
-    const status = $('uspTestPasswordStatus');
-    const button = $('uspTestPasswordSave');
-    const say = message => { if (status) status.textContent = message; };
-    if (current.length < 6) { say('Current password must contain at least 6 characters.'); return; }
-    if (next.length < 6) { say('New password must contain at least 6 characters.'); return; }
-    if (next !== confirm) { say('New password and confirmation do not match.'); return; }
-    if (next === current) { say('New password must be different from your current password.'); return; }
-    if (!db?.auth) { say('Authentication is unavailable. Please refresh and try again.'); return; }
-    if (button) { button.disabled = true; button.textContent = 'Updating…'; }
-    try {
-      const {data,error:userError} = await db.auth.getUser();
-      if (userError) throw userError;
-      const email = data?.user?.email;
-      if (!email) throw new Error('Could not identify your signed-in email. Please sign in again.');
-      const {error:verifyError} = await db.auth.signInWithPassword({email,password:current});
-      if (verifyError) throw new Error('Current password is incorrect.');
-      const {error:updateError} = await db.auth.updateUser({password:next});
-      if (updateError) throw updateError;
-      form.reset();
-      say('Password updated successfully.');
-    } catch (error) {
-      say(error?.message || 'Password could not be updated. Please try again.');
-    } finally {
-      if (button) { button.disabled = false; button.textContent = 'Update Password'; }
-    }
-  }, true);
   window.addEventListener('click', async event => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -319,63 +286,6 @@
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
       await routeAccountPage(page);
-      return;
-    }
-    if (target.closest('#profileSecurityOpen')) {
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      const main = document.querySelector('main');
-      if (!main) return;
-      let securityPage = $('uspSecurityPage');
-      if (!securityPage) {
-        securityPage = document.createElement('section');
-        securityPage.id = 'uspSecurityPage';
-        securityPage.className = 'wrap section';
-        main.appendChild(securityPage);
-      } else if (securityPage.parentElement !== main) {
-        main.appendChild(securityPage);
-      }
-      // Build the security view here, rather than relying on the legacy page initializer.
-      securityPage.innerHTML = `<div class="sectionhead"><div><h2>Security &amp; Authentication</h2><p class="muted">Manage your account password securely.</p></div></div>
-        <div class="step" style="max-width:680px;margin:0 auto">
-          <button type="button" class="btn secondary" id="uspSecurityBack" style="margin-bottom:18px">← Back to Profile</button>
-          <h3>Change Password</h3>
-          <p class="muted">Enter your current password, then choose a new password with at least 6 characters.</p>
-          <form id="uspTestChangePasswordForm" novalidate>
-            <label for="uspTestCurrentPassword">Current Password</label>
-            <input class="auth-input" id="uspTestCurrentPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Enter current password">
-            <label for="uspTestNewPassword" style="display:block;margin-top:14px">New Password</label>
-            <input class="auth-input" id="uspTestNewPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Enter new password">
-            <label for="uspTestConfirmPassword" style="display:block;margin-top:14px">Confirm New Password</label>
-            <input class="auth-input" id="uspTestConfirmPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Confirm new password">
-            <p id="uspTestPasswordStatus" class="muted" role="status" aria-live="polite" style="margin:12px 0"></p>
-            <button type="submit" class="btn auth-submit" id="uspTestPasswordSave">Update Password</button>
-          </form>
-        </div>`;
-      Array.from(main.children).forEach(node => node.classList.toggle('hidden', node !== securityPage));
-      securityPage.classList.remove('hidden'); securityPage.removeAttribute('hidden');
-      securityPage.style.setProperty('display','block','important');
-      document.querySelector('.hero')?.classList.add('hidden');
-      ['how','join'].forEach(id => $(id)?.classList.add('hidden'));
-      const url = new URL(location.href); url.searchParams.set('page','security');
-      history.replaceState({uspPage:'security'},'',url);
-      document.title = 'USP Marketplace · Security & Authentication · TEST';
-      window.scrollTo({top:0,behavior:'instant'});
-      return;
-    }
-    if (target.closest('#uspSecurityChangePassword')) {
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      const ok = window.uspForceAccountRoute?.('changepassword', true);
-      const passwordPage = $('uspChangePasswordPage');
-      if (ok && passwordPage) {
-        passwordPage.classList.remove('hidden'); passwordPage.removeAttribute('hidden');
-        passwordPage.style.setProperty('display','block','important');
-      } else console.error('USP Change Password page route is unavailable.');
-      return;
-    }
-    if (target.closest('#uspSecurityBack, #uspPasswordBack')) {
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      if (target.closest('#uspPasswordBack')) window.uspForceAccountRoute?.('security', true);
-      else window.uspForceAccountRoute?.('profile', true);
       return;
     }
     if (target.closest('#uspProfileButton')) {
