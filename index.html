@@ -2446,6 +2446,35 @@ window.USP_SUPABASE_CONFIG = {
    admin:['uspAdminReports','uspSupportAdmin']
   };
   if(!routeIds[page])return false;
+  // Profile Settings is rendered directly because its form originally lives
+  // inside the dashboard. Move the complete form card into a dedicated page
+  // before hiding the dashboard; do not depend on the generic SPA visibility pass.
+  if(page==='profile'){
+   const form=document.getElementById('profileForm');
+   let route=document.getElementById('uspProfilePage');
+   if(!route){
+    route=document.createElement('section');route.id='uspProfilePage';route.className='wrap section';
+    main.appendChild(route);
+   }else if(route.parentElement!==main)main.appendChild(route);
+   if(!route.querySelector('.sectionhead')){
+    const head=document.createElement('div');head.className='sectionhead';
+    const h=document.createElement('h2');h.textContent='Profile Settings';
+    head.appendChild(h);route.prepend(head);
+   }
+   const card=form?.closest('.step');
+   if(card&&!route.contains(card))route.appendChild(card);
+   if(form&&!route.contains(form))route.appendChild(form);
+   Array.from(main.children).forEach(node=>{node.classList.toggle('hidden',node!==route);});
+   route.classList.remove('hidden');route.removeAttribute('hidden');route.style.setProperty('display','block','important');
+   if(card){card.classList.remove('hidden');card.removeAttribute('hidden');card.style.setProperty('display','block','important');}
+   if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.setProperty('display','block','important');}
+   const u=new URL(location.href);u.searchParams.set('page','profile');history.pushState({uspPage:'profile'},'',u);
+   document.title='USP Marketplace · Profile Settings';
+   window.scrollTo({top:0,behavior:'instant'});
+   if(typeof window.updateProfileHealth==='function')window.updateProfileHealth();
+   if(!form)console.error('USP Profile: profileForm was not found in the document.');
+   return true;
+  }
   // Use the SPA router as the single renderer. Do not immediately run a second
   // visibility pass over the same page: duplicate routing was leaving routes blank.
   let routed=false;
