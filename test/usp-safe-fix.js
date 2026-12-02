@@ -211,6 +211,10 @@
   window.uspRouteLoadOrders = loadOrders;
   window.uspRouteLoadWallet = loadWallet;
   window.uspTestCoreReady = true;
+  const initialPage = new URLSearchParams(location.search).get('page');
+  if (initialPage === 'messages') loadMessages();
+  else if (initialPage === 'orders') loadOrders();
+  else if (initialPage === 'wallet') loadWallet();
 
   document.addEventListener('DOMContentLoaded',setupListingSubcategory,{once:true});
   if (document.readyState !== 'loading') setupListingSubcategory();
