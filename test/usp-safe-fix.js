@@ -228,9 +228,12 @@
       $('loginTab')?.click();
     });
   }
-  if (initialPage === 'messages' && !nativeLoaders.messages) loadMessages();
-  else if (initialPage === 'orders' && !nativeLoaders.orders) loadOrders();
-  else if (initialPage === 'wallet' && !nativeLoaders.wallet) loadWallet();
+  // The main SPA router runs before this file is loaded. Re-run the initial
+  // page loader here even when the native loader already exists, otherwise
+  // direct ?page=messages / ?page=orders URLs remain on their initial spinner.
+  if (initialPage === 'messages') (window.uspRouteLoadMessages || loadMessages)();
+  else if (initialPage === 'orders') (window.uspRouteLoadOrders || loadOrders)();
+  else if (initialPage === 'wallet') (window.uspRouteLoadWallet || loadWallet)();
 
   document.addEventListener('DOMContentLoaded',setupListingSubcategory,{once:true});
   if (document.readyState !== 'loading') setupListingSubcategory();
@@ -254,7 +257,15 @@
     }
     if (page === 'adminreports') page = 'admin';
     if (page === 'adminwallet') page = 'wallet';
-    window.uspNavigate?.(page);
+    if (typeof window.uspNavigate === 'function') window.uspNavigate(page);
+    // Reinforce routes that historically depended on legacy menu handlers.
+    if (page === 'listing') {
+      const form = $('serviceForm'), card = form?.closest('.step'), route = $('uspListingPage');
+      if (route && card && !route.contains(card)) route.append(card);
+      [route,card,form].forEach(node => { if(node){node.classList.remove('hidden');node.removeAttribute('hidden');node.style.setProperty('display','block','important');} });
+    } else if (page === 'messages') (window.uspRouteLoadMessages || loadMessages)();
+    else if (page === 'orders') (window.uspRouteLoadOrders || loadOrders)();
+    else if (page === 'wallet') (window.uspRouteLoadWallet || loadWallet)();
   }
 
   window.addEventListener('click', async event => {
@@ -270,6 +281,11 @@
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
       await routeAccountPage(page);
+      return;
+    }
+    if (target.closest('#profileSecurityOpen')) {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      await routeAccountPage('security');
       return;
     }
     if (target.closest('#uspProfileButton')) {
