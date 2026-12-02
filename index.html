@@ -1458,7 +1458,7 @@ window.USP_SUPABASE_CONFIG = {
    const {data,error}=await client.from('services').select('id,title,description,category,price,delivery_days,delivery_time_minutes,status,seller_id,image_paths').eq('status','approved').order('created_at',{ascending:false}).limit(1000);
    if(error){console.warn('Could not load public services:',error.message);return;}
    grid.querySelectorAll('[data-live-service="true"]').forEach(el=>el.remove());
-   const categoryNames=["AI VIDEOS","FACEBOOK","TIKTOK","YOUTUBE","INSTAGRAM","VIDEO EDITING TOOL","VOICE EDITING TOOL","IMAGE EDITING TOOL","AI TOOL","VPN TOOLS","VOICE OVER SERVICE","TWEETER","PANNEL","SOMETHING ELSE"];
+   const categoryNames=["AI TOOL","AI VIDEOS","FACEBOOK","IMAGE EDITING TOOL","INSTAGRAM","PANNEL","SOMETHING ELSE","TIKTOK","TWEETER","VIDEO EDITING TOOL","VOICE EDITING TOOL","VOICE OVER SERVICE","VPN TOOLS","YOUTUBE"];
    const categoryCounts=Object.fromEntries(categoryNames.map(name=>[name,0]));
    data.forEach(item=>{const key=categoryNames.find(name=>name.toLowerCase()===String(item.category||'').trim().toLowerCase());if(key)categoryCounts[key]++;});
    document.querySelectorAll('#uspCategoryFilters .usp-filter-category').forEach(button=>{
@@ -2102,6 +2102,21 @@ window.USP_SUPABASE_CONFIG = {
  const makePage=(id,title)=>{let p=$(id);if(!p){p=document.createElement('section');p.id=id;p.className='wrap section hidden';p.innerHTML='<div class="sectionhead"><div><h2>'+title+'</h2></div></div>';main.append(p);}return p;};
  const categoryPage=makePage('uspCategoryPage','Category');
  categoryPage.innerHTML='<div class="sectionhead"><div><h2 id="uspCategoryTitle">Category</h2><p id="uspCategorySubtitle">Browse approved services in this category.</p></div><button type="button" class="btn secondary" id="uspCategoryBack">← Back to categories</button></div><div class="usp-category-layout"><aside class="usp-category-sidebar"><div class="usp-filter-block"><h3>Subcategory</h3><div id="uspSubcategoryOptions" class="usp-subcategory-options"></div></div></aside><div class="usp-category-results"><div class="usp-price-filter-top"><h3>Price Range <small>(USDT)</small></h3><div class="usp-price-filter-fields"><label for="uspCategoryMin">Minimum price</label><input id="uspCategoryMin" type="number" min="0" step="0.01" placeholder="Min USDT"><label for="uspCategoryMax">Maximum price</label><input id="uspCategoryMax" type="number" min="0" step="0.01" placeholder="Max USDT"><button type="button" class="btn secondary" id="uspCategoryPriceApply">Apply Price</button><button type="button" class="usp-filter-reset" id="uspCategoryReset">Reset</button></div></div><div class="usp-category-result-head"><strong id="uspCategoryResultCount">0 services</strong><span class="muted">Approved listings</span></div><div class="services" id="uspCategoryServiceGrid"></div></div></div>';
+ // Keep all marketplace category navigation and listing choices in A–Z order.
+ const sortByLabel=(parent,selector,labelSelector,keepFirst=false)=>{
+  if(!parent)return;
+  const nodes=Array.from(parent.querySelectorAll(selector));
+  const fixed=keepFirst?nodes.shift():[];
+  nodes.sort((a,b)=>(labelSelector(a)||'').localeCompare(labelSelector(b)||'',undefined,{sensitivity:'base'}));
+  [...fixed,...nodes].forEach(node=>parent.appendChild(node));
+ };
+ sortByLabel(document.getElementById('categoryGrid'),':scope > .category',n=>n.querySelector('strong')?.textContent||'');
+ sortByLabel(document.getElementById('uspCategoryFilters'),':scope > .usp-filter-category',n=>n.querySelector('span')?.textContent||'',true);
+ document.querySelectorAll('select').forEach(select=>{
+  const opts=Array.from(select.options),first=opts[0];
+  const rest=opts.slice(1).sort((a,b)=>a.textContent.localeCompare(b.textContent,undefined,{sensitivity:'base'}));
+  select.replaceChildren(...(first&&(!first.value||/all categories|select/i.test(first.textContent))?[first,...rest]:rest));
+ });
  const profilePage=makePage('uspProfilePage','Profile Settings');
  const listingPage=makePage('uspListingPage','New Listing');
  const passwordPage=makePage('uspChangePasswordPage','Change Password');
@@ -2160,7 +2175,7 @@ window.USP_SUPABASE_CONFIG = {
    const categoryTerms=aliases[String(selected).toUpperCase()]||[selected],cards=[...document.querySelectorAll('#serviceGrid .service[data-live-service="true"]')];
    const categoryCards=cards.filter(card=>{const cat=normalize(card.dataset.category);return categoryTerms.some(term=>{const n=normalize(term);return cat===n||cat.includes(n);});});
    let activeSubcategory='';const min=$('uspCategoryMin'),max=$('uspCategoryMax'),count=$('uspCategoryResultCount');
-   const renderOptions=()=>{if(!options)return;options.replaceChildren();const all=document.createElement('button');all.type='button';all.className='usp-subcategory-option active';all.textContent='All subcategories';all.dataset.subcategory='';options.append(all);(subcategories[String(selected).toUpperCase()]||['Other']).forEach(label=>{const b=document.createElement('button');b.type='button';b.className='usp-subcategory-option';b.textContent=label;b.dataset.subcategory=label;options.append(b);});};
+   const renderOptions=()=>{if(!options)return;options.replaceChildren();const all=document.createElement('button');all.type='button';all.className='usp-subcategory-option active';all.textContent='All subcategories';all.dataset.subcategory='';options.append(all);(subcategories[String(selected).toUpperCase()]||['Other']).slice().sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).forEach(label=>{const b=document.createElement('button');b.type='button';b.className='usp-subcategory-option';b.textContent=label;b.dataset.subcategory=label;options.append(b);});};
    const renderResults=()=>{if(!target)return;target.replaceChildren();const low=Number(min?.value||0),high=Number(max?.value||0);let found=0;
     categoryCards.forEach(card=>{const text=normalize((card.querySelector('h3')?.textContent||'')+' '+(card.querySelector('.muted')?.textContent||'')),price=Number(card.dataset.price||0);
      const subMatch=!activeSubcategory||text.includes(normalize(activeSubcategory))||(()=>{const words=normalize(activeSubcategory).split(' ').filter(w=>w.length>2);return words.length>0&&words.every(w=>text.includes(w));})();
