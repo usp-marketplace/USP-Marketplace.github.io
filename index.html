@@ -2450,29 +2450,40 @@ window.USP_SUPABASE_CONFIG = {
   // inside the dashboard. Move the complete form card into a dedicated page
   // before hiding the dashboard; do not depend on the generic SPA visibility pass.
   if(page==='profile'){
+   const dashboard=document.getElementById('accountDashboard');
    const form=document.getElementById('profileForm');
+   const card=form?.closest('.step');
+   if(!dashboard||!form||!card){
+    console.error('USP Profile route missing required elements',{dashboard:!!dashboard,form:!!form,card:!!card});
+    alert('Profile form could not load. Please refresh the page and sign in again.');
+    return false;
+   }
+   // Keep the original dashboard/form DOM intact. Render the existing profile
+   // card inside a clean standalone route instead of relying on nested dashboard
+   // visibility or moving individual form nodes between containers.
    let route=document.getElementById('uspProfilePage');
    if(!route){
-    route=document.createElement('section');route.id='uspProfilePage';route.className='wrap section';
+    route=document.createElement('section');
+    route.id='uspProfilePage';
+    route.className='wrap section';
     main.appendChild(route);
    }else if(route.parentElement!==main)main.appendChild(route);
-   if(!route.querySelector('.sectionhead')){
-    const head=document.createElement('div');head.className='sectionhead';
-    const h=document.createElement('h2');h.textContent='Profile Settings';
-    head.appendChild(h);route.prepend(head);
-   }
-   const card=form?.closest('.step');
-   if(card&&!route.contains(card))route.appendChild(card);
-   if(form&&!route.contains(form))route.appendChild(form);
-   Array.from(main.children).forEach(node=>{node.classList.toggle('hidden',node!==route);});
-   route.classList.remove('hidden');route.removeAttribute('hidden');route.style.setProperty('display','block','important');
-   if(card){card.classList.remove('hidden');card.removeAttribute('hidden');card.style.setProperty('display','block','important');}
-   if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.setProperty('display','block','important');}
+   route.replaceChildren();
+   const head=document.createElement('div');head.className='sectionhead';
+   const h=document.createElement('h2');h.textContent='Profile Settings';
+   head.appendChild(h);route.appendChild(head);
+   route.appendChild(card);
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==route));
+   route.classList.remove('hidden');route.removeAttribute('hidden');
+   route.style.setProperty('display','block','important');
+   card.classList.remove('hidden');card.removeAttribute('hidden');
+   card.style.setProperty('display','block','important');
+   form.classList.remove('hidden');form.removeAttribute('hidden');
+   form.style.setProperty('display','block','important');
    const u=new URL(location.href);u.searchParams.set('page','profile');history.pushState({uspPage:'profile'},'',u);
    document.title='USP Marketplace · Profile Settings';
    window.scrollTo({top:0,behavior:'instant'});
    if(typeof window.updateProfileHealth==='function')window.updateProfileHealth();
-   if(!form)console.error('USP Profile: profileForm was not found in the document.');
    return true;
   }
   // Use the SPA router as the single renderer. Do not immediately run a second
