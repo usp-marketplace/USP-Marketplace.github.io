@@ -1111,7 +1111,7 @@ window.USP_SUPABASE_CONFIG = {
  function forceAccountRoute(page,writeUrl=true){
   const pageIds={
    wallet:['uspWalletPage'],messages:['uspMessagesPage'],orders:['uspReceivedOrdersPage'],
-   profile:['accountDashboard'],security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
+   profile:['uspProfilePage'],security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
    sellerapply:['uspSellerApplicationPage'],selleridentity:['uspSellerIdentityPage'],
    listing:['uspListingPage'],adminreports:['uspAdminReports'],adminwallet:['uspWalletPage']
   };
@@ -1179,7 +1179,7 @@ window.USP_SUPABASE_CONFIG = {
        const page=item.dataset.page;
        let routed=false;
        try{if(typeof window.uspNavigate==='function'){window.uspNavigate(page);routed=true;}}catch(routeError){console.error('USP menu route failed:',page,routeError);}
-       const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',profile:'accountDashboard',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
+       const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
        const targetId=targetMap[page],target=targetId&&document.getElementById(targetId);
        if(!routed||!target||target.classList.contains('hidden'))forceAccountRoute(page,true);
      });
@@ -2228,13 +2228,13 @@ window.USP_SUPABASE_CONFIG = {
    if(liveForm){liveForm.classList.remove('hidden');liveForm.removeAttribute('hidden');liveForm.style.setProperty('display','block','important');}
   }
   if(page==='profile'){
-   const dashboard=$('accountDashboard'),form=$('profileForm'),card=form?.closest('.step');
-   if(dashboard&&form&&card){
-    dashboard.querySelectorAll('.step').forEach(node=>node.classList.toggle('hidden',node!==card));
-    dashboard.querySelectorAll('.dashboard-grid.marketplace-tools').forEach(node=>node.classList.add('hidden'));
-    dashboard.classList.remove('hidden');card.classList.remove('hidden');form.classList.remove('hidden');
-    const heading=$('dashboardGreeting');if(heading)heading.textContent='Profile Settings';
-    dashboard.style.setProperty('display','block','important');card.style.setProperty('display','block','important');form.style.setProperty('display','block','important');
+   const profileRoute=$('uspProfilePage'),form=$('profileForm'),card=form?.closest('.step');
+   if(profileRoute&&form&&card){
+    if(!profileRoute.contains(card))profileRoute.append(card);
+    profileRoute.classList.remove('hidden');profileRoute.removeAttribute('hidden');
+    profileRoute.style.setProperty('display','block','important');
+    card.classList.remove('hidden');card.removeAttribute('hidden');card.style.setProperty('display','block','important');
+    form.classList.remove('hidden');form.removeAttribute('hidden');form.style.setProperty('display','block','important');
    }
   }
   if(page==='category'){
@@ -2459,7 +2459,7 @@ window.USP_SUPABASE_CONFIG = {
   const routeIds={
    marketplace:['categories','services','join'],how:['how'],
    category:['uspCategoryPage'],wallet:['uspWalletPage'],messages:['uspMessagesPage'],
-   orders:['uspReceivedOrdersPage'],profile:['accountDashboard'],listing:['uspListingPage'],
+   orders:['uspReceivedOrdersPage'],profile:['uspProfilePage'],listing:['uspListingPage'],
    sellerapply:['uspSellerApplicationPage'],selleridentity:['uspSellerIdentityPage'],
    security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
    admin:['uspAdminReports','uspSupportAdmin']
@@ -2481,31 +2481,26 @@ window.USP_SUPABASE_CONFIG = {
    if(page==='sellerapply'&&typeof window.uspLoadSellerApplication==='function')window.uspLoadSellerApplication();
    return true;
   }
-  // Profile Settings is rendered directly because its form originally lives
-  // inside the dashboard. Move the complete form card into a dedicated page
-  // before hiding the dashboard; do not depend on the generic SPA visibility pass.
+  // Profile Settings has its own route; the form card is moved there during
+  // account-page initialization, so never try to reveal the retired dashboard.
   if(page==='profile'){
-   const dashboard=document.getElementById('accountDashboard');
+   const destination=document.getElementById('uspProfilePage');
    const form=document.getElementById('profileForm');
    const card=form?.closest('.step');
-   if(!dashboard||!form||!card){
-    console.error('USP Profile route missing required elements',{dashboard:!!dashboard,form:!!form,card:!!card});
+   if(!destination||!form||!card){
+    console.error('USP Profile route missing required elements',{page:!!destination,form:!!form,card:!!card});
     alert('Profile form could not load. Please refresh and sign in again.');
     return false;
    }
-   // Keep the original profile form in its original dashboard DOM.
-   // Show only the dashboard's profile card as a dedicated Profile view.
-   dashboard.querySelectorAll('.step').forEach(node=>node.classList.toggle('hidden',node!==card));
-   dashboard.querySelectorAll('.dashboard-grid.marketplace-tools').forEach(node=>node.classList.add('hidden'));
-   dashboard.classList.remove('hidden');dashboard.removeAttribute('hidden');
-   dashboard.style.setProperty('display','block','important');
+   if(!destination.contains(card))destination.append(card);
+   destination.classList.remove('hidden');destination.removeAttribute('hidden');
+   destination.style.setProperty('display','block','important');
    card.classList.remove('hidden');card.removeAttribute('hidden');
    card.style.setProperty('display','block','important');
    form.classList.remove('hidden');form.removeAttribute('hidden');
    form.style.setProperty('display','block','important');
-   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==dashboard));
-   const heading=dashboard.querySelector('#dashboardGreeting');
-   if(heading)heading.textContent='Profile Settings';
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==destination));
+   document.querySelector('.hero')?.classList.add('hidden');
    const u=new URL(location.href);u.searchParams.set('page','profile');history.pushState({uspPage:'profile'},'',u);
    document.title='USP Marketplace · Profile Settings';
    window.scrollTo({top:0,behavior:'instant'});
