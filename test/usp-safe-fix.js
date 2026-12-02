@@ -280,6 +280,8 @@
     if (menuItem) {
       const page = menuItem.dataset.page;
       if (page === 'logout') return;
+      // Security navigation belongs exclusively to the central SPA router.
+      if (page === 'security') return;
       // Seller routing is owned by usp-navigation-repair.js. Do not swallow this click.
       if (page === 'sellerapply') return;
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
