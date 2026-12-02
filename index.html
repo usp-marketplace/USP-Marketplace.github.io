@@ -2273,7 +2273,7 @@ window.USP_SUPABASE_CONFIG = {
  document.addEventListener('click',e=>{
   const category=e.target.closest('#categoryGrid [data-filter]');
   if(category){e.preventDefault();window.uspSelectedCategory=category.dataset.filter||'';go('category');return;}
-  if(e.target.closest('#uspCategoryBack')){e.preventDefault();go('marketplace');document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'});}
+  if(e.target.closest('#uspCategoryBack')){e.preventDefault();window.uspSelectedCategory='';const search=document.getElementById('searchInput');if(search)search.value='';if(typeof filterServices==='function')filterServices('');document.querySelectorAll('#categoryGrid [data-filter]').forEach(link=>link.classList.remove('hidden'));document.getElementById('categories')?.classList.remove('hidden');go('marketplace');document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'});}
  });
  document.addEventListener('click',e=>{
   const b=e.target.closest('#uspLaunchpad [data-launch-page]');if(!b)return;
