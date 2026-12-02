@@ -257,12 +257,17 @@
     }
     if (page === 'adminreports') page = 'admin';
     if (page === 'adminwallet') page = 'wallet';
-    if (typeof window.uspNavigate === 'function') window.uspNavigate(page);
-    // Reinforce routes that historically depended on legacy menu handlers.
+    let routed = false;
+    try { if (typeof window.uspNavigate === 'function') routed = window.uspNavigate(page) !== false; } catch (error) { console.error('USP menu navigation failed:', page, error); }
+    // Enforce the destination if an older menu listener or router left it hidden.
+    const routeIds = {profile:'uspProfilePage',listing:'uspListingPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',wallet:'uspWalletPage',security:'uspSecurityPage'};
+    const route = $(routeIds[page]);
+    if (!routed || !route || route.classList.contains('hidden')) window.uspForceAccountRoute?.(page, true);
+    if (page === 'profile') window.uspOpenProfile?.();
     if (page === 'listing') {
-      const form = $('serviceForm'), card = form?.closest('.step'), route = $('uspListingPage');
-      if (route && card && !route.contains(card)) route.append(card);
-      [route,card,form].forEach(node => { if(node){node.classList.remove('hidden');node.removeAttribute('hidden');node.style.setProperty('display','block','important');} });
+      const form = $('serviceForm'), card = form?.closest('.step'), listingRoute = $('uspListingPage');
+      if (listingRoute && card && !listingRoute.contains(card)) listingRoute.append(card);
+      [listingRoute,card,form].forEach(node => { if(node){node.classList.remove('hidden');node.removeAttribute('hidden');node.style.setProperty('display','block','important');} });
     } else if (page === 'messages') (window.uspRouteLoadMessages || loadMessages)();
     else if (page === 'orders') (window.uspRouteLoadOrders || loadOrders)();
     else if (page === 'wallet') (window.uspRouteLoadWallet || loadWallet)();
@@ -286,6 +291,8 @@
     if (target.closest('#profileSecurityOpen')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       await routeAccountPage('security');
+      const securityPage = $('uspSecurityPage');
+      if (!securityPage || securityPage.classList.contains('hidden')) window.uspForceAccountRoute?.('security', true);
       return;
     }
     if (target.closest('#uspProfileButton')) {
@@ -319,8 +326,19 @@
     const back = target.closest('#uspCategoryBack');
     if (back) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      window.uspNavigate?.('marketplace');
+      let routed = false;
+      try { routed = typeof window.uspNavigate === 'function' && window.uspNavigate('marketplace') !== false; } catch (error) { console.error('USP category back navigation failed:', error); }
+      const main = document.querySelector('main');
+      if (main) Array.from(main.children).forEach(node => node.classList.toggle('hidden', !['categories','services','join'].includes(node.id)));
+      ['categories','services','join'].forEach(id => { const node = $(id); if(node){node.classList.remove('hidden');node.removeAttribute('hidden');} });
+      $('uspCategoryPage')?.classList.add('hidden');
+      document.querySelector('.hero')?.classList.remove('hidden');
+      ['how','join'].forEach(id => $(id)?.classList.remove('hidden'));
+      const url = new URL(location.href); url.searchParams.set('page','marketplace'); url.searchParams.delete('category');
+      history.replaceState({uspPage:'marketplace'},'',url);
+      window.scrollTo({top:0,behavior:'instant'});
       setTimeout(() => $('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+      return;
     }
   }, true);
   // Keep sub-category choices synchronized if the form is opened before DOMContentLoaded handlers run.
