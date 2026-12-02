@@ -217,6 +217,17 @@
   if (!nativeLoaders.wallet) window.uspRouteLoadWallet = loadWallet;
   window.uspTestCoreReady = true;
   const initialPage = new URLSearchParams(location.search).get('page');
+  if (['profile','listing','messages','orders','wallet','sellerapply'].includes(initialPage)) {
+    db.auth.getUser().then(({data,error}) => {
+      if (error || !data?.user) {
+        $('authOverlay')?.classList.remove('hidden');
+        $('loginTab')?.click();
+      }
+    }).catch(() => {
+      $('authOverlay')?.classList.remove('hidden');
+      $('loginTab')?.click();
+    });
+  }
   if (initialPage === 'messages' && !nativeLoaders.messages) loadMessages();
   else if (initialPage === 'orders' && !nativeLoaders.orders) loadOrders();
   else if (initialPage === 'wallet' && !nativeLoaders.wallet) loadWallet();
