@@ -2356,41 +2356,60 @@ window.USP_SUPABASE_CONFIG = {
   refresh();
  }
  document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
- function go(page){
-  try{show(page,true);return;}
-  catch(routeError){console.error('USP navigation failed:',page,routeError);}
-  // Recovery path: switch the visible page directly if a secondary page module throws.
-  const allowed=new Set(pages[page]||pages.marketplace);
-  [...main.children].forEach(el=>el.classList.toggle('hidden',!allowed.has(el.id)));
-  const hero=main.querySelector('.hero');
-  if(hero)hero.classList.toggle('hidden',page!=='marketplace');
-  if(page!=='marketplace')['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
-  const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);
+ function go(requestedPage){
+  const aliases={dashboard:'marketplace',adminreports:'admin',adminwallet:'wallet'};
+  const page=aliases[requestedPage]||requestedPage;
+  if(!known.has(page)){console.warn('USP unknown route:',requestedPage);return false;}
+  const url=new URL(location.href);
+  url.searchParams.set('page',page);
+  if(page==='category'&&window.uspSelectedCategory)url.searchParams.set('category',window.uspSelectedCategory);
+  else if(page!=='category')url.searchParams.delete('category');
+  history.pushState({uspPage:page},'',url);
+  try{show(page,false);}
+  catch(routeError){
+   console.error('USP navigation render failed:',page,routeError);
+   const allowed=new Set(pages[page]);
+   [...main.children].forEach(node=>node.classList.toggle('hidden',!allowed.has(node.id)));
+   const hero=main.querySelector('.hero');
+   if(hero)hero.classList.toggle('hidden',page!=='marketplace');
+   ['how','join'].forEach(id=>$(id)?.classList.toggle('hidden',page!=='marketplace'));
+   window.scrollTo({top:0,behavior:'instant'});
+  }
+  // Verify that the requested view actually became visible; recover if an older
+  // module or click listener changed visibility during navigation.
+  const visible=pages[page].some(id=>{const node=$(id);return node&&!node.classList.contains('hidden');});
+  if(!visible){
+   const allowed=new Set(pages[page]);
+   [...main.children].forEach(node=>node.classList.toggle('hidden',!allowed.has(node.id)));
+   const hero=main.querySelector('.hero');
+   if(hero)hero.classList.toggle('hidden',page!=='marketplace');
+   ['how','join'].forEach(id=>$(id)?.classList.toggle('hidden',page!=='marketplace'));
+  }
   window.scrollTo({top:0,behavior:'instant'});
-  if(page==='wallet')window.uspRouteLoadWallet?.();
-  if(page==='messages')window.uspRouteLoadMessages?.();
-  if(page==='orders')window.uspRouteLoadOrders?.();
+  return true;
  }
  // One early, unified navigation handler. Run before other document-level click handlers
  // so older menu listeners cannot swallow clicks or leave the current page unchanged.
  window.addEventListener('click',e=>{
-  const category=e.target.closest('#categoryGrid a.category[data-filter]');
+  const target=e.target instanceof Element?e.target:null;
+  if(!target)return;
+  const category=target.closest('#categoryGrid a.category[data-filter]');
   if(category){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    window.uspSelectedCategory=category.dataset.filter||category.textContent.trim();
    go('category');return;
   }
-  const back=e.target.closest('#uspCategoryBack');
+  const back=target.closest('#uspCategoryBack');
   if(back){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    go('marketplace');
    setTimeout(()=>document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
    return;
   }
-  const item=e.target.closest('#uspAccountMenu [data-page]');
+  const item=target.closest('#uspAccountMenu [data-page]');
   if(item){
    const requested=item.dataset.page;
-   if(requested==='logout')return;
+   if(requested==='logout')return; // Let the authenticated sign-out handler run.
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    document.getElementById('uspAccountMenu')?.classList.add('hidden');
    if(requested==='marketplace'&&item.dataset.section){
@@ -2398,8 +2417,12 @@ window.USP_SUPABASE_CONFIG = {
     setTimeout(()=>document.getElementById(item.dataset.section)?.scrollIntoView({behavior:'smooth',block:'start'}),150);
     return;
    }
-   const page=requested==='adminreports'?'admin':requested==='adminwallet'?'wallet':requested;
-   go(page);return;
+   go(requested);return;
+  }
+  if(target.closest('#uspProfileButton')){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   document.getElementById('uspAccountMenu')?.classList.add('hidden');
+   go('profile');
   }
  },true);
  document.addEventListener('click',e=>{
@@ -2434,13 +2457,26 @@ window.USP_SUPABASE_CONFIG = {
   if(b){e.preventDefault();$('uspAccountMenu')?.classList.add('hidden');if(b.dataset.page==='logout')return;e.stopImmediatePropagation();if(b.dataset.page==='marketplace'&&b.dataset.section){go('marketplace');setTimeout(()=>document.getElementById(b.dataset.section)?.scrollIntoView({behavior:'smooth'}),120);return;}go(b.dataset.page);}
  },true);
  $('uspProfileButton')?.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();$('uspAccountMenu')?.classList.add('hidden');go('profile');},true);
- window.addEventListener('popstate',()=>show(new URL(location.href).searchParams.get('page')||'marketplace',false));
+ window.addEventListener('popstate',()=>{
+  const params=new URL(location.href).searchParams;
+  window.uspSelectedCategory=params.get('category')||window.uspSelectedCategory||'';
+  const requested=params.get('page')||'marketplace';
+  const page=requested==='dashboard'?'marketplace':requested;
+  try{show(page,false);}catch(routeError){
+   console.error('USP history navigation failed:',page,routeError);
+   const allowed=new Set(pages[page]||pages.marketplace);
+   [...main.children].forEach(node=>node.classList.toggle('hidden',!allowed.has(node.id)));
+  }
+ });
+ // Expose the one router before any initial rendering or account-menu click.
+ window.uspNavigate=go;
  const requestedInitial=new URL(location.href).searchParams.get('page')||'marketplace';
  const initial=requestedInitial==='dashboard'?'marketplace':requestedInitial;
- // Publish navigation before the first render so category clicks can still route
- // even if an unrelated initial-page module throws during startup.
- window.uspNavigate=go;
- try{show(initial,false);}catch(routeError){console.error('USP initial page render failed:',routeError);}
+ try{show(initial,false);}catch(routeError){
+  console.error('USP initial page render failed:',routeError);
+  const allowed=new Set(pages[initial]||pages.marketplace);
+  [...main.children].forEach(node=>node.classList.toggle('hidden',!allowed.has(node.id)));
+ }
 })();
 </script>
 <script>(function(){
