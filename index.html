@@ -1402,9 +1402,9 @@ window.USP_SUPABASE_CONFIG = {
    document.getElementById('dashboardGreeting').textContent='Welcome to USP';
    const form=document.getElementById('profileForm'), msg=document.getElementById('profileMessage');
    msg.textContent='Loading your profile…';
-   let profile={full_name:user.user_metadata?.full_name||'',username:'',country:'',account_type:user.user_metadata?.account_type||'buyer'};
+   let profile={full_name:user.user_metadata?.full_name||'',username:'',country:'',account_type:user.user_metadata?.account_type||'buyer',date_of_birth:'',avatar_path:''};
    try{
-    const {data,error}=await client.from('profiles').select('full_name,username,country,account_type').eq('id',user.id).maybeSingle();
+    const {data,error}=await client.from('profiles').select('full_name,username,country,account_type,date_of_birth,avatar_path').eq('id',user.id).maybeSingle();
     if(error)throw error;
     if(data)profile={...profile,...data};
     else{
@@ -1415,6 +1415,8 @@ window.USP_SUPABASE_CONFIG = {
     document.getElementById('profileUsername').value=profile.username||'';
     document.getElementById('profileCountry').value=profile.country||'';
     document.getElementById('profileEmail').value=user.email||'';
+    document.getElementById('profileDob').value=profile.date_of_birth||'';
+    if(profile.avatar_path){const {data:avatar}=client.storage.from('usp-listing-images').getPublicUrl(profile.avatar_path);if(avatar?.publicUrl)document.getElementById('profileAvatarPreview').src=avatar.publicUrl;}
     window.uspPhoneInitPromise=initProfilePhoneFields(profile.country||'',user.user_metadata?.phone_number||'').then(async()=>{await window.uspPhoneParserPromise?.catch(()=>false);await (window.updateProfileHealth&&window.updateProfileHealth());});
     window.uspAccountType=profile.account_type||'buyer';
     updateRoleUI(profile.account_type||'buyer');
@@ -1458,7 +1460,7 @@ window.USP_SUPABASE_CONFIG = {
      if(rawPhone&&!(await waitWithTimeout(window.uspPhoneUtilsPromise||Promise.resolve(false),'Phone validation library')))throw new Error('Phone validation is temporarily unavailable. Please refresh and try again.');
      if(rawPhone&&(!window.uspValidateProfilePhone?.()||!window.uspGetProfilePhoneE164?.()))throw new Error('Please enter a valid phone number with the correct number of digits for the selected country.');
      if(phoneErrorBox)phoneErrorBox.textContent='';
-     const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null};
+     const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null,date_of_birth:document.getElementById('profileDob').value||null};
      const {error}=await waitWithTimeout(client.from('profiles').upsert(payload,{onConflict:'id'}),'Profile save');
      if(error)throw error;
      const fullPhone=rawPhone?(window.uspGetProfilePhoneE164?.()||''):'';
@@ -2571,7 +2573,24 @@ window.USP_SUPABASE_CONFIG = {
   return true;
  }
  // Expose the profile route for the earlier hamburger-menu script, which runs in a separate scope.
- window.uspOpenProfile=()=>routeAccountMenu('profile','');
+ window.uspOpenProfile=async()=>{
+  try{
+   const cfg=window.USP_SUPABASE_CONFIG;
+   if(!cfg||!window.supabase)throw new Error('USP login service is not ready. Please refresh and try again.');
+   const authClient=window.supabase.createClient(cfg.url,cfg.anonKey);
+   const {data,error}=await authClient.auth.getSession();
+   if(error)throw error;
+   if(!data?.session){
+    document.querySelector('[data-auth="login"]')?.click();
+    setTimeout(()=>{const message=document.getElementById('authMessage');if(message)message.textContent='Log in to view your profile.';},0);
+    return false;
+   }
+   let opened=routeAccountMenu('profile','');
+   if(!opened&&typeof window.uspNavigate==='function')opened=window.uspNavigate('profile')===true;
+   if(!opened)throw new Error('Profile page could not be opened. Please refresh and try again.');
+   return true;
+  }catch(err){console.error('USP profile open failed:',err);const message=document.getElementById('authMessage');if(message)message.textContent=err.message||'Could not open Profile.';return false;}
+ };
  // One early, unified navigation handler. Run before other document-level click handlers
  // so older menu listeners cannot swallow clicks or leave the current page unchanged.
  window.addEventListener('click',e=>{
