@@ -737,7 +737,25 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 .usp-filter-actions{display:flex;align-items:end;justify-content:flex-end}
 @media(max-width:760px){.usp-filter-panel{grid-template-columns:1fr 1fr}.usp-filter-categories{grid-column:1/-1}}
 @media(max-width:480px){.usp-filter-panel{grid-template-columns:1fr}.usp-filter-categories{grid-column:auto}.usp-category-filter-list{grid-template-columns:1fr 1fr}}
-</style></head>
+</style><style>
+/* USP category browsing: subcategory sidebar and USDT price range */
+.usp-category-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px;align-items:start}
+.usp-category-sidebar{display:grid;gap:16px;position:sticky;top:96px}
+.usp-filter-block{padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.usp-filter-block h3{margin:0 0 12px;font-size:17px}.usp-filter-block h3 small{color:var(--muted);font-weight:600}
+.usp-subcategory-options{display:grid;gap:5px;max-height:360px;overflow:auto}
+.usp-subcategory-option{width:100%;text-align:left;border:0;border-radius:9px;padding:9px 10px;background:transparent;color:var(--text);cursor:pointer;font:inherit;font-size:14px}
+.usp-subcategory-option:hover,.usp-subcategory-option.active{background:color-mix(in srgb,var(--blue) 12%,var(--surface));color:var(--blue);font-weight:750}
+.usp-filter-block label{display:block;margin:9px 0 5px;font-size:13px;font-weight:700;color:var(--muted)}
+.usp-filter-block input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface2);color:var(--text);outline-color:var(--blue)}
+.usp-filter-block .btn{width:100%;margin-top:12px}
+.usp-filter-reset{width:100%;margin-top:8px;padding:8px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.usp-category-result-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:2px 0 14px}
+.usp-category-results .services{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.usp-category-layout{grid-template-columns:1fr}.usp-category-sidebar{position:static;grid-template-columns:1fr 1fr}.usp-subcategory-options{max-height:210px}}
+@media(max-width:520px){.usp-category-sidebar{grid-template-columns:1fr}.usp-category-results .services{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
 <header class="topbar"><div class="wrap nav">
 <button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
@@ -2076,7 +2094,7 @@ window.USP_SUPABASE_CONFIG = {
  if(!main)return;
  const makePage=(id,title)=>{let p=$(id);if(!p){p=document.createElement('section');p.id=id;p.className='wrap section hidden';p.innerHTML='<div class="sectionhead"><div><h2>'+title+'</h2></div></div>';main.append(p);}return p;};
  const categoryPage=makePage('uspCategoryPage','Category');
- categoryPage.innerHTML='<div class="sectionhead"><div><h2 id="uspCategoryTitle">Category</h2><p id="uspCategorySubtitle">Browse approved services in this category.</p></div><button type="button" class="btn secondary" id="uspCategoryBack">← Back to categories</button></div><div class="services" id="uspCategoryServiceGrid"></div>';
+ categoryPage.innerHTML='<div class="sectionhead"><div><h2 id="uspCategoryTitle">Category</h2><p id="uspCategorySubtitle">Browse approved services in this category.</p></div><button type="button" class="btn secondary" id="uspCategoryBack">← Back to categories</button></div><div class="usp-category-layout"><aside class="usp-category-sidebar"><div class="usp-filter-block"><h3>Subcategory</h3><div id="uspSubcategoryOptions" class="usp-subcategory-options"></div></div><div class="usp-filter-block"><h3>Price Range <small>(USDT)</small></h3><label for="uspCategoryMin">Minimum price</label><input id="uspCategoryMin" type="number" min="0" step="0.01" placeholder="Min USDT"><label for="uspCategoryMax">Maximum price</label><input id="uspCategoryMax" type="number" min="0" step="0.01" placeholder="Max USDT"><button type="button" class="btn secondary" id="uspCategoryPriceApply">Apply Price</button><button type="button" class="usp-filter-reset" id="uspCategoryReset">Reset filters</button></div></aside><div class="usp-category-results"><div class="usp-category-result-head"><strong id="uspCategoryResultCount">0 services</strong><span class="muted">Approved listings</span></div><div class="services" id="uspCategoryServiceGrid"></div></div></div>';
  const profilePage=makePage('uspProfilePage','Profile Settings');
  const listingPage=makePage('uspListingPage','New Listing');
  const passwordPage=makePage('uspChangePasswordPage','Change Password');
@@ -2109,17 +2127,44 @@ window.USP_SUPABASE_CONFIG = {
   if(!known.has(page))page='marketplace';
   const allowed=new Set(pages[page]);
   if(page==='category'){
-   const params=new URL(location.href).searchParams;
-   const selected=params.get('category')||window.uspSelectedCategory||'';
+   const params=new URL(location.href).searchParams,selected=params.get('category')||window.uspSelectedCategory||'';
    window.uspSelectedCategory=selected;
-   const title=$('uspCategoryTitle'),subtitle=$('uspCategorySubtitle'),target=$('uspCategoryServiceGrid');
+   const title=$('uspCategoryTitle'),subtitle=$('uspCategorySubtitle'),target=$('uspCategoryServiceGrid'),options=$('uspSubcategoryOptions');
    if(title)title.textContent=selected||'Category';
-   if(subtitle)subtitle.textContent='Approved services in '+(selected||'this category');
-   if(target){target.replaceChildren();const normalize=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-    const matches=[...document.querySelectorAll('#serviceGrid .service[data-live-service="true"]')].filter(card=>normalize(card.dataset.category)===normalize(selected));
-    matches.forEach(card=>target.append(card.cloneNode(true)));
-    if(!matches.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No approved services are available in this category yet.';target.append(empty);}
-   }
+   if(subtitle)subtitle.textContent='Find the right '+(selected||'category')+' service on USP Marketplace.';
+   const subcategories={
+    'FACEBOOK':['Facebook Account','Facebook Page','FB Criteria Page','Facebook ID','Facebook Monetize Account','Facebook Monetize Page','Facebook Followers','Facebook Likes & Views','Facebook Page Setup','Facebook Monetization Help'],
+    'TIKTOK':['TikTok Account','TikTok Monetized Account','TikTok Followers','TikTok Likes & Views','TikTok Live Services','TikTok Video Editing','TikTok Shop','TikTok Growth'],
+    'YOUTUBE':['YouTube Channel','Monetized YouTube Channel','YouTube Subscribers','YouTube Watch Hours','YouTube Views','YouTube SEO','YouTube Thumbnails','YouTube Channel Setup'],
+    'INSTAGRAM':['Instagram Account','Instagram Followers','Instagram Likes & Views','Instagram Reels','Instagram Monetization','Instagram Page Setup','Instagram Growth'],
+    'AI VIDEOS':['AI Video Creation','AI Reels & Shorts','AI Explainer Videos','AI Product Videos','AI Animation','AI Story Videos','AI Video Editing'],
+    'EDITING TOOLS':['Video Editing','Photo Editing','Thumbnail Design','CapCut Editing','Premiere Pro','After Effects','Templates & Presets'],
+    'AI TOOL':['AI Tool Subscription','AI Writing Tools','AI Image Tools','AI Video Tools','AI Voice Tools','AI Automation','AI Software Setup'],
+    'VOICE OVER SERVICE':['English Voice Over','Urdu Voice Over','Hindi Voice Over','Arabic Voice Over','Female Voice Over','Male Voice Over','AI Voice Over'],
+    'TWEETER':['Twitter/X Account','Twitter/X Followers','Twitter/X Likes & Views','Twitter/X Ads','Twitter/X Management','Twitter/X Growth'],
+    'PANNEL':['SMM Panel','Reseller Panel','Panel API Setup','Panel Services','Panel Website Setup','Panel Support'],
+    'SOMETHING ELSE':['Graphic Design','Content Writing','Web Development','Digital Marketing','Ads Management','Page Management','Other Services']
+   };
+   const normalize=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+   const aliases={'AI VIDEOS':['ai videos','ai video','ai video creation','ai generated video'],'FACEBOOK':['facebook','fb'],'TIKTOK':['tiktok'],'YOUTUBE':['youtube'],'INSTAGRAM':['instagram'],'EDITING TOOLS':['editing tools','video editing','video editor','capcut','thumbnail'],'AI TOOL':['ai tool','ai tools','google flow','ai software'],'VOICE OVER SERVICE':['voice over','voiceover','voice narration'],'TWEETER':['tweeter','twitter','twitter x'],'PANNEL':['pannel','panel','smm panel'],'SOMETHING ELSE':['something else','other','miscellaneous']};
+   const categoryTerms=aliases[String(selected).toUpperCase()]||[selected],cards=[...document.querySelectorAll('#serviceGrid .service[data-live-service="true"]')];
+   const categoryCards=cards.filter(card=>{const cat=normalize(card.dataset.category);return categoryTerms.some(term=>{const n=normalize(term);return cat===n||cat.includes(n);});});
+   let activeSubcategory='';const min=$('uspCategoryMin'),max=$('uspCategoryMax'),count=$('uspCategoryResultCount');
+   const renderOptions=()=>{if(!options)return;options.replaceChildren();const all=document.createElement('button');all.type='button';all.className='usp-subcategory-option active';all.textContent='All subcategories';all.dataset.subcategory='';options.append(all);(subcategories[String(selected).toUpperCase()]||['Other']).forEach(label=>{const b=document.createElement('button');b.type='button';b.className='usp-subcategory-option';b.textContent=label;b.dataset.subcategory=label;options.append(b);});};
+   const renderResults=()=>{if(!target)return;target.replaceChildren();const low=Number(min?.value||0),high=Number(max?.value||0);let found=0;
+    categoryCards.forEach(card=>{const text=normalize((card.querySelector('h3')?.textContent||'')+' '+(card.querySelector('.muted')?.textContent||'')),price=Number(card.dataset.price||0);
+     const subMatch=!activeSubcategory||text.includes(normalize(activeSubcategory))||(()=>{const words=normalize(activeSubcategory).split(' ').filter(w=>w.length>2);return words.length>0&&words.every(w=>text.includes(w));})();
+     const priceMatch=(!low||price>=low)&&(!high||price<=high);
+     if(subMatch&&priceMatch){const clone=card.cloneNode(true);clone.addEventListener('click',()=>{const id=clone.dataset.serviceId;if(id){const u=new URL(location.href);u.searchParams.set('service',id);history.pushState({uspService:id},'',u);window.dispatchEvent(new PopStateEvent('popstate'));}});target.append(clone);found++;}
+    });
+    if(count)count.textContent=found+' service'+(found===1?'':'s');
+    if(!found){const empty=document.createElement('div');empty.className='empty';empty.textContent='No products found on USP';target.append(empty);}
+   };
+   renderOptions();renderResults();
+   options?.addEventListener('click',e=>{const b=e.target.closest('[data-subcategory]');if(!b)return;activeSubcategory=b.dataset.subcategory;options.querySelectorAll('.usp-subcategory-option').forEach(x=>x.classList.toggle('active',x===b));renderResults();});
+   $('uspCategoryPriceApply')?.addEventListener('click',renderResults);
+   [min,max].forEach(el=>el?.addEventListener('keydown',e=>{if(e.key==='Enter')renderResults();}));
+   $('uspCategoryReset')?.addEventListener('click',()=>{if(min)min.value='';if(max)max.value='';activeSubcategory='';options?.querySelectorAll('.usp-subcategory-option').forEach((x,i)=>x.classList.toggle('active',i===0));renderResults();});
   }
   if(page==='listing'){
    const card=$('serviceForm')?.closest('.step');
