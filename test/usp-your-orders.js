@@ -56,7 +56,8 @@
     const run = ++requestNo;
     const period = $('uspYourOrdersPeriod')?.value || '24h';
     setStats([]);
-    setText('uspYourOrdersStatus', 'Loading your orders…');
+    const initialLabel = $('uspYourOrdersPeriod')?.selectedOptions?.[0]?.textContent || 'selected period';
+    setText('uspYourOrdersStatus', 'No orders found for ' + initialLabel + '. All four boxes show 0.');
     try {
       const auth = await db.auth.getUser();
       if (auth.error) throw auth.error;
