@@ -912,13 +912,13 @@ function filterServices(term){
  const delivery=Number(document.getElementById('uspDeliveryFilter')?.value||0);
  const monetized=!!document.getElementById('uspMonetizedOnly')?.checked,stock=!!document.getElementById('uspInStockOnly')?.checked;
  const seller=document.getElementById('uspSellerFilter')?.value||'';
- const aliases={'ai videos':['ai videos','ai video','ai video creation','ai generated video'],'facebook':['facebook','facebook services','facebook page','facebook account','facebook followers','facebook views','fb followers','fb views'],'tiktok':['tiktok','tiktok services','tiktok account','tiktok accounts','tiktok followers','tiktok views','tiktok uk usa fresh account'],'youtube':['youtube','youtube services','youtube service','youtube channel','youtube channels','youtube thumbnail','youtube thumbnails','channel growth'],'instagram':['instagram','instagram services','instagram service','instagram account','instagram followers','instagram views'],'editing tools':['editing tools','video editing','video editor','video editors','editing','capcut','capcut editing','thumbnails'],'ai tool':['ai tool','ai tools','google flow','ai software','ai subscription'],'voice over service':['voice over service','voice-over','voice over','voiceover','voice narration'],'tweeter':['tweeter','twitter','twitter/x','x services'],'pannel':['pannel','panel','smm panel','smm panels','panel services'],'something else':['something else','other','miscellaneous']};
+ const aliases={'ai videos':['ai videos','ai video','ai video creation','ai generated video'],'facebook':['facebook','facebook services','facebook page','facebook account','facebook followers','facebook views','fb followers','fb views'],'tiktok':['tiktok','tiktok services','tiktok account','tiktok accounts','tiktok followers','tiktok views','tiktok uk usa fresh account'],'youtube':['youtube','youtube services','youtube service','youtube channel','youtube channels','youtube thumbnail','youtube thumbnails','channel growth'],'instagram':['instagram','instagram services','instagram service','instagram account','instagram followers','instagram views'],'video editing tool':['video editing tool','video editing','video editor','video editors','editing tools','capcut','capcut editing','thumbnails'],'image editing tool':['image editing tool','image editing','photo editing','photoshop','lightroom'],'voice editing tool':['voice editing tool','audio editing','voice editing','audacity','adobe audition'],'ai tool':['ai tool','ai tools','google flow','ai software','ai subscription'],'voice over service':['voice over service','voice-over','voice over','voiceover','voice narration'],'twitter':['twitter','tweeter','twitter/x','x services'],'panel':['panel','pannel','smm panel','smm panels','panel services'],'vpn tools':['vpn tools','vpn'],'something else':['something else','other','miscellaneous']};
  const normalize=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  let shown=0;
  cards.forEach(card=>{
   const categoryText=normalize(card.dataset.category||'');
   const haystack=normalize((card.innerText||'')+' '+(card.dataset.category||''));
-  const categoryMatch=activeCategory==='all'||(aliases[activeCategory]||[activeCategory]).some(v=>{const needle=normalize(v);return categoryText===needle||categoryText.includes(needle)||haystack.includes(needle);});
+  const categoryMatch=activeCategory==='all'||(aliases[normalize(activeCategory)]||[activeCategory]).some(v=>{const needle=normalize(v);return categoryText===needle||categoryText.includes(needle)||haystack.includes(needle);});
   const price=Number(card.dataset.price||0),mins=Number(card.dataset.deliveryMinutes||0);
   const budgetMatch=(!min||price>=min)&&(!max||price<=max);
   const deliveryMatch=!delivery||(mins>0&&mins<=delivery);
@@ -1514,12 +1514,12 @@ window.USP_SUPABASE_CONFIG = {
  }
  async function loadPublicServices(){
    const grid=document.getElementById('serviceGrid');
-   const {data,error}=await client.from('services').select('id,title,description,category,price,delivery_days,delivery_time_minutes,status,seller_id,image_paths').eq('status','approved').order('created_at',{ascending:false}).limit(1000);
+   const {data,error}=await client.from('services').select('id,title,description,category,subcategory,price,delivery_days,delivery_time_minutes,status,seller_id,image_paths').eq('status','approved').order('created_at',{ascending:false}).limit(1000);
    if(error){console.warn('Could not load public services:',error.message);return;}
    grid.querySelectorAll('[data-live-service="true"]').forEach(el=>el.remove());
-   const categoryNames=["AI TOOL","AI VIDEOS","FACEBOOK","IMAGE EDITING TOOL","INSTAGRAM","PANNEL","SOMETHING ELSE","TIKTOK","TWEETER","VIDEO EDITING TOOL","VOICE EDITING TOOL","VOICE OVER SERVICE","VPN TOOLS","YOUTUBE"];
+   const categoryNames=["AI TOOL","AI VIDEOS","FACEBOOK","IMAGE EDITING TOOL","INSTAGRAM","PANEL","SOMETHING ELSE","TIKTOK","TWITTER","VIDEO EDITING TOOL","VOICE EDITING TOOL","VOICE OVER SERVICE","VPN TOOLS","YOUTUBE"];
    const categoryCounts=Object.fromEntries(categoryNames.map(name=>[name,0]));
-   data.forEach(item=>{const key=categoryNames.find(name=>name.toLowerCase()===String(item.category||'').trim().toLowerCase());if(key)categoryCounts[key]++;});
+   data.forEach(item=>{const raw=String(item.category||'').trim().toUpperCase(),key=categoryNames.find(name=>name===(raw==='TWEETER'?'TWITTER':raw==='PANNEL'?'PANEL':raw));if(key)categoryCounts[key]++;});
    document.querySelectorAll('#uspCategoryFilters .usp-filter-category').forEach(button=>{
     const key=button.dataset.catFilter;
     const amount=key==='all'?data.length:(categoryCounts[key]||0);
@@ -1527,10 +1527,10 @@ window.USP_SUPABASE_CONFIG = {
    });
    const iconMap={'Video Editing':'🎬','CapCut Editing':'✂️','AI Video Creation':'🤖','TikTok Services':'♪','YouTube Services':'▶️','Facebook Services':'f','Social Media':'📱','Social Media Management':'📊','Monetization Support':'💰','Graphic Design':'🎨','Web Development':'💻','Digital Marketing':'📈','Writing':'✍️'};
    data.forEach(item=>{
-    const article=document.createElement('article');article.className='service';article.dataset.category=item.category||'Other';article.dataset.liveService='true';article.dataset.serviceId=item.id;article.dataset.sellerId=item.seller_id||'';article.dataset.price=String(item.price||0);article.dataset.deliveryMinutes=String(item.delivery_time_minutes||((item.delivery_days||0)*1440));article.dataset.imagePaths=JSON.stringify(item.image_paths||[]);
+    const article=document.createElement('article');article.className='service';article.dataset.category=(String(item.category||'Other').toUpperCase()==='TWEETER'?'TWITTER':String(item.category||'Other').toUpperCase()==='PANNEL'?'PANEL':item.category||'Other');article.dataset.subcategory=item.subcategory||'';article.dataset.liveService='true';article.dataset.serviceId=item.id;article.dataset.sellerId=item.seller_id||'';article.dataset.price=String(item.price||0);article.dataset.deliveryMinutes=String(item.delivery_time_minutes||((item.delivery_days||0)*1440));article.dataset.imagePaths=JSON.stringify(item.image_paths||[]);
     const visual=document.createElement('div');visual.className='servicevisual';if(item.image_paths?.length){const {data:img}=client.storage.from('usp-listing-images').getPublicUrl(item.image_paths[0]);const image=document.createElement('img');image.src=img.publicUrl;image.alt=item.title;image.style.cssText='width:100%;height:135px;object-fit:cover';visual.style.padding='0';visual.append(image);}else{visual.textContent=iconMap[item.category]||'✨';}
     const body=document.createElement('div');body.className='servicebody';
-    const seller=document.createElement('div');seller.className='seller';seller.textContent='USP Seller · '+(item.category||'Other');
+    const seller=document.createElement('div');seller.className='seller';seller.textContent='USP Seller · '+(item.category||'Other')+(item.subcategory?' · '+item.subcategory:'');
     const heading=document.createElement('h3');heading.textContent=item.title;
     const description=document.createElement('p');description.className='muted';description.textContent=item.description;description.style.fontSize='13px';
     const foot=document.createElement('div');foot.className='servicefoot';
@@ -2283,7 +2283,7 @@ window.USP_SUPABASE_CONFIG = {
    let activeSubcategory='';const min=$('uspCategoryMin'),max=$('uspCategoryMax'),count=$('uspCategoryResultCount');
    const renderOptions=()=>{if(!options)return;options.replaceChildren();const list=(subcategories[String(selected).toUpperCase()]||[]).slice().sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));if(!list.length){const note=document.createElement('p');note.className='muted';note.textContent='Sub-categories will be added later.';options.append(note);return;}const all=document.createElement('button');all.type='button';all.className='usp-subcategory-option active';all.textContent='All subcategories';all.dataset.subcategory='';options.append(all);list.forEach(label=>{const b=document.createElement('button');b.type='button';b.className='usp-subcategory-option';b.textContent=label;b.dataset.subcategory=label;options.append(b);});};
    const renderResults=()=>{if(!target)return;target.replaceChildren();const low=Number(min?.value||0),high=Number(max?.value||0);let found=0;
-    categoryCards.forEach(card=>{const text=normalize((card.querySelector('h3')?.textContent||'')+' '+(card.querySelector('.muted')?.textContent||'')),price=Number(card.dataset.price||0);
+    categoryCards.forEach(card=>{const text=normalize((card.querySelector('h3')?.textContent||'')+' '+(card.querySelector('.muted')?.textContent||'')+' '+(card.dataset.subcategory||'')),price=Number(card.dataset.price||0);
      const subMatch=!activeSubcategory||text.includes(normalize(activeSubcategory))||(()=>{const words=normalize(activeSubcategory).split(' ').filter(w=>w.length>2);return words.length>0&&words.every(w=>text.includes(w));})();
      const priceMatch=(!low||price>=low)&&(!high||price<=high);
      if(subMatch&&priceMatch){const clone=card.cloneNode(true);clone.style.cursor='pointer';clone.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const id=clone.dataset.serviceId;if(id){const u=new URL(location.href);u.searchParams.set('service',id);location.href=u.toString();}});target.append(clone);found++;}
