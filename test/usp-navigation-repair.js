@@ -114,6 +114,8 @@
       window.uspLoadSellerApplication?.();
     }).catch(()=>authDialog('Please log in to continue.'));
   }
+  window.uspTestCategoryRoute = categoryRoute;
+  window.uspTestSellerRoute = () => sellerRoute(true);
   function openSupportChat() {
     if(typeof window.uspOpenChat==='function'){
       db?.auth.getUser().then(({data})=>{
