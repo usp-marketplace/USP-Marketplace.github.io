@@ -10,15 +10,14 @@
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const categories = [
-    'AI TOOL','AI VIDEOS','FACEBOOK','IMAGE EDITING TOOL','INSTAGRAM','PANEL','SOMETHING ELSE',
-    'TIKTOK','TWITTER','VIDEO EDITING TOOL','VOICE EDITING TOOL','VOICE OVER SERVICE','VPN TOOLS','YOUTUBE'
+    'AI TOOL','AI VIDEOS','FACEBOOK','IMAGE EDITING TOOL','INSTAGRAM','PANEL','TIKTOK','SOMETHING ELSE',
+    'X (TWITTER)','VIDEO EDITING TOOL','VOICE GENERATION TOOL','VPN TOOLS','YOUTUBE'
   ];
   const subcategories = {
     'AI TOOL':['AI Chatbot','AI Automation','AI Writing','AI Image'],
     'AI VIDEOS':['AI Video','AI Avatar','AI Ads','AI Shorts'],
     'IMAGE EDITING TOOL':['Logo Design','Photo Editing','Thumbnails','Banners'],
     'VIDEO EDITING TOOL':['Video Editing','Shorts / Reels','Thumbnails','Color Grading'],
-    'VOICE OVER SERVICE':['Voice Over','Dubbing','Podcast Editing','Audio Cleanup'],
     'YOUTUBE':['Channel Growth','Video SEO','Monetization Help','Channel Setup']
   };
   const canonical = value => String(value || '').trim().toUpperCase().replace(/TWEETER/g,'TWITTER').replace(/PANNEL/g,'PANEL');
