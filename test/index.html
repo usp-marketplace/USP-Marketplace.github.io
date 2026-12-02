@@ -760,6 +760,15 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 @media(max-width:760px){.usp-category-layout{grid-template-columns:1fr}.usp-category-sidebar{position:static;grid-template-columns:1fr 1fr}.usp-subcategory-options{max-height:210px}}
 @media(max-width:520px){.usp-category-sidebar{grid-template-columns:1fr}.usp-category-results .services{grid-template-columns:1fr}}
 </style>
+
+<style>
+.usp-order-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 16px}
+.usp-order-stat{min-width:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.usp-order-stat span{display:block;color:var(--muted);font-size:13px;font-weight:750}
+.usp-order-stat strong{display:block;margin-top:7px;font-size:clamp(21px,3vw,30px);line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:700px){.usp-order-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.usp-order-stat{padding:15px}}
+</style>
+
 </head>
 <body>
 <div style="position:relative;z-index:1000;padding:7px 12px;text-align:center;background:#b91c1c;color:#fff;font:700 12px/1.4 system-ui;letter-spacing:.4px">TEST ENVIRONMENT — isolated test database; this is not the live production account system.</div>
@@ -829,6 +838,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 <section class="wrap section hidden" id="uspAdminReports"><div class="sectionhead"><div><h2>Seller Reports</h2><p>Review buyer reports and investigate the linked conversation.</p></div></div><div id="uspAdminReportList" class="my-service-list"></div><div class="step" style="margin-top:20px"><h2>Seller Applications</h2><div id="uspAdminSellerApps">Loading…</div></div></section>
 <section class="wrap section hidden" id="uspMessagesPage"><div class="sectionhead"><div><h2>Messages</h2><p>Your buyer and seller conversations.</p></div></div><div id="uspMessageFilters" role="group" aria-label="Filter conversations" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"><button type="button" class="btn" data-message-filter="all" aria-pressed="true">All Message</button><button type="button" class="btn secondary" data-message-filter="unread" aria-pressed="false">Unread Message</button><button type="button" class="btn secondary" data-message-filter="seller" aria-pressed="false">Seller Message</button><button type="button" class="btn secondary" data-message-filter="buyer" aria-pressed="false">Buyer Message</button></div><div id="uspConversationList" class="my-service-list">Loading conversations…</div></section>
 <section class="wrap section hidden" id="uspReceivedOrdersPage"><div class="sectionhead"><div><h2>Received Orders</h2><p>Orders placed by buyers for your services.</p></div></div><div id="uspReceivedOrdersList" class="my-service-list">Loading orders…</div></section>
+<section class="wrap section hidden" id="uspYourOrdersPage"><div class="sectionhead"><div><h2>Your Orders</h2><p>Track the orders you placed on USP Marketplace.</p></div></div><label for="uspYourOrdersPeriod" style="display:block;font-weight:750;margin:0 0 8px">Date filter</label><select id="uspYourOrdersPeriod" class="auth-input" style="max-width:280px;margin:0 0 18px"><option value="24h">Last 24h</option><option value="7d">Last 7 days</option><option value="1m">Last Month</option><option value="6m">Last 6 Months</option><option value="1y">Last Year</option></select><div class="usp-order-stats"><article class="usp-order-stat"><span>All Order</span><strong id="uspYourOrdersAll">0</strong></article><article class="usp-order-stat"><span>Pending Order</span><strong id="uspYourOrdersPending">0</strong></article><article class="usp-order-stat"><span>Complete Order</span><strong id="uspYourOrdersComplete">0</strong></article><article class="usp-order-stat"><span>Total Spent</span><strong id="uspYourOrdersSpent">0.000000 USDT</strong></article></div><p id="uspYourOrdersStatus" class="muted" aria-live="polite">Select a date range to view your orders.</p></section>
 <section class="wrap section hidden" id="uspWalletPage">
  <div class="sectionhead"><div><h2>My Wallet</h2><p>Your available balance, held funds and full transaction history.</p></div></div>
  <div class="dashboard-grid">
@@ -1122,7 +1132,7 @@ window.USP_SUPABASE_CONFIG = {
   // Security is rendered only by the central SPA router, including direct ?page=security loads.
   if(page==='security'&&typeof window.uspNavigate==='function')return window.uspNavigate('security')===true;
   const pageIds={
-   wallet:['uspWalletPage'],messages:['uspMessagesPage'],orders:['uspReceivedOrdersPage'],
+   wallet:['uspWalletPage'],messages:['uspMessagesPage'],orders:['uspReceivedOrdersPage'],'your-orders':['uspYourOrdersPage'],
    profile:['uspProfilePage'],security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
    sellerapply:['uspSellerApplicationPage'],selleridentity:['uspSellerIdentityPage'],
    listing:['uspListingPage'],adminreports:['uspAdminReports'],adminwallet:['uspWalletPage']
@@ -1166,7 +1176,7 @@ window.USP_SUPABASE_CONFIG = {
    const u=new URL(location.href);
    if(u.searchParams.get('page')!==page){u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);}
   }
-  document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',sellerapply:'Become a Seller',selleridentity:'Identity Verification',listing:'New Listing',adminreports:'Admin Reports',adminwallet:'Admin Payments'}[page]||'My Account');
+  document.title='USP Marketplace · '+({wallet:'My Wallet',messages:'Messages',orders:'Received Orders','your-orders':'Your Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',sellerapply:'Become a Seller',selleridentity:'Identity Verification',listing:'New Listing',adminreports:'Admin Reports',adminwallet:'Admin Payments'}[page]||'My Account');
   window.scrollTo({top:0,behavior:'instant'});
   return true;
  }
@@ -1927,7 +1937,7 @@ window.USP_SUPABASE_CONFIG = {
  function ensureMenu(){
   if($('uspAccountMenu'))return;
   const m=document.createElement('div');m.id='uspAccountMenu';m.className='hidden';
-  m.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button data-page="marketplace" data-section="categories">▦ Categories</button><button data-page="sellerapply" class="usp-menu-provider">＋ Become a Service Provider</button><div class="usp-menu-section-title">MY ACCOUNT</div><button data-page="listing">＋ New Listing</button><button data-page="wallet">▣ My Wallet / Payments</button><button data-page="messages">✉ Messages</button><button data-page="orders">▤ Received Orders</button><button data-page="profile">👤 Profile Settings</button><button data-page="adminreports" class="hidden" id="uspAdminReportsMenu">🛡 Admin Reports & Extensions</button><button data-page="adminwallet" class="hidden" id="uspAdminWalletMenu">💳 Admin Payments</button><button data-page="logout" class="danger">↪ Log out</button>';
+  m.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button data-page="marketplace" data-section="categories">▦ Categories</button><button data-page="sellerapply" class="usp-menu-provider">＋ Become a Service Provider</button><div class="usp-menu-section-title">MY ACCOUNT</div><button data-page="listing">＋ New Listing</button><button data-page="wallet">▣ My Wallet / Payments</button><button data-page="messages">✉ Messages</button><button data-page="orders">▤ Received Orders</button><button data-page="your-orders">🛍 Your Orders</button><button data-page="profile">👤 Profile Settings</button><button data-page="adminreports" class="hidden" id="uspAdminReportsMenu">🛡 Admin Reports & Extensions</button><button data-page="adminwallet" class="hidden" id="uspAdminWalletMenu">💳 Admin Payments</button><button data-page="logout" class="danger">↪ Log out</button>';
   document.querySelector('.topbar').append(m);
   $('uspHamburger').addEventListener('click',()=>m.classList.toggle('hidden'));
   m.addEventListener('click',async e=>{const b=e.target.closest('[data-page]');if(!b)return;m.classList.add('hidden');const page=b.dataset.page;if(page==='marketplace'&&b.dataset.section){window.uspNavigate?.('marketplace');setTimeout(()=>document.getElementById(b.dataset.section)?.scrollIntoView({behavior:'smooth'}),120);return;}
@@ -2473,6 +2483,7 @@ window.USP_SUPABASE_CONFIG = {
   if(page==='profile')(window.updateProfileHealth && window.updateProfileHealth());
   if(page==='wallet')window.uspRouteLoadWallet?.();
   if(page==='orders'){const t=document.getElementById('uspReceivedOrdersList');if(t)t.textContent='Connecting to your account…';if(window.uspRouteLoadOrders)window.uspRouteLoadOrders();else if(t)t.textContent='Orders module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering orders.'))}
+   if(page==='your-orders')window.uspRouteLoadYourOrders?.();
   if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering messages.'))}
   window.scrollTo({top:0,behavior:'instant'});
  }
@@ -2652,7 +2663,7 @@ window.USP_SUPABASE_CONFIG = {
   const routeIds={
    marketplace:['categories','services','join'],how:['how'],
    category:['uspCategoryPage'],wallet:['uspWalletPage'],messages:['uspMessagesPage'],
-   orders:['uspReceivedOrdersPage'],profile:['uspProfilePage'],listing:['uspListingPage'],
+   orders:['uspReceivedOrdersPage'],'your-orders':['uspYourOrdersPage'],profile:['uspProfilePage'],listing:['uspListingPage'],
    sellerapply:['uspSellerApplicationPage'],selleridentity:['uspSellerIdentityPage'],
    security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
    admin:['uspAdminReports','uspSupportAdmin']
