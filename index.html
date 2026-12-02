@@ -2465,6 +2465,22 @@ window.USP_SUPABASE_CONFIG = {
    admin:['uspAdminReports','uspSupportAdmin']
   };
   if(!routeIds[page])return false;
+  // Dedicated, isolated routes for the three Explore USP menu items only.
+  // All other account/menu routes are intentionally left unchanged.
+  if(page==='marketplace'||page==='how'||page==='sellerapply'){
+   const id=page==='marketplace'?'categories':page==='how'?'how':'uspSellerApplicationPage';
+   const destination=document.getElementById(id);
+   if(!destination){console.error('USP Explore route missing:',id);return false;}
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==destination));
+   destination.classList.remove('hidden');destination.removeAttribute('hidden');
+   destination.style.setProperty('display','block','important');
+   const hero=main.querySelector('.hero');if(hero)hero.classList.add('hidden');
+   document.title='USP Marketplace · '+(page==='marketplace'?'Categories':page==='how'?'How USP Works':'Become a Service Provider');
+   const u=new URL(location.href);u.searchParams.set('page',page);history.pushState({uspPage:page},'',u);
+   window.scrollTo({top:0,behavior:'instant'});
+   if(page==='sellerapply'&&typeof window.uspLoadSellerApplication==='function')window.uspLoadSellerApplication();
+   return true;
+  }
   // Profile Settings is rendered directly because its form originally lives
   // inside the dashboard. Move the complete form card into a dedicated page
   // before hiding the dashboard; do not depend on the generic SPA visibility pass.
