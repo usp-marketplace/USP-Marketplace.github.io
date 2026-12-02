@@ -1111,7 +1111,7 @@ window.USP_SUPABASE_CONFIG = {
  function forceAccountRoute(page,writeUrl=true){
   const pageIds={
    wallet:['uspWalletPage'],messages:['uspMessagesPage'],orders:['uspReceivedOrdersPage'],
-   profile:['uspProfilePage'],security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
+   profile:['accountDashboard'],security:['uspSecurityPage'],changepassword:['uspChangePasswordPage'],
    sellerapply:['uspSellerApplicationPage'],selleridentity:['uspSellerIdentityPage'],
    listing:['uspListingPage'],adminreports:['uspAdminReports'],adminwallet:['uspWalletPage']
   };
@@ -1170,7 +1170,7 @@ window.USP_SUPABASE_CONFIG = {
        const page=item.dataset.page;
        let routed=false;
        try{if(typeof window.uspNavigate==='function'){window.uspNavigate(page);routed=true;}}catch(routeError){console.error('USP menu route failed:',page,routeError);}
-       const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
+       const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',profile:'accountDashboard',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
        const targetId=targetMap[page],target=targetId&&document.getElementById(targetId);
        if(!routed||!target||target.classList.contains('hidden'))forceAccountRoute(page,true);
      });
@@ -2455,31 +2455,22 @@ window.USP_SUPABASE_CONFIG = {
    const card=form?.closest('.step');
    if(!dashboard||!form||!card){
     console.error('USP Profile route missing required elements',{dashboard:!!dashboard,form:!!form,card:!!card});
-    alert('Profile form could not load. Please refresh the page and sign in again.');
+    alert('Profile form could not load. Please refresh and sign in again.');
     return false;
    }
-   // Keep the original dashboard/form DOM intact. Render the existing profile
-   // card inside a clean standalone route instead of relying on nested dashboard
-   // visibility or moving individual form nodes between containers.
-   let route=document.getElementById('uspProfilePage');
-   if(!route){
-    route=document.createElement('section');
-    route.id='uspProfilePage';
-    route.className='wrap section';
-    main.appendChild(route);
-   }else if(route.parentElement!==main)main.appendChild(route);
-   route.replaceChildren();
-   const head=document.createElement('div');head.className='sectionhead';
-   const h=document.createElement('h2');h.textContent='Profile Settings';
-   head.appendChild(h);route.appendChild(head);
-   route.appendChild(card);
-   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==route));
-   route.classList.remove('hidden');route.removeAttribute('hidden');
-   route.style.setProperty('display','block','important');
+   // Keep the original profile form in its original dashboard DOM.
+   // Show only the dashboard's profile card as a dedicated Profile view.
+   dashboard.querySelectorAll('.step').forEach(node=>node.classList.toggle('hidden',node!==card));
+   dashboard.querySelectorAll('.dashboard-grid.marketplace-tools').forEach(node=>node.classList.add('hidden'));
+   dashboard.classList.remove('hidden');dashboard.removeAttribute('hidden');
+   dashboard.style.setProperty('display','block','important');
    card.classList.remove('hidden');card.removeAttribute('hidden');
    card.style.setProperty('display','block','important');
    form.classList.remove('hidden');form.removeAttribute('hidden');
    form.style.setProperty('display','block','important');
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==dashboard));
+   const heading=dashboard.querySelector('#dashboardGreeting');
+   if(heading)heading.textContent='Profile Settings';
    const u=new URL(location.href);u.searchParams.set('page','profile');history.pushState({uspPage:'profile'},'',u);
    document.title='USP Marketplace · Profile Settings';
    window.scrollTo({top:0,behavior:'instant'});
