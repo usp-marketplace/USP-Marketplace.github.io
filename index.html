@@ -2363,8 +2363,10 @@ window.USP_SUPABASE_CONFIG = {
  window.addEventListener('popstate',()=>show(new URL(location.href).searchParams.get('page')||'marketplace',false));
  const requestedInitial=new URL(location.href).searchParams.get('page')||'marketplace';
  const initial=requestedInitial==='dashboard'?'marketplace':requestedInitial;
- show(initial,false);
+ // Publish navigation before the first render so category clicks can still route
+ // even if an unrelated initial-page module throws during startup.
  window.uspNavigate=go;
+ try{show(initial,false);}catch(routeError){console.error('USP initial page render failed:',routeError);}
 })();
 </script>
 <script>(function(){
