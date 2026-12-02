@@ -2275,7 +2275,7 @@ window.USP_SUPABASE_CONFIG = {
   const hero=main.querySelector('.hero');
   if(page!=='marketplace'){
    if(hero)hero.classList.add('hidden');
-   ['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
+   ['how','join'].forEach(id=>{if(id!==page)$(id)?.classList.add('hidden');});
   }else{
    if(hero)hero.classList.remove('hidden');
    ['how','join'].forEach(id=>$(id)?.classList.remove('hidden'));
@@ -2453,7 +2453,7 @@ window.USP_SUPABASE_CONFIG = {
    if(!route){route=document.createElement('section');route.id=id;route.className='wrap section';}
    if(route.parentElement!==main)main.appendChild(route);
    const form=document.getElementById(isProfile?'profileForm':'serviceForm');
-   let card=isProfile?(form?.closest('.step')||document.querySelector('#accountDashboard .dashboard-grid > .step')):(document.getElementById('sellerPublishCard')||form?.closest('.step'));
+   let card=isProfile?(form?.closest('.step')||form||document.querySelector('#accountDashboard .dashboard-grid > .step')):(document.getElementById('sellerPublishCard')||form?.closest('.step'));
    const extra=isProfile?[]:[document.getElementById('myServiceList')?.closest('.step'),document.getElementById('adminApprovalPanel')];
    if(card&&!route.contains(card))route.appendChild(card);
    extra.forEach(node=>{if(node&&!route.contains(node))route.appendChild(node);});
@@ -2464,7 +2464,7 @@ window.USP_SUPABASE_CONFIG = {
     head.appendChild(h);route.prepend(head);
    }
    [card,...extra].forEach(node=>{if(node){node.classList.remove('hidden');node.removeAttribute('hidden');node.style.setProperty('display','block','important');}});
-   if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.setProperty('display','block','important');}
+   if(form){if(!card&&form.parentElement!==route)route.appendChild(form);form.classList.remove('hidden');form.removeAttribute('hidden');form.style.setProperty('display','block','important');}
    else if(isProfile&&!route.querySelector('[data-profile-load-warning]')){
     const notice=document.createElement('p');notice.dataset.profileLoadWarning='true';notice.className='muted';notice.textContent='Profile form is not available. Please refresh and sign in again.';route.appendChild(notice);
    }
@@ -2499,7 +2499,7 @@ window.USP_SUPABASE_CONFIG = {
   if(category){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    window.uspSelectedCategory=category.dataset.filter||category.textContent.trim();
-   go('category');return;
+   routeAccountMenu('category','');return;
   }
   const back=target.closest('#uspCategoryBack');
   if(back){
