@@ -2337,13 +2337,12 @@ window.USP_SUPABASE_CONFIG = {
   const category=e.target.closest('#categoryGrid [data-filter]');
   if(category){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   window.uspSelectedCategory=category.dataset.filter||'';
-   go('category');
+   window.location.assign(category.href);
    return;
   }
   if(e.target.closest('#uspCategoryBack')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   window.location.href='?page=marketplace#categories';
+   window.location.assign(window.location.pathname+'?page=marketplace#categories');
    return;
   }
  },true);
