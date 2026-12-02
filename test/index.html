@@ -827,7 +827,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
  </div>
 </section>
 <section class="wrap section hidden" id="uspAdminReports"><div class="sectionhead"><div><h2>Seller Reports</h2><p>Review buyer reports and investigate the linked conversation.</p></div></div><div id="uspAdminReportList" class="my-service-list"></div><div class="step" style="margin-top:20px"><h2>Seller Applications</h2><div id="uspAdminSellerApps">Loading…</div></div></section>
-<section class="wrap section hidden" id="uspMessagesPage"><div class="sectionhead"><div><h2>Messages</h2><p>Your buyer and seller conversations.</p></div></div><div id="uspConversationList" class="my-service-list">Loading conversations…</div></section>
+<section class="wrap section hidden" id="uspMessagesPage"><div class="sectionhead"><div><h2>Messages</h2><p>Your buyer and seller conversations.</p></div></div><div id="uspMessageFilters" role="group" aria-label="Filter conversations" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"><button type="button" class="btn" data-message-filter="all" aria-pressed="true">All Message</button><button type="button" class="btn secondary" data-message-filter="unread" aria-pressed="false">Unread Message</button><button type="button" class="btn secondary" data-message-filter="seller" aria-pressed="false">Seller Message</button><button type="button" class="btn secondary" data-message-filter="buyer" aria-pressed="false">Buyer Message</button></div><div id="uspConversationList" class="my-service-list">Loading conversations…</div></section>
 <section class="wrap section hidden" id="uspReceivedOrdersPage"><div class="sectionhead"><div><h2>Received Orders</h2><p>Orders placed by buyers for your services.</p></div></div><div id="uspReceivedOrdersList" class="my-service-list">Loading orders…</div></section>
 <section class="wrap section hidden" id="uspWalletPage">
  <div class="sectionhead"><div><h2>My Wallet</h2><p>Your available balance, held funds and full transaction history.</p></div></div>
@@ -1951,6 +1951,44 @@ window.USP_SUPABASE_CONFIG = {
    });
   $('uspProfileButton').addEventListener('click',()=>{m.classList.add('hidden');$('uspWalletPage').classList.add('hidden');$('accountDashboard').classList.remove('hidden');$('profileForm').scrollIntoView({behavior:'smooth'});});
  }
+ let uspMessageFilter='all',uspConversationCache=[],uspCurrentMessageUser=null,uspTotalUnread=0;
+ function uspRenderConversationFilter(){
+  const target=$('uspConversationList');if(!target)return;
+  const data=uspConversationCache.filter(c=>{
+   if(uspMessageFilter==='unread')return (c._unread||0)>0;
+   if(uspMessageFilter==='seller')return c._hasSellerMessage;
+   if(uspMessageFilter==='buyer')return c._hasBuyerMessage;
+   return true;
+  });
+  target.replaceChildren();
+  if(!data.length){
+   target.textContent=uspMessageFilter==='unread'?'No unread messages.':uspMessageFilter==='seller'?'No seller messages yet.':uspMessageFilter==='buyer'?'No buyer messages yet.':'No conversations yet. Start a chat from an approved service using ASK OFFER.';
+   return;
+  }
+  data.forEach(c=>{
+   const latest=c._latest,unread=c._unread||0;
+   const row=document.createElement('button');row.type='button';row.className='usp-conversation-row';
+   row.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;margin:8px 0;padding:13px 15px;text-align:left;border:1px solid var(--line);border-left:4px solid '+(unread?'#2563eb':'transparent')+';border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer';
+   const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap';
+   const name=document.createElement('strong');name.textContent=c._personName;
+   const date=document.createElement('small');date.className='muted';date.textContent=latest?.created_at?new Date(latest.created_at).toLocaleString():c.updated_at?new Date(c.updated_at).toLocaleString():'';
+   top.append(name,date);row.append(top);
+   if(c._serviceTitle){const service=document.createElement('small');service.className='muted';service.textContent=c._serviceTitle;row.append(service);}
+   const preview=document.createElement('span');preview.style.cssText='font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';preview.textContent=latest?(latest.body||(latest.attachment_path?'📷 Image':'Message')):'No messages yet';row.append(preview);
+   if(unread){const badge=document.createElement('span');badge.textContent=unread+' unread';badge.style.cssText='align-self:flex-start;padding:3px 9px;border-radius:20px;background:#16a34a;color:#fff;font-size:11px;font-weight:800';row.append(badge);}
+   row.addEventListener('click',()=>{window.uspExistingConversationId=c.id;window.uspOpenChat?.(c.kind,c.service_id,c.seller_id);});
+   target.append(row);
+  });
+ }
+ async function uspFetchAllMessagesRows(makeQuery,label){
+  const pageSize=500,all=[];
+  for(let offset=0;;offset+=pageSize){
+   const result=await Promise.race([makeQuery().range(offset,offset+pageSize-1),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timed out after 15 seconds.')),15000))]);
+   if(result.error)throw result.error;
+   const batch=result.data||[];all.push(...batch);if(batch.length<pageSize)break;
+  }
+  return all;
+ }
  async function loadConversationList(){
   const target=$('uspConversationList');if(!target)return;
   target.textContent='Connecting to messages…';
@@ -1959,19 +1997,22 @@ window.USP_SUPABASE_CONFIG = {
    const session=await timed(sb.auth.getSession(),'Account session check');
    const user=session?.data?.session?.user;
    if(!user){target.textContent='Please log in again to view your conversations.';return;}
-   target.textContent='Loading all conversations…';
-   const result=await timed(sb.from('usp_conversations').select('id,kind,subject,updated_at,buyer_id,seller_id,service_id,order_id').or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false}).limit(200),'Conversation database query');
-   if(result.error)throw result.error;
-   const data=result.data||[];target.replaceChildren();
-   if(!data.length){target.textContent='No conversations yet. Start a chat from an approved service using ASK OFFER.';return;}
-   const ids=data.map(c=>c.id);
-   const msgResult=await timed(sb.from('usp_messages').select('conversation_id,sender_id,body,created_at,read_at,attachment_path').in('conversation_id',ids).order('created_at',{ascending:false}).limit(2000),'Latest messages query');
-   if(msgResult.error)throw msgResult.error;
-   const latestByConversation={},unreadCounts={};
-   (msgResult.data||[]).forEach(m=>{if(!latestByConversation[m.conversation_id])latestByConversation[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadCounts[m.conversation_id]=(unreadCounts[m.conversation_id]||0)+1;});
-   data.sort((a,b)=>new Date(latestByConversation[b.id]?.created_at||b.updated_at||0)-new Date(latestByConversation[a.id]?.created_at||a.updated_at||0));
-   const otherIds=[...new Set(data.map(c=>c.buyer_id===user.id?c.seller_id:c.buyer_id).filter(Boolean))];
-   const serviceIds=[...new Set(data.map(c=>c.service_id).filter(Boolean))];
+   uspCurrentMessageUser=user;target.textContent='Loading all conversations…';
+   const conversations=await uspFetchAllMessagesRows(()=>sb.from('usp_conversations').select('id,kind,subject,updated_at,buyer_id,seller_id,service_id,order_id').or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false}),'Conversations query');
+   const ids=conversations.map(c=>c.id);
+   const messages=ids.length?await uspFetchAllMessagesRows(()=>sb.from('usp_messages').select('conversation_id,sender_id,body,created_at,read_at,attachment_path').in('conversation_id',ids).order('created_at',{ascending:false}),'Messages query'):[];
+   const latestByConversation={},unreadCounts={},senderKinds={};
+   messages.forEach(m=>{
+    if(!latestByConversation[m.conversation_id])latestByConversation[m.conversation_id]=m;
+    const conv=conversations.find(c=>c.id===m.conversation_id);
+    if(!conv)return;
+    if(m.sender_id===conv.seller_id)senderKinds[m.conversation_id+'_seller']=true;
+    if(m.sender_id===conv.buyer_id)senderKinds[m.conversation_id+'_buyer']=true;
+    if(m.sender_id!==user.id&&!m.read_at)unreadCounts[m.conversation_id]=(unreadCounts[m.conversation_id]||0)+1;
+   });
+   conversations.sort((a,b)=>new Date(latestByConversation[b.id]?.created_at||b.updated_at||0)-new Date(latestByConversation[a.id]?.created_at||a.updated_at||0));
+   const otherIds=[...new Set(conversations.map(c=>c.buyer_id===user.id?c.seller_id:c.buyer_id).filter(Boolean))];
+   const serviceIds=[...new Set(conversations.map(c=>c.service_id).filter(Boolean))];
    const [profilesResult,servicesResult]=await Promise.all([
     otherIds.length?timed(sb.from('profiles').select('id,full_name,username').in('id',otherIds),'Conversation participants'):Promise.resolve({data:[]}),
     serviceIds.length?timed(sb.from('services').select('id,title').in('id',serviceIds),'Conversation services'):Promise.resolve({data:[]})
@@ -1979,27 +2020,27 @@ window.USP_SUPABASE_CONFIG = {
    if(profilesResult.error)throw profilesResult.error;if(servicesResult.error)throw servicesResult.error;
    const profiles=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,p]));
    const services=Object.fromEntries((servicesResult.data||[]).map(v=>[v.id,v]));
-   let totalUnread=0;
-   data.forEach(c=>{
-    const latest=latestByConversation[c.id],otherId=c.buyer_id===user.id?c.seller_id:c.buyer_id,person=profiles[otherId];
-    const personName=person?.full_name||person?.username||(c.kind==='support'?'USP Support':'USP Member');
-    const serviceTitle=services[c.service_id]?.title,unread=unreadCounts[c.id]||0;totalUnread+=unread;
-    const row=document.createElement('button');row.type='button';row.className='usp-conversation-row';
-    row.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;margin:8px 0;padding:13px 15px;text-align:left;border:1px solid var(--line);border-left:4px solid '+(unread?'#2563eb':'transparent')+';border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer';
-    const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap';
-    const name=document.createElement('strong');name.textContent=personName+(c.kind==='support'?' · Support':'');
-    const date=document.createElement('small');date.className='muted';date.textContent=latest?.created_at?new Date(latest.created_at).toLocaleString():c.updated_at?new Date(c.updated_at).toLocaleString():'';
-    top.append(name,date);row.append(top);
-    if(serviceTitle){const service=document.createElement('small');service.className='muted';service.textContent=serviceTitle;row.append(service);}
-    const preview=document.createElement('span');preview.style.cssText='font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';preview.textContent=latest?(latest.body||(latest.attachment_path?'📷 Image':'Message')):'No messages yet';row.append(preview);
-    if(unread){const badge=document.createElement('span');badge.textContent=unread+' unread';badge.style.cssText='align-self:flex-start;padding:3px 9px;border-radius:20px;background:#16a34a;color:#fff;font-size:11px;font-weight:800';row.append(badge);}
-    row.addEventListener('click',()=>{window.uspExistingConversationId=c.id;window.uspOpenChat?.(c.kind,c.service_id,c.seller_id);});
-    target.append(row);
+   uspTotalUnread=0;
+   uspConversationCache=conversations.map(c=>{
+    const otherId=c.buyer_id===user.id?c.seller_id:c.buyer_id,person=profiles[otherId];
+    const unread=unreadCounts[c.id]||0;uspTotalUnread+=unread;
+    return {...c,_latest:latestByConversation[c.id],_unread:unread,_personName:person?.full_name||person?.username||(c.kind==='support'?'USP Support':'USP Member'),_serviceTitle:services[c.service_id]?.title,_hasSellerMessage:!!senderKinds[c.id+'_seller'],_hasBuyerMessage:!!senderKinds[c.id+'_buyer']};
    });
+   uspRenderConversationFilter();
    const menuMessage=document.querySelector('#uspAccountMenu [data-page="messages"]');
-   if(menuMessage){let badge=menuMessage.querySelector('.usp-unread-total');if(!badge){badge=document.createElement('span');badge.className='usp-unread-total';badge.style.cssText='float:right;margin-left:8px;padding:1px 7px;border-radius:20px;background:#16a34a;color:white;font-size:12px;font-weight:800';menuMessage.append(badge);}badge.textContent=totalUnread?String(totalUnread):'';badge.style.display=totalUnread?'inline-block':'none';}
+   if(menuMessage){let badge=menuMessage.querySelector('.usp-unread-total');if(!badge){badge=document.createElement('span');badge.className='usp-unread-total';badge.style.cssText='float:right;margin-left:8px;padding:1px 7px;border-radius:20px;background:#16a34a;color:white;font-size:12px;font-weight:800';menuMessage.append(badge);}badge.textContent=uspTotalUnread?String(uspTotalUnread):'';badge.style.display=uspTotalUnread?'inline-block':'none';}
   }catch(error){target.textContent='Messages error: '+(error?.message||String(error));console.error('USP messages load failed:',error);}
  }
+ document.querySelectorAll('#uspMessageFilters [data-message-filter]').forEach(button=>{
+  button.addEventListener('click',()=>{
+   uspMessageFilter=button.dataset.messageFilter;
+   document.querySelectorAll('#uspMessageFilters [data-message-filter]').forEach(b=>{
+    const active=b===button;b.classList.toggle('secondary',!active);b.setAttribute('aria-pressed',String(active));
+   });
+   if(uspConversationCache.length||uspCurrentMessageUser)uspRenderConversationFilter();
+   else loadConversationList();
+  });
+ });
  async function loadReceivedOrders(){
   const target=$('uspReceivedOrdersList');if(!target)return;
   target.textContent='Connecting to your account…';
