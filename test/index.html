@@ -854,7 +854,17 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
    <button class="btn" type="submit" id="uspDepositSubmit">Submit Deposit for Review</button><p id="uspDepositMessage" class="auth-message"></p>
   </form>
  </div>
- <div class="step" style="margin-top:16px"><h3>Wallet Analytics & History</h3><div id="uspWalletHistory" class="my-service-list">Loading…</div></div>
+ <div class="step" style="margin-top:16px">
+  <h3>Wallet History</h3>
+  <div class="wallet-history-section">
+   <button type="button" class="btn secondary" id="uspDepositHistoryToggle" aria-expanded="false" aria-controls="uspDepositHistoryPanel">＋ Deposit History</button>
+   <div id="uspDepositHistoryPanel" class="my-service-list hidden" style="margin-top:12px" aria-live="polite"><p class="muted">Click to view all deposits.</p></div>
+  </div>
+  <div class="wallet-history-section" style="margin-top:12px">
+   <button type="button" class="btn secondary" id="uspWithdrawHistoryToggle" aria-expanded="false" aria-controls="uspWithdrawHistoryPanel">＋ Withdraw History</button>
+   <div id="uspWithdrawHistoryPanel" class="my-service-list hidden" style="margin-top:12px" aria-live="polite"><p class="muted">Click to view all withdrawals.</p></div>
+  </div>
+ </div>
  <div class="step hidden" id="uspAdminCashouts" style="margin-top:16px"><h3>Admin Cash-out Queue</h3><div id="uspAdminCashoutList"></div><h3>Admin Deposit Queue</h3><div id="uspAdminDepositList"></div><button class="btn secondary" id="uspReleaseWalletHolds" type="button">Release Matured Holds Now</button><p id="uspAdminWalletMessage" class="auth-message"></p></div>
 </section>
 </section><section class="wrap section" id="categories"><div class="sectionhead"><div><h2>Explore categories</h2><p>Find the skills you need in one place.</p></div></div><div class="categories" id="categoryGrid">
@@ -2026,17 +2036,79 @@ window.USP_SUPABASE_CONFIG = {
  window.uspRouteLoadOrders=loadReceivedOrders;
  window.uspRouteLoadMessages=loadConversationList;
  window.uspRouteModuleReady=true;
+ async function uspFetchAllRows(makeQuery){
+  const pageSize=500,all=[];
+  for(let offset=0;;offset+=pageSize){
+   const {data,error}=await makeQuery().range(offset,offset+pageSize-1);
+   if(error)throw error;
+   const batch=data||[];all.push(...batch);
+   if(batch.length<pageSize)break;
+  }
+  return all;
+ }
+ function uspHistoryCard(title,amount,date,status,detail){
+  const card=document.createElement('div');card.className='my-service-item';
+  const strong=document.createElement('strong');strong.textContent=title+' · '+fmt(amount);
+  const small=document.createElement('small');small.textContent=(date?new Date(date).toLocaleString():'Date unavailable')+' · '+(status||'Status unavailable');
+  const p=document.createElement('p');p.className='muted';p.textContent=detail||'';
+  card.append(strong,small,p);return card;
+ }
+ async function loadDepositHistory(){
+  const panel=$('uspDepositHistoryPanel');panel.textContent='Loading all deposits…';
+  try{
+   const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in to view deposit history.');
+   const [deposits,credits]=await Promise.all([
+    uspFetchAllRows(()=>sb.from('usp_deposits').select('id,network,amount,txid,status,admin_note,submitted_at,reviewed_at,approved_at').eq('buyer_id',user.id).order('submitted_at',{ascending:false})),
+    uspFetchAllRows(()=>sb.from('usp_wallet_ledger').select('id,deposit_id,entry_type,amount,status,description,created_at').eq('user_id',user.id).eq('entry_type','deposit_credit').order('created_at',{ascending:false}))
+   ]);
+   const byDeposit=new Map(credits.filter(x=>x.deposit_id).map(x=>[x.deposit_id,x]));
+   const rows=deposits.map(d=>{const l=byDeposit.get(d.id);return {date:d.submitted_at||l?.created_at,amount:d.amount,status:d.status,detail:'USDT '+d.network+' · TXID: '+d.txid+(d.admin_note?' · '+d.admin_note:'')+(l?' · Wallet credit: '+l.status:'')};});
+   const known=new Set(deposits.map(d=>d.id));
+   credits.filter(l=>!l.deposit_id||!known.has(l.deposit_id)).forEach(l=>rows.push({date:l.created_at,amount:l.amount,status:l.status,detail:l.description||'USDT deposit credit'}));
+   rows.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+   panel.replaceChildren();
+   if(!rows.length){panel.textContent='No deposits yet';return;}
+   rows.forEach(x=>panel.append(uspHistoryCard('Deposit',x.amount,x.date,x.status,x.detail)));
+  }catch(err){panel.textContent='Could not load deposit history: '+(err.message||String(err));}
+ }
+ async function loadWithdrawHistory(){
+  const panel=$('uspWithdrawHistoryPanel');panel.textContent='Loading all withdrawals…';
+  try{
+   const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in to view withdrawal history.');
+   const [withdrawals,debits]=await Promise.all([
+    uspFetchAllRows(()=>sb.from('usp_withdrawals').select('id,network,destination_address,gross_amount,fee_amount,net_amount,status,tx_hash,requested_at,completed_at').eq('user_id',user.id).order('requested_at',{ascending:false})),
+    uspFetchAllRows(()=>sb.from('usp_wallet_ledger').select('id,withdrawal_id,entry_type,amount,status,description,created_at').eq('user_id',user.id).in('entry_type',['cashout_debit','cashout_refund']).order('created_at',{ascending:false}))
+   ]);
+   const byWithdrawal=new Map();
+   debits.forEach(l=>{if(l.withdrawal_id&&!byWithdrawal.has(l.withdrawal_id))byWithdrawal.set(l.withdrawal_id,l);});
+   const rows=withdrawals.map(w=>{const l=byWithdrawal.get(w.id);return {date:w.requested_at||l?.created_at,amount:-Number(w.gross_amount),status:w.status,detail:'USDT '+w.network+' · Fee '+fmt(w.fee_amount)+' · Net '+fmt(w.net_amount)+' · '+(w.tx_hash||'No TX hash yet')+(l?' · Ledger: '+l.status:'')};});
+   const known=new Set(withdrawals.map(w=>w.id));
+   debits.filter(l=>!l.withdrawal_id||!known.has(l.withdrawal_id)).forEach(l=>rows.push({date:l.created_at,amount:l.amount,status:l.status,detail:l.description||l.entry_type}));
+   rows.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+   panel.replaceChildren();
+   if(!rows.length){panel.textContent='No withdrawals yet';return;}
+   rows.forEach(x=>panel.append(uspHistoryCard('Withdrawal',x.amount,x.date,x.status,x.detail)));
+  }catch(err){panel.textContent='Could not load withdrawal history: '+(err.message||String(err));}
+ }
  async function loadWallet(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return;
-  const {data:ledger,error}=await sb.from('usp_wallet_ledger').select('id,entry_type,amount,status,description,created_at,order_id,deposit_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(500);
-  if(error){$('uspWalletHistory').textContent='Wallet SQL migration pending: '+error.message;return;}
-  const available=(ledger||[]).filter(x=>x.status==='available').reduce((s,x)=>s+Number(x.amount),0);
-  const held=(ledger||[]).filter(x=>x.status==='held').reduce((s,x)=>s+Number(x.amount),0);
-  $('uspAvailableBalance').textContent=fmt(available);$('uspHeldBalance').textContent=fmt(held);
-  const {data:withdrawals,werror}=await sb.from('usp_withdrawals').select('*').eq('user_id',user.id).order('requested_at',{ascending:false}).limit(100);
-  const rows=[...(ledger||[]).filter(x=>x.entry_type!=='cashout_debit').map(x=>({date:x.created_at,type:x.entry_type,amount:x.amount,status:x.status,detail:x.description||x.order_id||x.deposit_id})),...(withdrawals||[]).map(x=>({date:x.requested_at,type:'Cash out',amount:-x.gross_amount,status:x.status,detail:'Fee '+fmt(x.fee_amount)+' · Net '+fmt(x.net_amount)+' · '+(x.tx_hash||'No TX hash yet')}))].sort((a,b)=>new Date(b.date)-new Date(a.date));
-  $('uspWalletHistory').innerHTML=rows.length?rows.map(x=>'<div class="my-service-item"><strong>'+safeHtml(x.type)+' · '+fmt(x.amount)+'</strong><small>'+safeHtml(new Date(x.date).toLocaleString())+' · '+safeHtml(x.status)+'</small><p class="muted">'+safeHtml(x.detail||'')+'</p></div>').join(''):'No wallet transactions yet.';
+  try{
+   const ledger=await uspFetchAllRows(()=>sb.from('usp_wallet_ledger').select('id,amount,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}));
+   const available=ledger.filter(x=>x.status==='available').reduce((sum,x)=>sum+Number(x.amount),0);
+   const held=ledger.filter(x=>x.status==='held').reduce((sum,x)=>sum+Number(x.amount),0);
+   $('uspAvailableBalance').textContent=fmt(available);$('uspHeldBalance').textContent=fmt(held);
+  }catch(error){console.error('USP wallet balance load failed:',error);$('uspAvailableBalance').textContent='Unavailable';$('uspHeldBalance').textContent='Unavailable';}
  }
+ $('uspDepositHistoryToggle').addEventListener('click',async()=>{
+  const panel=$('uspDepositHistoryPanel'),button=$('uspDepositHistoryToggle'),opening=panel.classList.contains('hidden');
+  panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));button.textContent=(opening?'− ':'＋ ')+'Deposit History';
+  if(opening)await loadDepositHistory();
+ });
+ $('uspWithdrawHistoryToggle').addEventListener('click',async()=>{
+  const panel=$('uspWithdrawHistoryPanel'),button=$('uspWithdrawHistoryToggle'),opening=panel.classList.contains('hidden');
+  panel.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));button.textContent=(opening?'− ':'＋ ')+'Withdraw History';
+  if(opening)await loadWithdrawHistory();
+ });
  $('uspCashoutAmount').addEventListener('input',()=>{const n=Number($('uspCashoutAmount').value||0);$('uspCashoutPreview').textContent='Fee: '+fmt(n*.01)+' · Net receive: '+fmt(n*.99);});
  $('uspDepositForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=$('uspDepositSubmit'),msg=$('uspDepositMessage'),file=$('uspDepositProof').files[0];btn.disabled=true;msg.textContent='Uploading proof…';
