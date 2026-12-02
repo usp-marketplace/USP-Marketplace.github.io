@@ -2446,7 +2446,14 @@ window.USP_SUPABASE_CONFIG = {
    admin:['uspAdminReports','uspSupportAdmin']
   };
   if(!routeIds[page])return false;
-  try{if(typeof window.uspNavigate==='function')window.uspNavigate(page);}catch(err){console.error('USP menu navigation:',page,err);}
+  // Use the SPA router as the single renderer. Do not immediately run a second
+  // visibility pass over the same page: duplicate routing was leaving routes blank.
+  let routed=false;
+  try{if(typeof window.uspNavigate==='function')routed=window.uspNavigate(page)===true;}catch(err){console.error('USP menu navigation:',page,err);}
+  if(routed){
+   const rendered=routeIds[page].map(id=>document.getElementById(id)).find(node=>node&&!node.classList.contains('hidden'));
+   if(rendered)return true;
+  }
   if(page==='profile'||page==='listing'){
    const isProfile=page==='profile',id=isProfile?'uspProfilePage':'uspListingPage';
    let route=document.getElementById(id);
