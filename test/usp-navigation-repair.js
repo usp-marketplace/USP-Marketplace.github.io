@@ -109,7 +109,7 @@
   const catLink=target.closest('#categoryGrid a.category');
   if(catLink){e.preventDefault();e.stopImmediatePropagation();categoryRoute(catLink.dataset.filter||catLink.querySelector('strong')?.textContent||catLink.textContent);return;}
   if(target.closest('#uspCategoryBack')){e.preventDefault();e.stopImmediatePropagation();setRoute('marketplace');$('uspCategoryPage')?.classList.add('hidden');if(typeof window.uspNavigate==='function')window.uspNavigate('marketplace');else{$('categories')?.classList.remove('hidden');$('services')?.classList.remove('hidden');}return;}
-  const seller=target.closest('#uspBecomeSellerLink,a[href="#seller-application"],a[href="#join"],[data-page="sellerapply"],[data-launch-page="sellerapply"]');
+  const seller=target.closest('#uspSellerHeaderButton,#uspBecomeSellerLink,a[href="#seller-application"],a[href="#join"],[data-page="sellerapply"],[data-launch-page="sellerapply"]');
   if(seller){e.preventDefault();e.stopImmediatePropagation();sellerRoute(true);return;}
   const supportButton=target.closest('#uspOpenSupportChat,#uspSupportOpenChat,[data-open-support-chat],button');
   if(supportButton&&(/open support chat/i.test(supportButton.textContent||''))){e.preventDefault();e.stopImmediatePropagation();supportChat();return;}
@@ -125,7 +125,7 @@
   if(u.searchParams.get('page')==='category')categoryRoute(u.searchParams.get('category'),false);
   else if(u.searchParams.get('page')==='sellerapply')sellerRoute(false);
   // Normalize legacy seller links so their destination is explicit and inspectable.
-  document.querySelectorAll('#uspBecomeSellerLink,a[href="#seller-application"],a[href="#join"]').forEach(a=>a.setAttribute('href','?page=sellerapply'));
+  document.querySelectorAll('#uspSellerHeaderButton,#uspBecomeSellerLink,a[href="#seller-application"],a[href="#join"]').forEach(a=>a.setAttribute('href','?page=sellerapply'));
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
