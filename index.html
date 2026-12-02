@@ -2155,6 +2155,9 @@ window.USP_SUPABASE_CONFIG = {
  if(listingCard)listingPage.append(listingCard);
  if(myListCard)listingPage.append(myListCard);
  if(approval)listingPage.append(approval);
+ // The profile and listing forms are moved out of the dashboard into their own routes.
+ // Clear any inherited hidden state from their original dashboard containers.
+ [profileCard,listingCard,myListCard,approval].forEach(card=>{if(card){card.classList.remove('hidden');card.removeAttribute('hidden');}});
  const pages={
   wallet:['uspWalletPage'],
   messages:['uspMessagesPage'],
@@ -2173,6 +2176,13 @@ window.USP_SUPABASE_CONFIG = {
  function show(page,writeUrl){
   if(!known.has(page))page='marketplace';
   const allowed=new Set(pages[page]);
+  if(page==='profile'||page==='listing'){
+   const routePage=$(page==='profile'?'uspProfilePage':'uspListingPage');
+   routePage?.classList.remove('hidden');routePage?.removeAttribute('hidden');
+   const routeCard=page==='profile'?routePage?.querySelector('#profileForm')?.closest('.step'):routePage?.querySelector('#serviceForm')?.closest('.step');
+   routeCard?.classList.remove('hidden');routeCard?.removeAttribute('hidden');
+   if(routeCard)routeCard.style.display='block';
+  }
   if(page==='category'){
    const params=new URL(location.href).searchParams,selected=params.get('category')||window.uspSelectedCategory||'';
    window.uspSelectedCategory=selected;
