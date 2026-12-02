@@ -2452,7 +2452,10 @@ window.USP_SUPABASE_CONFIG = {
   try{if(typeof window.uspNavigate==='function')routed=window.uspNavigate(page)===true;}catch(err){console.error('USP menu navigation:',page,err);}
   if(routed){
    const rendered=routeIds[page].map(id=>document.getElementById(id)).find(node=>node&&!node.classList.contains('hidden'));
-   if(rendered)return true;
+   // A visible profile shell is not enough: the actual profile form must be
+   // inside it, otherwise continue into the recovery path below and reattach it.
+   const profileForm=page==='profile'?document.getElementById('profileForm'):null;
+   if(rendered&&(page!=='profile'||(profileForm&&rendered.contains(profileForm))))return true;
   }
   if(page==='profile'||page==='listing'){
    const isProfile=page==='profile',id=isProfile?'uspProfilePage':'uspListingPage';
