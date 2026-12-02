@@ -2333,12 +2333,14 @@ window.USP_SUPABASE_CONFIG = {
   if(category){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    window.uspSelectedCategory=category.dataset.filter||category.textContent.trim();
-   show('category',true);
+   if(typeof window.uspNavigate==='function')window.uspNavigate('category');
+   else window.location.href=category.getAttribute('href');
    return;
   }
   if(e.target.closest('#uspCategoryBack')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   show('marketplace',true);
+   if(typeof window.uspNavigate==='function')window.uspNavigate('marketplace');
+   else window.location.href='https://usp-marketplace.github.io/#categories';
    setTimeout(()=>document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),50);
    return;
   }
