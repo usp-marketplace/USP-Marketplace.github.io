@@ -1177,7 +1177,7 @@ window.USP_SUPABASE_CONFIG = {
        if(item.dataset.page==='logout'){await client.auth.signOut();window.location.reload();return;}
        if(item.dataset.page==='marketplace'&&item.dataset.section){window.uspNavigate?.('marketplace');setTimeout(()=>document.getElementById(item.dataset.section)?.scrollIntoView({behavior:'smooth'}),120);return;}
        const page=item.dataset.page;
-       if(page==='profile'){routeAccountMenu('profile','');return;}
+       if(page==='profile'){if(typeof window.uspOpenProfile==='function'){window.uspOpenProfile();}else{console.error('USP Profile navigation is not ready yet.');}return;}
        let routed=false;
        try{if(typeof window.uspNavigate==='function'){window.uspNavigate(page);routed=true;}}catch(routeError){console.error('USP menu route failed:',page,routeError);}
        const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
@@ -2570,6 +2570,8 @@ window.USP_SUPABASE_CONFIG = {
   }
   return true;
  }
+ // Expose the profile route for the earlier hamburger-menu script, which runs in a separate scope.
+ window.uspOpenProfile=()=>routeAccountMenu('profile','');
  // One early, unified navigation handler. Run before other document-level click handlers
  // so older menu listeners cannot swallow clicks or leave the current page unchanged.
  window.addEventListener('click',e=>{
@@ -2599,7 +2601,7 @@ window.USP_SUPABASE_CONFIG = {
   if(target.closest('#uspProfileButton')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    document.getElementById('uspAccountMenu')?.classList.add('hidden');
-   routeAccountMenu('profile','');
+   window.uspOpenProfile?.();
    return;
   }
   if(target.closest('#uspSellerHeaderButton')){
