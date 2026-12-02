@@ -2222,7 +2222,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   else if(adminRecord){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
   else{adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
   const listingItem=document.querySelector('#uspAccountMenu [data-page="listing"]'),ordersItem=document.querySelector('#uspAccountMenu [data-page="orders"]');const yourOrdersItem=document.querySelector('#uspAccountMenu [data-page="your-orders"]');
-  yourOrdersItem?.classList.remove('hidden');if(p?.account_type==='buyer'){listingItem?.classList.add('hidden');ordersItem?.classList.add('hidden');}else{listingItem?.classList.remove('hidden');ordersItem?.classList.remove('hidden');}
+  yourOrdersItem?.classList.toggle('hidden',(p?.account_type||'buyer')!=='buyer');if(p?.account_type==='buyer'){listingItem?.classList.add('hidden');ordersItem?.classList.add('hidden');}else{listingItem?.classList.remove('hidden');ordersItem?.classList.remove('hidden');}
   if(p?.date_of_birth&&$('profileDob'))$('profileDob').value=p.date_of_birth;
    if(p?.avatar_path){const {data:avatarUrl}=sb.storage.from('usp-listing-images').getPublicUrl(p.avatar_path);if(avatarUrl?.publicUrl)$('profileAvatarPreview').src=avatarUrl.publicUrl;}
   $('profileForm').addEventListener('submit',async e=>{
@@ -3225,6 +3225,6 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/test/usp-safe-fix.js?v=232"></script>
 <script src="/test/usp-navigation-repair.js?v=228"></script>
 <script src="/test/usp-runtime-diagnostics.js?v=1"></script>
-<script src="/test/usp-your-orders.js?v=1"></script>
-<script src="/test/usp-wallet-network-display.js?v=1"></script>
+<script src="/test/usp-your-orders.js?v=2"></script>
+<script src="/test/usp-wallet-network-display.js?v=2"></script>
 </body></html>
