@@ -1159,7 +1159,7 @@ window.USP_SUPABASE_CONFIG = {
    let accountMenu=document.getElementById('uspAccountMenu');
    if(!accountMenu&&accountMenuButton){
      accountMenu=document.createElement('div');accountMenu.id='uspAccountMenu';accountMenu.className='hidden';
-     accountMenu.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button type="button" data-page="marketplace" data-section="categories"><span class="usp-account-icon">▦</span><span class="usp-account-label">Categories</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="marketplace" data-section="services"><span class="usp-account-icon">✦</span><span class="usp-account-label">Services & Features</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="marketplace" data-section="how"><span class="usp-account-icon">◎</span><span class="usp-account-label">How USP Works</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="sellerapply" class="usp-menu-provider"><span class="usp-account-icon">＋</span><span class="usp-account-label">Become a Service Provider</span><span class="usp-account-arrow">›</span></button><div class="usp-menu-section-title">MY ACCOUNT</div><button type="button" data-page="listing"><span class="usp-account-icon">＋</span><span class="usp-account-label">New Listing</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="wallet"><span class="usp-account-icon">▣</span><span class="usp-account-label">My Wallet / Payments</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="messages"><span class="usp-account-icon">✉</span><span class="usp-account-label">Messages</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="orders"><span class="usp-account-icon">▤</span><span class="usp-account-label">Received Orders</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="profile"><span class="usp-account-icon">♟</span><span class="usp-account-label">Profile Settings</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="logout" class="danger"><span class="usp-account-icon">↪</span><span class="usp-account-label">Log out</span></button>';
+     accountMenu.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button type="button" data-page="marketplace" data-section="categories"><span class="usp-account-icon">▦</span><span class="usp-account-label">Categories</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="marketplace" data-section="how"><span class="usp-account-icon">◎</span><span class="usp-account-label">How USP Works</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="sellerapply" class="usp-menu-provider"><span class="usp-account-icon">＋</span><span class="usp-account-label">Become a Service Provider</span><span class="usp-account-arrow">›</span></button><div class="usp-menu-section-title">MY ACCOUNT</div><button type="button" data-page="listing"><span class="usp-account-icon">＋</span><span class="usp-account-label">New Listing</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="wallet"><span class="usp-account-icon">▣</span><span class="usp-account-label">My Wallet / Payments</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="messages"><span class="usp-account-icon">✉</span><span class="usp-account-label">Messages</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="orders"><span class="usp-account-icon">▤</span><span class="usp-account-label">Received Orders</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="profile"><span class="usp-account-icon">♟</span><span class="usp-account-label">Profile Settings</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="logout" class="danger"><span class="usp-account-icon">↪</span><span class="usp-account-label">Log out</span></button>';
      document.querySelector('.topbar')?.append(accountMenu);
      accountMenuButton.addEventListener('click',()=>accountMenu.classList.toggle('hidden'));
      accountMenu.addEventListener('click',async e=>{
@@ -1903,7 +1903,7 @@ window.USP_SUPABASE_CONFIG = {
  function ensureMenu(){
   if($('uspAccountMenu'))return;
   const m=document.createElement('div');m.id='uspAccountMenu';m.className='hidden';
-  m.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button data-page="marketplace" data-section="categories">▦ Categories</button><button data-page="marketplace" data-section="services">✦ Services & Features</button><button data-page="marketplace" data-section="how">◎ How USP Works</button><button data-page="sellerapply" class="usp-menu-provider">＋ Become a Service Provider</button><div class="usp-menu-section-title">MY ACCOUNT</div><button data-page="listing">＋ New Listing</button><button data-page="wallet">▣ My Wallet / Payments</button><button data-page="messages">✉ Messages</button><button data-page="orders">▤ Received Orders</button><button data-page="profile">👤 Profile Settings</button><button data-page="adminreports" class="hidden" id="uspAdminReportsMenu">🛡 Admin Reports & Extensions</button><button data-page="adminwallet" class="hidden" id="uspAdminWalletMenu">💳 Admin Payments</button><button data-page="logout" class="danger">↪ Log out</button>';
+  m.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button data-page="marketplace" data-section="categories">▦ Categories</button><button data-page="marketplace" data-section="how">◎ How USP Works</button><button data-page="sellerapply" class="usp-menu-provider">＋ Become a Service Provider</button><div class="usp-menu-section-title">MY ACCOUNT</div><button data-page="listing">＋ New Listing</button><button data-page="wallet">▣ My Wallet / Payments</button><button data-page="messages">✉ Messages</button><button data-page="orders">▤ Received Orders</button><button data-page="profile">👤 Profile Settings</button><button data-page="adminreports" class="hidden" id="uspAdminReportsMenu">🛡 Admin Reports & Extensions</button><button data-page="adminwallet" class="hidden" id="uspAdminWalletMenu">💳 Admin Payments</button><button data-page="logout" class="danger">↪ Log out</button>';
   document.querySelector('.topbar').append(m);
   $('uspHamburger').addEventListener('click',()=>m.classList.toggle('hidden'));
   m.addEventListener('click',async e=>{const b=e.target.closest('[data-page]');if(!b)return;m.classList.add('hidden');const page=b.dataset.page;if(page==='marketplace'&&b.dataset.section){window.uspNavigate?.('marketplace');setTimeout(()=>document.getElementById(b.dataset.section)?.scrollIntoView({behavior:'smooth'}),120);return;}
@@ -2448,32 +2448,42 @@ window.USP_SUPABASE_CONFIG = {
   if(!routeIds[page])return false;
   try{if(typeof window.uspNavigate==='function')window.uspNavigate(page);}catch(err){console.error('USP menu navigation:',page,err);}
   if(page==='profile'||page==='listing'){
-   const id=page==='profile'?'uspProfilePage':'uspListingPage';
+   const isProfile=page==='profile',id=isProfile?'uspProfilePage':'uspListingPage';
    let route=document.getElementById(id);
    if(!route){
     route=document.createElement('section');route.id=id;route.className='wrap section';
+    main.appendChild(route);
+   }
+   const form=document.getElementById(isProfile?'profileForm':'serviceForm');
+   let card=isProfile?(form?.closest('.step')||document.querySelector('#accountDashboard .dashboard-grid > .step')):(document.getElementById('sellerPublishCard')||form?.closest('.step'));
+   const extra=isProfile?[]:[document.getElementById('myServiceList')?.closest('.step'),document.getElementById('adminApprovalPanel')];
+   if(card&&!route.contains(card))route.appendChild(card);
+   extra.forEach(node=>{if(node&&!route.contains(node))route.appendChild(node);});
+   route.classList.remove('hidden');route.removeAttribute('hidden');
+   route.style.setProperty('display','block','important');
+   if(!route.querySelector('.sectionhead')){
     const head=document.createElement('div');head.className='sectionhead';
-    const h=document.createElement('h2');h.textContent=page==='profile'?'Profile Settings':'New Listing';
-    head.append(h);route.append(head);main.append(route);
+    const h=document.createElement('h2');h.textContent=isProfile?'Profile Settings':'New Listing';
+    head.appendChild(h);route.prepend(head);
    }
-   const form=document.getElementById(page==='profile'?'profileForm':'serviceForm');
-   let card=page==='profile'?form?.closest('.step'):(document.getElementById('sellerPublishCard')||form?.closest('.step'));
-   // Profile content can be left inside the retired, hidden dashboard wrapper by
-   // older auth initialization. Move the actual form card into the visible route.
-   if(page==='profile'&&!card)card=document.querySelector('#accountDashboard .dashboard-grid > .step');
-   const extra=page==='listing'?[document.getElementById('myServiceList')?.closest('.step'),document.getElementById('adminApprovalPanel')]:[];
-   [card,...extra].forEach(node=>{if(node&&!route.contains(node))route.append(node);if(node){node.classList.remove('hidden');node.removeAttribute('hidden');node.style.removeProperty('display');}});
-   if(page==='profile'){
-    route.classList.remove('hidden');route.removeAttribute('hidden');route.style.setProperty('display','block','important');
-    if(!route.querySelector('.sectionhead')){
-     const head=document.createElement('div');head.className='sectionhead';
-     const h=document.createElement('h2');h.textContent='Profile Settings';head.append(h);route.prepend(head);
-    }
+   [card,...extra].forEach(node=>{
+    if(!node)return;
+    node.classList.remove('hidden');node.removeAttribute('hidden');
+    node.style.setProperty('display','block','important');
+   });
+   if(form){
+    form.classList.remove('hidden');form.removeAttribute('hidden');
+    form.style.setProperty('display','block','important');
    }
-   if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.removeProperty('display');}
   }
   const allowed=new Set(routeIds[page]);
   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',!allowed.has(node.id)));
+  if(page==='profile'){
+   const route=document.getElementById('uspProfilePage');
+   route?.classList.remove('hidden');route?.style.setProperty('display','block','important');
+   const card=document.getElementById('profileForm')?.closest('.step');
+   card?.classList.remove('hidden');card?.style.setProperty('display','block','important');
+  }
   const hero=main.querySelector('.hero');
   if(hero)hero.classList.toggle('hidden',page!=='marketplace');
   if(page==='marketplace'){
