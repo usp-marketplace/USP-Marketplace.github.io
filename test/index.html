@@ -864,7 +864,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
  </div>
  <div class="step" style="margin-top:16px"><h3>Deposit USDT</h3><p class="muted">Minimum deposit 1 USDT. Deposits remain on hold until USP admin verifies them; approved deposits become withdrawable after 24 hours.</p>
   <form id="uspDepositForm" class="profile-form">
-   <label for="uspDepositNetwork">Blockchain Network</label><select id="uspDepositNetwork" class="auth-input"><option>TRC20</option><option>ERC20</option><option>BEP20</option><option>POLYGON</option></select>
+   <label for="uspDepositNetwork">Blockchain Network</label><select id="uspDepositNetwork" class="auth-input"><option>TRC20</option><option>ERC20</option><option>BEP20</option><option>POLYGON</option></select><div id="uspDepositNetworkAddressCard" class="usp-wallet-network-card" aria-live="polite"></div>
    <label for="uspDepositAmount">Amount (USDT)</label><input id="uspDepositAmount" class="auth-input" type="number" min="1" step="0.000001" required>
    <label for="uspDepositTxid">Transaction Hash / TXID</label><input id="uspDepositTxid" class="auth-input" required>
    <label for="uspDepositProof">Payment Screenshot</label><input id="uspDepositProof" class="auth-input" type="file" accept="image/jpeg,image/png,image/webp" required>
@@ -1187,7 +1187,31 @@ window.USP_SUPABASE_CONFIG = {
   window.scrollTo({top:0,behavior:'instant'});
   return true;
  }
- window.uspForceAccountRoute=forceAccountRoute;
+ 
+  // Keep buyer Your Orders visible in every hamburger-menu instance and after menu rebuilds.
+  window.uspEnsureBuyerOrdersMenuItem=function(){
+    const menu=document.getElementById('uspAccountMenu');
+    if(!menu)return;
+    let item=menu.querySelector('[data-page="your-orders"]');
+    if(!item){
+      item=document.createElement('button');
+      item.type='button';
+      item.dataset.page='your-orders';
+      item.innerHTML='<span class="usp-account-icon">🛍</span><span class="usp-account-label">Your Orders</span><span class="usp-account-arrow">›</span>';
+      const received=menu.querySelector('[data-page="orders"]');
+      if(received)received.insertAdjacentElement('afterend',item);
+      else menu.append(item);
+    }
+    item.classList.toggle('hidden',String(window.uspAccountType||'buyer').toLowerCase()!=='buyer');
+  };
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#uspHamburger'))window.uspEnsureBuyerOrdersMenuItem?.();
+  },true);
+  const uspMenuObserver=new MutationObserver(function(){window.uspEnsureBuyerOrdersMenuItem?.();});
+  uspMenuObserver.observe(document.documentElement,{childList:true,subtree:true});
+  window.uspEnsureBuyerOrdersMenuItem?.();
+
+window.uspForceAccountRoute=forceAccountRoute;
  function showSignedIn(user){
    if(!user)return;
    overlay.classList.add('hidden');
