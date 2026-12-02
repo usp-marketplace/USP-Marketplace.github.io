@@ -2157,7 +2157,10 @@ window.USP_SUPABASE_CONFIG = {
 (()=> {
  const $=id=>document.getElementById(id);
  const securityCfg=window.USP_SUPABASE_CONFIG;
- const securityClient=securityCfg?.url&&securityCfg?.anonKey&&window.supabase?window.supabase.createClient(securityCfg.url,securityCfg.anonKey):null;
+ // A Supabase client initialization problem must never abort page/router creation.
+ let securityClient=null;
+ try{if(securityCfg?.url&&securityCfg?.anonKey&&window.supabase?.createClient)securityClient=window.supabase.createClient(securityCfg.url,securityCfg.anonKey);}
+ catch(clientInitError){console.error('USP security auth client initialization failed:',clientInitError);}
  const main=document.querySelector('main');
  if(!main)return;
  const makePage=(id,title)=>{let p=$(id);if(!p){p=document.createElement('section');p.id=id;p.className='wrap section hidden';p.innerHTML='<div class="sectionhead"><div><h2>'+title+'</h2></div></div>';main.append(p);}return p;};
@@ -2240,7 +2243,8 @@ window.USP_SUPABASE_CONFIG = {
    ['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','security');history.pushState({uspPage:'security'},'',u);}
    document.title='USP Marketplace · Security & Authentication';
-   initSecurityPage();
+   // Render first; optional auth/MFA setup errors must not send the user back to Marketplace.
+   try{initSecurityPage();}catch(securityInitError){console.error('USP Security page initialization failed:',securityInitError);const status=document.getElementById('uspAuthenticatorStatus');if(status)status.textContent='Authenticator status is temporarily unavailable. Password settings remain available.';}
    window.scrollTo({top:0,behavior:'instant'});
    return true;
   }
@@ -2407,8 +2411,11 @@ window.USP_SUPABASE_CONFIG = {
   $('uspSecurityChangePassword')?.addEventListener('click',()=>go('changepassword'));
   const setup=$('uspAuthenticatorSetup'),remove=$('uspAuthenticatorRemove'),status=$('uspAuthenticatorStatus'),box=$('uspAuthenticatorEnrollBox'),msg=$('uspAuthenticatorEnrollMessage');
   const refresh=async()=>{
-   if(!status||!securityClient.auth.mfa)return;
-   const {data,error}=await securityClient.auth.mfa.listFactors();
+   if(!status)return;
+   if(!securityClient?.auth?.mfa){status.textContent='Authenticator status is unavailable. Password settings remain available.';return;}
+   let data,error;
+   try{({data,error}=await securityClient.auth.mfa.listFactors());}
+   catch(refreshError){status.textContent='Could not check authenticator status: '+(refreshError?.message||'temporary error');return;}
    if(error){status.textContent='Could not check authenticator status: '+error.message;return;}
    const active=(data?.totp||[]).find(x=>x.status==='verified');
    window.uspActiveTotpFactor=active?.id||null;
@@ -3036,5 +3043,5 @@ window.uspLoadAdminSellerApplications=async function(){var target=el('uspAdminSe
 document.addEventListener('click',function(e){var link=e.target.closest('#uspBecomeSellerLink');if(link){e.preventDefault();window.uspNavigate('sellerapply');}},true);
 })();</script>
 <script src="/test/usp-safe-fix.js?v=232"></script>
-<script src="/test/usp-navigation-repair.js?v=227"></script>
+<script src="/test/usp-navigation-repair.js?v=228"></script>
 </body></html>
