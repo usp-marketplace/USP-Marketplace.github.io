@@ -264,11 +264,12 @@
     if (menuItem) {
       const page = menuItem.dataset.page;
       if (page === 'logout') return;
+      // Seller routing is owned by usp-navigation-repair.js. Do not swallow this click.
+      if (page === 'sellerapply') return;
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
-      if (page === 'sellerapply') window.uspTestSellerRoute?.();
-      else await routeAccountPage(page);
+      await routeAccountPage(page);
       return;
     }
     if (target.closest('#uspProfileButton')) {
@@ -277,10 +278,14 @@
       await routeAccountPage('profile');
       return;
     }
-    if (target.closest('#uspSellerHeaderButton,#uspBecomeSellerLink')) {
+    if (target.closest('#uspBecomeSellerLink')) {
+      // Let the dedicated route handler update the URL and show the seller page.
+      return;
+    }
+    if (target.closest('#uspSellerHeaderButton')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
-      window.uspTestSellerRoute?.();
+      await routeAccountPage('sellerapply');
       return;
     }
     const launch = target.closest('#uspLaunchpad [data-launch-page]');
@@ -293,10 +298,8 @@
     }
     const categoryLink = target.closest('#categoryGrid a.category[data-filter]');
     if (categoryLink) {
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      const selected = canonical(categoryLink.dataset.filter || categoryLink.textContent);
-      window.uspSelectedCategory = selected;
-      window.uspTestCategoryRoute?.(selected);
+      // The dedicated route handler owns category navigation. Allow its window-capture
+      // listener to receive this event instead of swallowing it with an undefined callback.
       return;
     }
     const back = target.closest('#uspCategoryBack');
