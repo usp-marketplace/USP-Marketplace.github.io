@@ -2332,13 +2332,14 @@ window.USP_SUPABASE_CONFIG = {
   const category=e.target.closest('#categoryGrid a.category[data-filter]');
   if(category){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   const destination=category.getAttribute('href');
-   window.location.href=destination;
+   window.uspSelectedCategory=category.dataset.filter||category.textContent.trim();
+   show('category',true);
    return;
   }
   if(e.target.closest('#uspCategoryBack')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-   window.location.href='https://usp-marketplace.github.io/?page=marketplace#categories';
+   show('marketplace',true);
+   setTimeout(()=>document.getElementById('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),50);
    return;
   }
  },true);
