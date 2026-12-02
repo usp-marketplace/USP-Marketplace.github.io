@@ -9,7 +9,6 @@
   'AI VIDEOS':['AI Video','AI Avatar','AI Ads','AI Shorts'],
   'IMAGE EDITING TOOL':['Logo Design','Photo Editing','Thumbnails','Banners'],
   'VIDEO EDITING TOOL':['Video Editing','Shorts / Reels','Thumbnails','Color Grading'],
-  'VOICE OVER SERVICE':['Voice Over','Dubbing','Podcast Editing','Audio Cleanup'],
   'YOUTUBE':['Channel Growth','Video SEO','Monetization Help','Channel Setup']
  };
  const norm=v=>String(v||'').trim().toUpperCase().replace(/TWEETER/g,'TWITTER').replace(/PANNEL/g,'PANEL');
