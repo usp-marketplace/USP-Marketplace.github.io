@@ -2573,23 +2573,32 @@ window.USP_SUPABASE_CONFIG = {
   return true;
  }
  // Expose the profile route for the earlier hamburger-menu script, which runs in a separate scope.
- window.uspOpenProfile=async()=>{
+ window.uspOpenProfile=()=>{
   try{
-   const cfg=window.USP_SUPABASE_CONFIG;
-   if(!cfg||!window.supabase)throw new Error('USP login service is not ready. Please refresh and try again.');
-   const authClient=window.supabase.createClient(cfg.url,cfg.anonKey);
-   const {data,error}=await authClient.auth.getSession();
-   if(error)throw error;
-   if(!data?.session){
-    document.querySelector('[data-auth="login"]')?.click();
-    setTimeout(()=>{const message=document.getElementById('authMessage');if(message)message.textContent='Log in to view your profile.';},0);
-    return false;
-   }
-   let opened=routeAccountMenu('profile','');
-   if(!opened&&typeof window.uspNavigate==='function')opened=window.uspNavigate('profile')===true;
-   if(!opened)throw new Error('Profile page could not be opened. Please refresh and try again.');
+   // This control is only shown after authentication. Avoid creating a second
+   // Supabase client here; route the signed-in user directly to the real form.
+   const opened=routeAccountMenu('profile','');
+   if(!opened)throw new Error('Profile form or page is not available.');
    return true;
-  }catch(err){console.error('USP profile open failed:',err);const message=document.getElementById('authMessage');if(message)message.textContent=err.message||'Could not open Profile.';return false;}
+  }catch(err){
+   console.error('USP profile open failed:',err);
+   const form=document.getElementById('profileForm');
+   const card=form?.closest('.step');
+   const main=document.querySelector('main');
+   if(form&&card&&main){
+    let page=document.getElementById('uspProfilePage');
+    if(!page){page=document.createElement('section');page.id='uspProfilePage';page.className='wrap section';page.innerHTML='<div class="sectionhead"><div><h2>Profile Settings</h2><p>Manage your personal information and account details.</p></div></div>';main.appendChild(page);}
+    if(!page.contains(card))page.appendChild(card);
+    Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==page));
+    page.classList.remove('hidden');page.style.setProperty('display','block','important');
+    card.classList.remove('hidden');card.style.setProperty('display','block','important');
+    form.classList.remove('hidden');form.style.setProperty('display','block','important');
+    window.scrollTo({top:0,behavior:'instant'});
+    return true;
+   }
+   alert('Profile form is missing. Please refresh the page and try again.');
+   return false;
+  }
  };
  // One early, unified navigation handler. Run before other document-level click handlers
  // so older menu listeners cannot swallow clicks or leave the current page unchanged.
