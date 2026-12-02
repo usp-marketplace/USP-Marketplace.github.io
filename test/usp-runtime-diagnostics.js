@@ -21,6 +21,8 @@
   write('main='+(main?'present; children='+Array.from(main.children).map(n=>n.id||n.tagName).join(','):'missing'));
   write('security='+describe(sec));
   write('profilePage='+describe(prof)+'; profileForm='+describe(form));
+  write('routerStep='+(window.uspRouterStep||'(not set)'));
+  write('routerInitError='+(window.uspRouterInitError||'(none)'));
   write('title='+document.title);
  }
  function install(){
