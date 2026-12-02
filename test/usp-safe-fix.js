@@ -224,8 +224,29 @@
   document.addEventListener('DOMContentLoaded',setupListingSubcategory,{once:true});
   if (document.readyState !== 'loading') setupListingSubcategory();
 
-  // One capture-phase handler routes visible account controls through the existing SPA router.
-  document.addEventListener('click', event => {
+  // One capture-phase handler routes account controls and opens Login when needed.
+  async function routeAccountPage(page) {
+    const protectedPages = new Set(['profile','listing','messages','orders','wallet','sellerapply','admin','adminreports','adminwallet']);
+    if (protectedPages.has(page)) {
+      try {
+        const auth = await db.auth.getUser();
+        if (auth.error || !auth.data?.user) {
+          $('authOverlay')?.classList.remove('hidden');
+          $('loginTab')?.click();
+          return;
+        }
+      } catch (_) {
+        $('authOverlay')?.classList.remove('hidden');
+        $('loginTab')?.click();
+        return;
+      }
+    }
+    if (page === 'adminreports') page = 'admin';
+    if (page === 'adminwallet') page = 'wallet';
+    window.uspNavigate?.(page);
+  }
+
+  window.addEventListener('click', async event => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     const menuItem = target.closest('#uspAccountMenu [data-page]');
@@ -235,14 +256,27 @@
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
-      if (page === 'adminreports' || page === 'adminwallet') { window.uspNavigate?.(page === 'adminwallet' ? 'wallet' : 'admin'); return; }
-      window.uspNavigate?.(page);
+      await routeAccountPage(page);
       return;
     }
     if (target.closest('#uspProfileButton')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
-      window.uspNavigate?.('profile');
+      await routeAccountPage('profile');
+      return;
+    }
+    if (target.closest('#uspSellerHeaderButton,#uspBecomeSellerLink')) {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      $('uspAccountMenu')?.classList.add('hidden');
+      await routeAccountPage('sellerapply');
+      return;
+    }
+    const launch = target.closest('#uspLaunchpad [data-launch-page]');
+    if (launch) {
+      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      const page = launch.dataset.launchPage === 'payments' ? 'wallet' : launch.dataset.launchPage;
+      if (page === 'support') { $('uspSupportFab')?.click(); return; }
+      await routeAccountPage(page);
       return;
     }
     const categoryLink = target.closest('#categoryGrid a.category[data-filter]');
@@ -250,9 +284,7 @@
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       const selected = canonical(categoryLink.dataset.filter || categoryLink.textContent);
       window.uspSelectedCategory = selected;
-      const url = new URL(location.href); url.searchParams.set('page','category'); url.searchParams.set('category',selected);
-      history.pushState({uspPage:'category'},'',url);
-      window.uspNavigate?.('category',false);
+      window.uspNavigate?.('category');
       return;
     }
     const back = target.closest('#uspCategoryBack');
@@ -262,7 +294,6 @@
       setTimeout(() => $('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
     }
   }, true);
-
   // Keep sub-category choices synchronized if the form is opened before DOMContentLoaded handlers run.
   document.addEventListener('change', event => {
     if (event.target?.id !== 'serviceCategory') return;
