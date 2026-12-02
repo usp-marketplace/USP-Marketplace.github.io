@@ -2155,16 +2155,17 @@ window.USP_SUPABASE_CONFIG = {
     categoryCards.forEach(card=>{const text=normalize((card.querySelector('h3')?.textContent||'')+' '+(card.querySelector('.muted')?.textContent||'')),price=Number(card.dataset.price||0);
      const subMatch=!activeSubcategory||text.includes(normalize(activeSubcategory))||(()=>{const words=normalize(activeSubcategory).split(' ').filter(w=>w.length>2);return words.length>0&&words.every(w=>text.includes(w));})();
      const priceMatch=(!low||price>=low)&&(!high||price<=high);
-     if(subMatch&&priceMatch){const clone=card.cloneNode(true);clone.addEventListener('click',()=>{const id=clone.dataset.serviceId;if(id){const u=new URL(location.href);u.searchParams.set('service',id);history.pushState({uspService:id},'',u);window.dispatchEvent(new PopStateEvent('popstate'));}});target.append(clone);found++;}
+     if(subMatch&&priceMatch){const clone=card.cloneNode(true);clone.style.cursor='pointer';clone.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const id=clone.dataset.serviceId;if(id){const u=new URL(location.href);u.searchParams.set('service',id);location.href=u.toString();}});target.append(clone);found++;}
     });
     if(count)count.textContent=found+' service'+(found===1?'':'s');
     if(!found){const empty=document.createElement('div');empty.className='empty';empty.textContent='No products found on USP';target.append(empty);}
    };
    renderOptions();renderResults();
-   options?.addEventListener('click',e=>{const b=e.target.closest('[data-subcategory]');if(!b)return;activeSubcategory=b.dataset.subcategory;options.querySelectorAll('.usp-subcategory-option').forEach(x=>x.classList.toggle('active',x===b));renderResults();});
-   $('uspCategoryPriceApply')?.addEventListener('click',renderResults);
-   [min,max].forEach(el=>el?.addEventListener('keydown',e=>{if(e.key==='Enter')renderResults();}));
-   $('uspCategoryReset')?.addEventListener('click',()=>{if(min)min.value='';if(max)max.value='';activeSubcategory='';options?.querySelectorAll('.usp-subcategory-option').forEach((x,i)=>x.classList.toggle('active',i===0));renderResults();});
+   if(options)options.onclick=e=>{const b=e.target.closest('[data-subcategory]');if(!b)return;activeSubcategory=b.dataset.subcategory;options.querySelectorAll('.usp-subcategory-option').forEach(x=>x.classList.toggle('active',x===b));renderResults();};
+   const applyButton=$('uspCategoryPriceApply'),resetButton=$('uspCategoryReset');
+   if(applyButton)applyButton.onclick=renderResults;
+   [min,max].forEach(el=>{if(el)el.onkeydown=e=>{if(e.key==='Enter')renderResults();};});
+   if(resetButton)resetButton.onclick=()=>{if(min)min.value='';if(max)max.value='';activeSubcategory='';options?.querySelectorAll('.usp-subcategory-option').forEach((x,i)=>x.classList.toggle('active',i===0));renderResults();};
   }
   if(page==='listing'){
    const card=$('serviceForm')?.closest('.step');
