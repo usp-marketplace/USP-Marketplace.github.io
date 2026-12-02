@@ -283,9 +283,7 @@
       return;
     }
     if (target.closest('#uspSellerHeaderButton')) {
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      $('uspAccountMenu')?.classList.add('hidden');
-      await routeAccountPage('sellerapply');
+      // Let usp-navigation-repair.js handle the seller route and preserve ?page=sellerapply.
       return;
     }
     const launch = target.closest('#uspLaunchpad [data-launch-page]');
