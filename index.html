@@ -2595,7 +2595,30 @@ window.USP_SUPABASE_CONFIG = {
   if(target.closest('#uspProfileButton')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    document.getElementById('uspAccountMenu')?.classList.add('hidden');
-   routeAccountMenu('profile','');
+   const opened=routeAccountMenu('profile','');
+   if(!opened){
+    const dashboard=document.getElementById('accountDashboard');
+    const form=document.getElementById('profileForm');
+    const card=form?.closest('.step');
+    if(dashboard&&form&&card){
+     Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==dashboard));
+     dashboard.querySelectorAll('.step').forEach(node=>node.classList.toggle('hidden',node!==card));
+     dashboard.querySelectorAll('.dashboard-grid.marketplace-tools').forEach(node=>node.classList.add('hidden'));
+     dashboard.classList.remove('hidden');dashboard.style.setProperty('display','block','important');
+     card.classList.remove('hidden');card.style.setProperty('display','block','important');
+     form.classList.remove('hidden');form.style.setProperty('display','block','important');
+     const heading=dashboard.querySelector('#dashboardGreeting');if(heading)heading.textContent='Profile Settings';
+     const u=new URL(location.href);u.searchParams.set('page','profile');history.pushState({uspPage:'profile'},'',u);
+     window.scrollTo({top:0,behavior:'instant'});
+    }
+   }
+   return;
+  }
+  if(target.closest('#uspSellerHeaderButton')){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   document.getElementById('uspAccountMenu')?.classList.add('hidden');
+   routeAccountMenu('sellerapply','');
+   return;
   }
  },true);
  document.addEventListener('click',e=>{
