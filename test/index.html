@@ -769,6 +769,13 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 @media(max-width:700px){.usp-order-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.usp-order-stat{padding:15px}}
 </style>
 
+<style>
+.usp-wallet-network-card{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0 16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.usp-wallet-network-card img{width:164px;height:164px;object-fit:contain;background:#fff;border-radius:10px;padding:6px}
+.usp-wallet-network-address{min-width:220px;flex:1;overflow-wrap:anywhere;font-weight:750}
+.usp-wallet-network-warning{flex-basis:100%;margin:0;color:var(--muted);font-size:13px}
+.usp-wallet-copy{margin-top:8px}
+</style>
 </head>
 <body>
 <div style="position:relative;z-index:1000;padding:7px 12px;text-align:center;background:#b91c1c;color:#fff;font:700 12px/1.4 system-ui;letter-spacing:.4px">TEST ENVIRONMENT — isolated test database; this is not the live production account system.</div>
@@ -1190,7 +1197,7 @@ window.USP_SUPABASE_CONFIG = {
    let accountMenu=document.getElementById('uspAccountMenu');
    if(!accountMenu&&accountMenuButton){
      accountMenu=document.createElement('div');accountMenu.id='uspAccountMenu';accountMenu.className='hidden';
-     accountMenu.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button type="button" data-page="marketplace" data-section="categories"><span class="usp-account-icon">▦</span><span class="usp-account-label">Categories</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="sellerapply" class="usp-menu-provider"><span class="usp-account-icon">＋</span><span class="usp-account-label">Become a Service Provider</span><span class="usp-account-arrow">›</span></button><div class="usp-menu-section-title">MY ACCOUNT</div><button type="button" data-page="listing"><span class="usp-account-icon">＋</span><span class="usp-account-label">New Listing</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="wallet"><span class="usp-account-icon">▣</span><span class="usp-account-label">My Wallet / Payments</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="messages"><span class="usp-account-icon">✉</span><span class="usp-account-label">Messages</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="orders"><span class="usp-account-icon">▤</span><span class="usp-account-label">Received Orders</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="profile"><span class="usp-account-icon">♟</span><span class="usp-account-label">Profile Settings</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="logout" class="danger"><span class="usp-account-icon">↪</span><span class="usp-account-label">Log out</span></button>';
+     accountMenu.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div><button type="button" data-page="marketplace" data-section="categories"><span class="usp-account-icon">▦</span><span class="usp-account-label">Categories</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="sellerapply" class="usp-menu-provider"><span class="usp-account-icon">＋</span><span class="usp-account-label">Become a Service Provider</span><span class="usp-account-arrow">›</span></button><div class="usp-menu-section-title">MY ACCOUNT</div><button type="button" data-page="listing"><span class="usp-account-icon">＋</span><span class="usp-account-label">New Listing</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="wallet"><span class="usp-account-icon">▣</span><span class="usp-account-label">My Wallet / Payments</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="messages"><span class="usp-account-icon">✉</span><span class="usp-account-label">Messages</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="orders"><span class="usp-account-icon">▤</span><span class="usp-account-label">Received Orders</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="your-orders"><span class="usp-account-icon">🛍</span><span class="usp-account-label">Your Orders</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="profile"><span class="usp-account-icon">♟</span><span class="usp-account-label">Profile Settings</span><span class="usp-account-arrow">›</span></button><button type="button" data-page="logout" class="danger"><span class="usp-account-icon">↪</span><span class="usp-account-label">Log out</span></button>';
      document.querySelector('.topbar')?.append(accountMenu);
      accountMenuButton.addEventListener('click',()=>accountMenu.classList.toggle('hidden'));
      accountMenu.addEventListener('click',async e=>{
@@ -1202,7 +1209,7 @@ window.USP_SUPABASE_CONFIG = {
        if(page==='profile'){if(typeof window.uspOpenProfile==='function'){window.uspOpenProfile();}else{console.error('USP Profile navigation is not ready yet.');}return;}
        let routed=false;
        try{if(typeof window.uspNavigate==='function'){window.uspNavigate(page);routed=true;}}catch(routeError){console.error('USP menu route failed:',page,routeError);}
-       const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
+       const targetMap={wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage','your-orders':'uspYourOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',listing:'uspListingPage',adminreports:'uspAdminReports',adminwallet:'uspWalletPage'};
        const targetId=targetMap[page],target=targetId&&document.getElementById(targetId);
        if(!routed||!target||target.classList.contains('hidden'))forceAccountRoute(page,true);
      });
@@ -2190,8 +2197,8 @@ window.USP_SUPABASE_CONFIG = {
   if(adminCheckError){console.error('USP admin permission check failed:',adminCheckError.message);adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
   else if(adminRecord){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
   else{adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
-  const listingItem=document.querySelector('#uspAccountMenu [data-page="listing"]'),ordersItem=document.querySelector('#uspAccountMenu [data-page="orders"]');
-  if(p?.account_type==='buyer'){listingItem?.classList.add('hidden');ordersItem?.classList.add('hidden');}else{listingItem?.classList.remove('hidden');ordersItem?.classList.remove('hidden');}
+  const listingItem=document.querySelector('#uspAccountMenu [data-page="listing"]'),ordersItem=document.querySelector('#uspAccountMenu [data-page="orders"]');const yourOrdersItem=document.querySelector('#uspAccountMenu [data-page="your-orders"]');
+  yourOrdersItem?.classList.remove('hidden');if(p?.account_type==='buyer'){listingItem?.classList.add('hidden');ordersItem?.classList.add('hidden');}else{listingItem?.classList.remove('hidden');ordersItem?.classList.remove('hidden');}
   if(p?.date_of_birth&&$('profileDob'))$('profileDob').value=p.date_of_birth;
    if(p?.avatar_path){const {data:avatarUrl}=sb.storage.from('usp-listing-images').getPublicUrl(p.avatar_path);if(avatarUrl?.publicUrl)$('profileAvatarPreview').src=avatarUrl.publicUrl;}
   $('profileForm').addEventListener('submit',async e=>{
@@ -3195,4 +3202,5 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/test/usp-navigation-repair.js?v=228"></script>
 <script src="/test/usp-runtime-diagnostics.js?v=1"></script>
 <script src="/test/usp-your-orders.js?v=1"></script>
+<script src="/test/usp-wallet-network-display.js?v=1"></script>
 </body></html>
