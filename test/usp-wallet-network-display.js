@@ -18,8 +18,10 @@
     const address = addresses[network];
     if (!address) {
       target.textContent = 'Please select a supported USDT network.';
+      target.dataset.uspRenderedNetwork = '';
       return true;
     }
+    if (target.dataset.uspRenderedNetwork === network && target.childElementCount > 0) return true;
 
     target.replaceChildren();
     target.style.display = 'flex';
@@ -70,6 +72,7 @@
     warning.style.cssText = 'flex-basis:100%;margin:0;color:#b45309;font-weight:700;font-size:13px;line-height:1.5';
     details.append(title, value, copy);
     target.append(qr, details, warning);
+    target.dataset.uspRenderedNetwork = network;
     return true;
   }
 
