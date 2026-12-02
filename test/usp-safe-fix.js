@@ -267,7 +267,8 @@
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
-      await routeAccountPage(page);
+      if (page === 'sellerapply') window.uspTestSellerRoute?.();
+      else await routeAccountPage(page);
       return;
     }
     if (target.closest('#uspProfileButton')) {
@@ -279,7 +280,7 @@
     if (target.closest('#uspSellerHeaderButton,#uspBecomeSellerLink')) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
-      await routeAccountPage('sellerapply');
+      window.uspTestSellerRoute?.();
       return;
     }
     const launch = target.closest('#uspLaunchpad [data-launch-page]');
@@ -295,7 +296,7 @@
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       const selected = canonical(categoryLink.dataset.filter || categoryLink.textContent);
       window.uspSelectedCategory = selected;
-      window.uspNavigate?.('category');
+      window.uspTestCategoryRoute?.(selected);
       return;
     }
     const back = target.closest('#uspCategoryBack');
