@@ -12,7 +12,8 @@
   const menu=$('uspAccountMenu');if(!menu)return;
   let item=menu.querySelector('[data-page="my-shop"]');
   if(!item){
-   item=document.createElement('button');item.type='button';item.dataset.page='my-shop';
+   item=document.createElement('a');item.href='?page=my-shop';item.dataset.page='my-shop';
+   item.className='usp-account-menu-link';
    item.innerHTML='<span class="usp-account-icon">🏪</span><span class="usp-account-label">My Shop</span><span class="usp-account-arrow">›</span>';
    const orders=menu.querySelector('[data-page="orders"]');
    if(orders)orders.insertAdjacentElement('afterend',item);else menu.append(item);
@@ -21,7 +22,7 @@
  function ensurePage(){
   let page=$('uspMyShopPage');if(page)return page;
   page=document.createElement('section');page.id='uspMyShopPage';page.className='wrap section hidden';
-  page.innerHTML='<div class="usp-my-shop-heading"><strong id="uspMyShopName">My Shop</strong></div><div class="usp-my-shop-stats"><article class="usp-my-shop-stat"><span>Total Earning</span><strong id="uspMyShopEarning">0.00 USDT</strong></article><article class="usp-my-shop-stat"><span>Total Listing</span><strong id="uspMyShopListings">0</strong></article><article class="usp-my-shop-stat"><span>Complete Order</span><strong id="uspMyShopComplete">0</strong></article><article class="usp-my-shop-stat"><span>Pending Order</span><strong id="uspMyShopPending">0</strong></article></div><p id="uspMyShopStatus" class="muted" role="status" style="margin-top:18px">Loading your shop…</p>';
+  page.innerHTML='<p id="uspMyShopStatus" class="muted" role="status" style="margin-top:18px">Checking seller account…</p><div id="uspMyShopApprovedContent" hidden><div class="usp-my-shop-heading"><strong id="uspMyShopName">My Shop</strong></div><div class="usp-my-shop-stats"><article class="usp-my-shop-stat"><span>Total Earning</span><strong id="uspMyShopEarning">0.00 USDT</strong></article><article class="usp-my-shop-stat"><span>Total Listing</span><strong id="uspMyShopListings">0</strong></article><article class="usp-my-shop-stat"><span>Complete Order</span><strong id="uspMyShopComplete">0</strong></article><article class="usp-my-shop-stat"><span>Pending Order</span><strong id="uspMyShopPending">0</strong></article></div></div>';
   document.querySelector('main')?.append(page);return page;
  }
  function text(id,value){const el=$(id);if(el)el.textContent=value;}
@@ -34,12 +35,12 @@
   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==page));
   ['categories','services','join','how','uspCategoryPage','uspSellerApplicationPage'].forEach(id=>$(id)?.classList.add('hidden'));
   document.querySelector('.hero')?.classList.add('hidden');
-  page.classList.remove('hidden');page.removeAttribute('hidden');page.style.setProperty('display','block','important');
+  page.classList.remove('hidden');page.removeAttribute('hidden');page.style.removeProperty('display');
   const url=new URL(location.href);if(url.searchParams.get('page')!=='my-shop'){url.searchParams.set('page','my-shop');history.pushState({uspPage:'my-shop'},'',url);}
   document.title='USP Marketplace · My Shop';window.scrollTo({top:0,behavior:'instant'});
  }
  async function openMyShop(){
-  const page=ensurePage();renderPage();text('uspMyShopStatus','Checking seller account…');
+  const page=ensurePage();renderPage();$('uspMyShopApprovedContent')?.setAttribute('hidden','');text('uspMyShopStatus','Checking seller account…');
   const run=++sequence;
   try{
    const auth=await db.auth.getUser();if(auth.error)throw auth.error;
@@ -54,6 +55,7 @@
     text('uspMyShopStatus','A seller application approval is required before your shop can open.');
     return;
    }
+   $('uspMyShopApprovedContent')?.removeAttribute('hidden');
    await loadStats(user,app.data,run);
   }catch(error){console.error('USP My Shop:',error);text('uspMyShopStatus','Could not open your shop: '+(error?.message||String(error)));}
  }
@@ -74,14 +76,7 @@
  }
  // The earliest account-menu router calls this global entry point directly.
  window.uspOpenMyShop=openMyShop;
- // Fallback delegated handler for menu implementations outside the central router.
- window.addEventListener('click',event=>{
-  const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
-  const item=target?.closest?.('#uspAccountMenu [data-page="my-shop"]');
-  if(!item)return;
-  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
-  $('uspAccountMenu')?.classList.add('hidden');openMyShop();
- },true);
+ // Navigation is intentionally a plain href link; no click interception here.
  const observer=new MutationObserver(ensureMenuItem);observer.observe(document.documentElement,{childList:true,subtree:true});ensureMenuItem();
  window.addEventListener('popstate',()=>{if(new URL(location.href).searchParams.get('page')==='my-shop')openMyShop();});
  if(new URL(location.href).searchParams.get('page')==='my-shop'){
