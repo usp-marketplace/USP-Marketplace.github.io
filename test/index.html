@@ -908,12 +908,16 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
   </form>
  </div>
  <div class="step" style="margin-top:16px"><h3>Deposit USDT</h3><p class="muted">Minimum deposit 1 USDT. Deposits remain on hold until USP admin verifies them; approved deposits become withdrawable after 24 hours.</p>
-  <form id="uspDepositForm" class="profile-form">
-   <label for="uspDepositNetwork">Blockchain Network</label><select id="uspDepositNetwork" class="auth-input"><option>TRC20</option><option>ERC20</option><option>BEP20</option><option>POLYGON</option></select><div id="uspDepositNetworkAddressCard" class="usp-wallet-network-card" aria-live="polite"></div>
-   <label for="uspDepositAmount">Amount (USDT)</label><input id="uspDepositAmount" class="auth-input" type="number" min="1" step="0.000001" required>
-   <label for="uspDepositTxid">Transaction Hash / TXID</label><input id="uspDepositTxid" class="auth-input" required>
+  <form id="uspDepositForm" class="profile-form" novalidate>
+   <label for="uspDepositNetwork">Select Blockchain</label>
+   <select id="uspDepositNetwork" class="auth-input" required>
+    <option value="">Choose a network</option><option value="BEP20">BEP20</option><option value="TRC20">TRC20</option><option value="POLYGON">Polygon</option><option value="ERC20">ETH20 / ERC20</option>
+   </select>
+   <div id="uspDepositNetworkAddressCard" class="usp-wallet-network-card" aria-live="polite" style="display:none"></div>
+   <label for="uspDepositAmount">Amount (USDT)</label><input id="uspDepositAmount" class="auth-input" type="number" min="1" step="0.000001" inputmode="decimal" placeholder="Minimum 1 USDT" required>
+   <label for="uspDepositTxid">Transaction Hash / TXID</label><input id="uspDepositTxid" class="auth-input" type="text" autocomplete="off" placeholder="Enter blockchain transaction hash" required>
    <label for="uspDepositProof">Payment Screenshot</label><input id="uspDepositProof" class="auth-input" type="file" accept="image/jpeg,image/png,image/webp" required>
-   <button class="btn" type="submit" id="uspDepositSubmit">Submit Deposit for Review</button><p id="uspDepositMessage" class="auth-message"></p>
+   <button class="btn" type="submit" id="uspDepositSubmit" style="background:#38bdf8;color:#082f49;border:0;font-weight:800">Deposit</button><p id="uspDepositMessage" class="auth-message" role="status" aria-live="polite"></p>
   </form>
  </div>
  <div class="step" style="margin-top:16px">
@@ -2243,16 +2247,31 @@ window.uspForceAccountRoute=forceAccountRoute;
  });
  $('uspCashoutAmount').addEventListener('input',()=>{const n=Number($('uspCashoutAmount').value||0);$('uspCashoutPreview').textContent='Fee: '+fmt(n*.01)+' · Net receive: '+fmt(n*.99);});
  $('uspDepositForm').addEventListener('submit',async e=>{
-  e.preventDefault();const btn=$('uspDepositSubmit'),msg=$('uspDepositMessage'),file=$('uspDepositProof').files[0];btn.disabled=true;msg.textContent='Uploading proof…';
+  e.preventDefault();
+  const form=$('uspDepositForm'),btn=$('uspDepositSubmit'),msg=$('uspDepositMessage'),file=$('uspDepositProof').files[0];
+  if(!form.checkValidity()){form.reportValidity();msg.textContent='Please complete every required field.';return;}
+  const network=$('uspDepositNetwork').value,amount=Number($('uspDepositAmount').value),txid=$('uspDepositTxid').value.trim();
+  const supported=['BEP20','TRC20','POLYGON','ERC20'];
+  if(!supported.includes(network)){msg.textContent='Please select a supported blockchain.';return;}
+  if(!Number.isFinite(amount)||amount<1){msg.textContent='Minimum deposit is 1 USDT.';return;}
+  if(!txid){msg.textContent='Transaction Hash / TXID is required.';$('uspDepositTxid').focus();return;}
+  if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<=0||file.size>5242880){msg.textContent='Upload a JPG, PNG or WEBP screenshot up to 5 MB.';return;}
+  btn.disabled=true;msg.textContent='Uploading payment proof…';
+  let uploadedPath=null;
   try{
-   if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<=0||file.size>5242880)throw new Error('Upload a JPG, PNG or WEBP screenshot up to 5 MB.');
    const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in.');
-   const path=user.id+'/'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
-   const {error:uploadError}=await sb.storage.from('usp-deposit-proofs').upload(path,file,{contentType:file.type});if(uploadError)throw uploadError;
-   const row={buyer_id:user.id,network:$('uspDepositNetwork').value,amount:Number($('uspDepositAmount').value),txid:$('uspDepositTxid').value.trim(),screenshot_path:path,status:'pending'};
-   const {error}=await sb.from('usp_deposits').insert(row);if(error)throw error;
-   msg.textContent='Deposit submitted. It will remain on hold until admin verification.';$('uspDepositForm').reset();
-  }catch(err){msg.textContent=err.message||'Deposit submission failed.';}finally{btn.disabled=false;}
+   const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+   uploadedPath=user.id+'/'+crypto.randomUUID()+'.'+ext;
+   const {error:uploadError}=await sb.storage.from('usp-deposit-proofs').upload(uploadedPath,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+   const row={buyer_id:user.id,network,amount,txid,screenshot_path:uploadedPath,status:'pending'};
+   const {error}=await sb.from('usp_deposits').insert(row);
+   if(error){if(error.code==='23505')throw new Error('This TXID has already been submitted. Each transaction can be used only once.');throw error;}
+   msg.textContent='Deposit submitted successfully — status: PENDING REVIEW. Your wallet balance will not change until USP admin approves it.';
+   form.reset();if(window.uspRenderDepositNetworkAddress)window.uspRenderDepositNetworkAddress();
+  }catch(err){
+   if(uploadedPath){try{await sb.storage.from('usp-deposit-proofs').remove([uploadedPath]);}catch(cleanupError){console.warn('Could not remove unused deposit proof:',cleanupError);}}
+   msg.textContent=err.message||'Deposit submission failed.';
+  }finally{btn.disabled=false;}
  });
  $('uspCashoutForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=$('uspCashoutSubmit'),msg=$('uspCashoutMessage');btn.disabled=true;msg.textContent='Submitting request…';
