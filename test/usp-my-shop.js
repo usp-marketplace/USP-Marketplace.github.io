@@ -30,9 +30,11 @@
  function isExcluded(status){return ['cancelled','canceled','refunded','rejected','failed'].includes(String(status||'').trim().toLowerCase());}
  function renderPage(){
   const page=ensurePage(),main=document.querySelector('main');if(!main||!page)return;
+  // Hide every marketplace/home section explicitly, including nested category content.
   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==page));
+  ['categories','services','join','how','uspCategoryPage','uspSellerApplicationPage'].forEach(id=>$(id)?.classList.add('hidden'));
+  document.querySelector('.hero')?.classList.add('hidden');
   page.classList.remove('hidden');page.removeAttribute('hidden');page.style.setProperty('display','block','important');
-  document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
   const url=new URL(location.href);if(url.searchParams.get('page')!=='my-shop'){url.searchParams.set('page','my-shop');history.pushState({uspPage:'my-shop'},'',url);}
   document.title='USP Marketplace · My Shop';window.scrollTo({top:0,behavior:'instant'});
  }
@@ -70,7 +72,9 @@
   text('uspMyShopListings',String(listings.count||0));text('uspMyShopComplete',String(complete.length));text('uspMyShopPending',String(pending.length));text('uspMyShopEarning',formatMoney(earning));
   text('uspMyShopStatus','Your shop statistics are up to date.');
  }
- // Window capture runs before the existing account-menu bubble handler.
+ // The earliest account-menu router calls this global entry point directly.
+ window.uspOpenMyShop=openMyShop;
+ // Fallback delegated handler for menu implementations outside the central router.
  window.addEventListener('click',event=>{
   const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
   const item=target?.closest?.('#uspAccountMenu [data-page="my-shop"]');
