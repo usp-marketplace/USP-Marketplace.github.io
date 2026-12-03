@@ -91,7 +91,7 @@ async function nicheMasterPrompts(){
   function renderCards(){
    cards.replaceChildren();const uniqueCards=new Map();prompts.forEach((item,index)=>{const key=String(item.title||'').trim().toLocaleLowerCase();if(!uniqueCards.has(key))uniqueCards.set(key,{item,index});});Array.from(uniqueCards.values()).forEach(({item,index})=>{
     const id=String(item.id||'niche-'+index),card=document.createElement('article');card.className='usp-niche-card';card.id='usp-niche-'+id;
-    const image=document.createElement('img');image.loading=index<8?'eager':'lazy';image.alt=String(item.title||'Niche prompt image');const src=String(item.image_url||'');if(/^https?:\/\//i.test(src))image.src=src;
+    const image=document.createElement('img');image.loading=index<8?'eager':'lazy';image.decoding='async';image.referrerPolicy='no-referrer';image.alt=String(item.title||'Niche prompt image');const src=String(item.image_url||'');if(/^https?:\/\//i.test(src))image.src=src;
     const body=document.createElement('div');body.className='usp-niche-card-body';const title=document.createElement('h3');title.textContent=String(item.title||'Untitled prompt');
     const prompt=document.createElement('div');prompt.className='usp-niche-prompt';prompt.textContent=String(item.prompt||'');
     const actions=document.createElement('div');actions.className='usp-niche-actions';const more=document.createElement('button');more.type='button';more.textContent='See More';more.addEventListener('click',()=>{const expanded=prompt.classList.toggle('expanded');more.textContent=expanded?'See Less':'See More';});
