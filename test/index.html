@@ -3452,7 +3452,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   }catch(err){const p=panel.querySelector('p.muted');if(p)p.textContent=err.message||'Purchase submission failed.';else panel.insertAdjacentHTML('beforeend','<p class="muted">'+safe(err.message||'Purchase submission failed.')+'</p>');btn.disabled=false;}
  });
  document.addEventListener('click',e=>{
-  if(e.target.closest('#uspCourseLogin')){const login=document.querySelector('#loginBtn,#uspLoginButton,[data-auth="login"]');if(login)login.click();else{const u=new URL(location.href);u.searchParams.set('auth','login');location.href=u.toString();}}
+  if(e.target.closest('#uspCourseLogin')){const login=document.querySelector('[data-auth="login"]');if(login)login.click();else{const u=new URL(location.href);u.searchParams.set('auth','login');location.href=u.toString();}}
   if(e.target.closest('#uspLoadTikTokLessons'))loadLessons();
  });
  document.addEventListener('submit',e=>{if(e.target.id==='uspUniversityUploadForm')uploadLessons(e);});
