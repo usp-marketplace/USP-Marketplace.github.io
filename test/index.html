@@ -2886,6 +2886,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   const main=document.querySelector('main');if(!main)return false;
   const routeIds={
+   university:['uspUniversityPage'],
    marketplace:['categories','services','join'],how:['how'],
    category:['uspCategoryPage'],wallet:['uspWalletPage'],messages:['uspMessagesPage'],
    orders:['uspReceivedOrdersPage'],'your-orders':['uspYourOrdersPage'],profile:['uspProfilePage'],listing:['uspListingPage'],
@@ -2894,6 +2895,26 @@ window.uspForceAccountRoute=forceAccountRoute;
    admin:['uspAdminReports','uspSupportAdmin']
   };
   if(!routeIds[page])return false;
+  // University is a public preview route and must open for logged-out visitors.
+  // Its course runtime keeps paid lessons locked until the buyer's payment is approved.
+  if(page==='university'){
+   let routed=false;
+   try{routed=typeof window.uspNavigate==='function'&&window.uspNavigate('university')===true;}catch(err){console.error('USP University navigation:',err);}
+   let destination=document.getElementById('uspUniversityPage');
+   if(routed&&destination&&!destination.classList.contains('hidden'))return true;
+   if(!destination&&typeof window.uspNavigate==='function'){
+    window.uspNavigate('university');destination=document.getElementById('uspUniversityPage');
+   }
+   if(!destination){console.error('USP University page could not be created.');return false;}
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==destination));
+   destination.classList.remove('hidden');destination.removeAttribute('hidden');destination.style.setProperty('display','block','important');
+   document.querySelector('.hero')?.classList.add('hidden');
+   ['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
+   const url=new URL(location.href);url.searchParams.set('page','university');
+   if(url.search!==location.search)history.replaceState({uspPage:'university'},'',url);
+   document.title='USP Marketplace · University · TEST';window.scrollTo({top:0,behavior:'instant'});
+   return true;
+  }
   // Dedicated, isolated routes for the three Explore USP menu items only.
   // All other account/menu routes are intentionally left unchanged.
   if(page==='marketplace'||page==='how'||page==='sellerapply'){
