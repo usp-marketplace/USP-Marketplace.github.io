@@ -216,7 +216,7 @@
   if (!nativeLoaders.wallet) window.uspRouteLoadWallet = loadWallet;
   window.uspTestCoreReady = true;
   const initialPage = new URLSearchParams(location.search).get('page');
-  if (['profile','listing','messages','orders','wallet','sellerapply'].includes(initialPage)) {
+  if (!window.uspGuestDemoActive && ['profile','listing','messages','orders','wallet','sellerapply'].includes(initialPage)) {
     db.auth.getUser().then(({data,error}) => {
       if (error || !data?.user) {
         $('authOverlay')?.classList.remove('hidden');
@@ -230,9 +230,11 @@
   // The main SPA router runs before this file is loaded. Re-run the initial
   // page loader here even when the native loader already exists, otherwise
   // direct ?page=messages / ?page=orders URLs remain on their initial spinner.
-  if (initialPage === 'messages') (window.uspRouteLoadMessages || loadMessages)();
-  else if (initialPage === 'orders') (window.uspRouteLoadOrders || loadOrders)();
-  else if (initialPage === 'wallet') (window.uspRouteLoadWallet || loadWallet)();
+  if (!window.uspGuestDemoActive) {
+    if (initialPage === 'messages') (window.uspRouteLoadMessages || loadMessages)();
+    else if (initialPage === 'orders') (window.uspRouteLoadOrders || loadOrders)();
+    else if (initialPage === 'wallet') (window.uspRouteLoadWallet || loadWallet)();
+  }
 
   document.addEventListener('DOMContentLoaded',setupListingSubcategory,{once:true});
   if (document.readyState !== 'loading') setupListingSubcategory();
