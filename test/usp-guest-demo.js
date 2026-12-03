@@ -82,12 +82,12 @@ async function nicheMasterPrompts(){
   const sorted=prompts.slice().sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),undefined,{sensitivity:'base'}));
   function renderNames(term=''){
    list.replaceChildren();const q=term.trim().toLowerCase();
-   sorted.filter(x=>String(x.title||'').toLowerCase().includes(q)).forEach(item=>{const id=String(item.id||'');const b=document.createElement('button');b.type='button';b.textContent=String(item.title||'Untitled prompt');b.addEventListener('click',()=>document.getElementById('usp-niche-'+CSS.escape(id))?.scrollIntoView({behavior:'smooth',block:'start'}));list.append(b);});
+   sorted.filter(x=>String(x.title||'').toLowerCase().includes(q)).forEach(item=>{const id=String(item.id||'');const b=document.createElement('button');b.type='button';b.textContent=String(item.title||'Untitled prompt');b.addEventListener('click',()=>document.getElementById('usp-niche-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}));list.append(b);});
   }
   function renderCards(){
    cards.replaceChildren();prompts.forEach((item,index)=>{
     const id=String(item.id||'niche-'+index),card=document.createElement('article');card.className='usp-niche-card';card.id='usp-niche-'+id;
-    const image=document.createElement('img');image.loading=index<8?'eager':'lazy';image.alt=String(item.title||'Niche prompt image');const src=String(item.image_url||'');if(/^https?:\\/\\//i.test(src))image.src=src;
+    const image=document.createElement('img');image.loading=index<8?'eager':'lazy';image.alt=String(item.title||'Niche prompt image');const src=String(item.image_url||'');if(/^https?:\/\//i.test(src))image.src=src;
     const body=document.createElement('div');body.className='usp-niche-card-body';const title=document.createElement('h3');title.textContent=String(item.title||'Untitled prompt');
     const prompt=document.createElement('div');prompt.className='usp-niche-prompt';prompt.textContent=String(item.prompt||'');
     const actions=document.createElement('div');actions.className='usp-niche-actions';const more=document.createElement('button');more.type='button';more.textContent='See More';more.addEventListener('click',()=>{const expanded=prompt.classList.toggle('expanded');more.textContent=expanded?'See Less':'See More';});
