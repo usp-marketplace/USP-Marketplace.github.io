@@ -1185,6 +1185,28 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* TEST ONLY: disable all Supabase Auth operations in the public guest build.
+   Database reads for public catalogue data continue; no session/user lookup or login flow runs. */
+(function(){
+ if(!window.supabase||!window.supabase.createClient)return;
+ const create=window.supabase.createClient.bind(window.supabase);
+ window.supabase.createClient=function(){
+  const client=create.apply(this,arguments),auth=client.auth;
+  auth.getSession=async()=>({data:{session:null},error:null});
+  auth.getUser=async()=>({data:{user:null},error:null});
+  auth.onAuthStateChange=()=>({data:{subscription:{unsubscribe(){}}}});
+  auth.signInWithPassword=async()=>({data:{user:null,session:null},error:new Error('Authentication is disabled on the Test guest site.')});
+  auth.signUp=async()=>({data:{user:null,session:null},error:new Error('Authentication is disabled on the Test guest site.')});
+  auth.signInWithOAuth=async()=>({data:null,error:new Error('Authentication is disabled on the Test guest site.')});
+  auth.signInWithOtp=async()=>({data:null,error:new Error('Authentication is disabled on the Test guest site.')});
+  auth.resetPasswordForEmail=async()=>({data:null,error:new Error('Authentication is disabled on the Test guest site.')});
+  auth.verifyOtp=async()=>({data:null,error:new Error('Authentication is disabled on the Test guest site.')});
+  auth.signOut=async()=>({error:null});
+  return client;
+ };
+})();
+</script>
+<script>
 /* USP public browser configuration */
 window.USP_SUPABASE_CONFIG = {
   url: "https://thcryrcxaliokpdxeqvy.supabase.co",
