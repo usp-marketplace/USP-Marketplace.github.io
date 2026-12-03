@@ -3,6 +3,7 @@
  'use strict';
  const params=new URLSearchParams(location.search);
  const enabled=params.get('debug')==='1'||['security','profile'].includes(params.get('page'));
+ const preferenceKey='uspTestRuntimeDiagnosticsCollapsed';
  if(!enabled)return;
  let panel,body,lines=[];
  const stamp=()=>new Date().toLocaleTimeString();
@@ -29,12 +30,21 @@
   if(panel)return;
   panel=document.createElement('aside');
   panel.id='uspRuntimeDiagnostics';
-  panel.style.cssText='position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(560px,calc(100vw - 24px));max-height:48vh;overflow:auto;background:#111827;color:#f9fafb;border:2px solid #f59e0b;border-radius:10px;padding:12px;font:12px/1.45 ui-monospace,monospace;box-shadow:0 8px 30px #0008;white-space:pre-wrap';
+  panel.style.cssText='position:fixed;z-index:2147483647;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));max-height:40vh;overflow:auto;background:#111827;color:#f9fafb;border:2px solid #f59e0b;border-radius:10px;padding:12px;font:12px/1.45 ui-monospace,monospace;box-shadow:0 8px 30px #0008;white-space:pre-wrap';
   const heading=document.createElement('div');heading.textContent='USP TEST — RUNTIME DEBUG';heading.style.cssText='font-weight:700;margin-bottom:6px;color:#fbbf24';
-  const close=document.createElement('button');close.type='button';close.textContent='Hide';close.style.cssText='float:right;margin-left:8px';
-  close.onclick=()=>panel.remove();
+  const close=document.createElement('button');close.type='button';close.textContent='Collapse';close.style.cssText='float:right;margin-left:8px';
+  close.onclick=()=>setCollapsed(true);
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent='USP TEST DEBUG';toggle.setAttribute('aria-expanded','false');
+  toggle.style.cssText='position:fixed;z-index:2147483647;right:12px;bottom:12px;max-width:calc(100vw - 24px);padding:7px 10px;border:1px solid #f59e0b;border-radius:9px;background:#111827;color:#fbbf24;font:11px/1.3 system-ui,sans-serif;box-shadow:0 3px 12px #0005;cursor:pointer';
+  toggle.onclick=()=>setCollapsed(false);
+  function setCollapsed(collapsed){
+   try{sessionStorage.setItem(preferenceKey,collapsed?'1':'0');}catch(_e){}
+   panel.hidden=collapsed;toggle.hidden=!collapsed;toggle.setAttribute('aria-expanded',String(!collapsed));
+  }
   body=document.createElement('pre');body.style.cssText='white-space:pre-wrap;margin:0;max-height:38vh;overflow:auto';
-  panel.append(close,heading,body);document.body.append(panel);
+  panel.append(close,heading,body);document.body.append(panel,toggle);
+  let collapsed=true;try{collapsed=sessionStorage.getItem(preferenceKey)!=='0';}catch(_e){}
+  setCollapsed(collapsed);
   write('Diagnostic panel started.');
   state();
  }
