@@ -14,6 +14,7 @@
   if(!item){
    item=document.createElement('a');item.href='?page=my-shop';item.dataset.page='my-shop';
    item.className='usp-account-menu-link';
+   item.style.cssText='display:block;width:100%;text-align:left;margin:4px 0;padding:11px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;cursor:pointer;text-decoration:none';
    item.innerHTML='<span class="usp-account-icon">🏪</span><span class="usp-account-label">My Shop</span><span class="usp-account-arrow">›</span>';
    const orders=menu.querySelector('[data-page="orders"]');
    if(orders)orders.insertAdjacentElement('afterend',item);else menu.append(item);
@@ -34,7 +35,7 @@
   // Hide every marketplace/home section explicitly, including nested category content.
   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==page));
   ['categories','services','join','how','uspCategoryPage','uspSellerApplicationPage'].forEach(id=>$(id)?.classList.add('hidden'));
-  document.querySelector('.hero')?.classList.add('hidden');
+  document.querySelector('.hero')?.classList.add('hidden');$('uspLaunchpad')?.classList.add('hidden');
   page.classList.remove('hidden');page.removeAttribute('hidden');page.style.removeProperty('display');
   const url=new URL(location.href);if(url.searchParams.get('page')!=='my-shop'){url.searchParams.set('page','my-shop');history.pushState({uspPage:'my-shop'},'',url);}
   document.title='USP Marketplace · My Shop';window.scrollTo({top:0,behavior:'instant'});
