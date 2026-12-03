@@ -828,7 +828,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 <a class="brand" href="#" aria-label="USP Marketplace home"><img src="/usp-logo.svg" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
 <a class="usp-seller-header" id="uspSellerHeaderButton" href="#join">＋ Become a Seller</a>
 
-<div class="navactions"><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary" href="#login" data-auth="login">Log in</a><a class="btn" href="#signup" data-auth="signup">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button"><span class="usp-profile-icon" aria-hidden="true">♟</span><span>Profile</span></button></div>
+<div class="navactions"><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary hidden" href="#login" data-auth="login" aria-hidden="true" tabindex="-1">Log in</a><a class="btn hidden" href="#signup" data-auth="signup" aria-hidden="true" tabindex="-1">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button"><span class="usp-profile-icon" aria-hidden="true">♟</span><span>Profile</span></button></div>
 </div></header>
 <main>
 
@@ -1094,7 +1094,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
     <div class="auth-brand"><span class="brandmark"><i></i><i></i><i></i><i></i></span> USP</div>
     <h2 id="authTitle">Welcome to USP</h2>
     <p id="authSubtitle">Sign in to continue to your marketplace account.</p>
-    <div class="auth-tabs"><button type="button" id="loginTab" class="active">Log in</button><button type="button" id="signupTab">Create account</button></div>
+    <div class="auth-tabs hidden" aria-hidden="true"><button type="button" id="loginTab" class="active" disabled>Log in</button><button type="button" id="signupTab" disabled>Create account</button></div>
     <form id="authForm" autocomplete="off">
       <label id="nameLabel" class="hidden" for="authName">Full name</label>
       <input id="authName" class="auth-input hidden" type="text" autocomplete="name" placeholder="Your full name">
@@ -1651,7 +1651,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    document.getElementById('workspaceThird').textContent=seller?'Manage orders':'My orders';
    const publishCard=document.getElementById('sellerPublishCard');if(publishCard)publishCard.classList.toggle('hidden',!seller);
  }
- function open(next){overlay.classList.remove('hidden');setMode(next);document.getElementById('authEmail').focus();}
+ function open(next){return; /* Test-site temporary lock: login and account creation are disabled for public process testing. */}
  document.querySelectorAll('[data-auth]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();open(el.dataset.auth);}));
  document.getElementById('authClose').addEventListener('click',()=>overlay.classList.add('hidden'));
  document.getElementById('forgotPassword').addEventListener('click',async()=>{
