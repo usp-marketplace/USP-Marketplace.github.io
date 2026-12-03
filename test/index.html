@@ -2674,6 +2674,8 @@ window.uspForceAccountRoute=forceAccountRoute;
   });
  }
  function show(page,writeUrl){
+  if(page==='niche')page='niche-master-prompts';
+  if(page==='create')page='listing';
   if(page==='niche-master-prompts'||page==='prompts'){
    if(typeof window.uspRenderNicheMasterPrompts==='function')window.uspRenderNicheMasterPrompts();
    return true;
@@ -3059,7 +3061,12 @@ window.uspForceAccountRoute=forceAccountRoute;
  document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob','profilePhone'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
   document.addEventListener('change',e=>{if(e.target?.id==='profileGender')(window.updateProfileHealth && window.updateProfileHealth());});
  function go(requestedPage){
-  const aliases={dashboard:'marketplace',adminreports:'admin',adminwallet:'wallet'};
+  if(['niche','niche-master-prompts','prompts'].includes(requestedPage)){
+   const url=new URL(location.href);url.searchParams.set('page','niche-master-prompts');history.pushState({uspPage:'niche-master-prompts'},'',url);
+   if(typeof window.uspRenderNicheMasterPrompts==='function'){window.uspRenderNicheMasterPrompts();return true;}
+   console.error('USP Niche Master Prompts renderer is not ready.');return false;
+  }
+  const aliases={dashboard:'marketplace',adminreports:'admin',adminwallet:'wallet',create:'listing'};
   const page=aliases[requestedPage]||requestedPage;
   if(!known.has(page)){console.warn('USP unknown route:',requestedPage);return false;}
   const url=new URL(location.href);
@@ -3679,7 +3686,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 })();</script>
 <script src="/test/usp-guest-demo.js?v=16"></script>
 <script src="/test/usp-safe-fix.js?v=235"></script>
-<script src="/test/usp-navigation-repair.js?v=233"></script>
+<script src="/test/usp-navigation-repair.js?v=234"></script>
 <script src="/test/usp-runtime-diagnostics.js?v=2"></script>
 <script src="/test/usp-your-orders.js?v=2"></script>
 <script src="/test/usp-wallet-network-display.js?v=4"></script>
