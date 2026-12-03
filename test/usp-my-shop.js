@@ -22,7 +22,7 @@
  function ensurePage(){
   let page=$('uspMyShopPage');if(page)return page;
   page=document.createElement('section');page.id='uspMyShopPage';page.className='wrap section hidden';
-  page.innerHTML='<p id="uspMyShopStatus" class="muted" role="status" style="margin-top:18px">Checking seller account…</p><div id="uspMyShopApprovedContent" hidden><div class="usp-my-shop-heading"><strong id="uspMyShopName">My Shop</strong></div><div class="usp-my-shop-stats"><article class="usp-my-shop-stat"><span>Total Earning</span><strong id="uspMyShopEarning">0.00 USDT</strong></article><article class="usp-my-shop-stat"><span>Total Listing</span><strong id="uspMyShopListings">0</strong></article><article class="usp-my-shop-stat"><span>Complete Order</span><strong id="uspMyShopComplete">0</strong></article><article class="usp-my-shop-stat"><span>Pending Order</span><strong id="uspMyShopPending">0</strong></article></div></div>';
+  page.innerHTML='<p id="uspMyShopStatus" class="muted" role="status" style="margin-top:18px">Checking seller account…</p><div id="uspMyShopGuestPreview" hidden><div class="usp-my-shop-heading"><strong>My Shop</strong></div><p class="muted">Preview mode is active while Login and Create Account are temporarily disabled on the Test website. Personal shop statistics will appear after account access is re-enabled.</p><div class="usp-my-shop-stats"><article class="usp-my-shop-stat"><span>Total Earning</span><strong>—</strong></article><article class="usp-my-shop-stat"><span>Total Listing</span><strong>—</strong></article><article class="usp-my-shop-stat"><span>Complete Order</span><strong>—</strong></article><article class="usp-my-shop-stat"><span>Pending Order</span><strong>—</strong></article></div></div><div id="uspMyShopApprovedContent" hidden><div class="usp-my-shop-heading"><strong id="uspMyShopName">My Shop</strong></div><div class="usp-my-shop-stats"><article class="usp-my-shop-stat"><span>Total Earning</span><strong id="uspMyShopEarning">0.00 USDT</strong></article><article class="usp-my-shop-stat"><span>Total Listing</span><strong id="uspMyShopListings">0</strong></article><article class="usp-my-shop-stat"><span>Complete Order</span><strong id="uspMyShopComplete">0</strong></article><article class="usp-my-shop-stat"><span>Pending Order</span><strong id="uspMyShopPending">0</strong></article></div></div>';
   document.querySelector('main')?.append(page);return page;
  }
  function text(id,value){const el=$(id);if(el)el.textContent=value;}
@@ -44,7 +44,7 @@
   const run=++sequence;
   try{
    const auth=await db.auth.getSession();if(auth.error)throw auth.error;
-   const user=auth.data?.session?.user;if(!user){text('uspMyShopStatus','Your login session is missing. Please log in again.');return;}
+   const user=auth.data?.session?.user;if(!user){$('uspMyShopGuestPreview')?.removeAttribute('hidden');text('uspMyShopStatus','Guest preview — account login is temporarily disabled on this Test website.');return;}
    const cached=sellerApplicationCache.get(user.id);
    let appData=cached&&Date.now()-cached.at<60000?cached.data:null;
    if(!appData){
