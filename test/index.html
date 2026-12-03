@@ -2702,6 +2702,10 @@ window.uspForceAccountRoute=forceAccountRoute;
  // One authoritative menu router. It first uses the SPA router, then explicitly
  // enforces the requested page visibility so older menu modules cannot leave a blank view.
  function routeAccountMenu(page,section){
+  if(page==='my-shop'){
+   if(typeof window.uspOpenMyShop==='function'){window.uspOpenMyShop();return true;}
+   console.error('USP My Shop route is not ready yet.');return false;
+  }
   const main=document.querySelector('main');if(!main)return false;
   const routeIds={
    marketplace:['categories','services','join'],how:['how'],
