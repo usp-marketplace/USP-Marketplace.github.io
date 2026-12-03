@@ -4,6 +4,7 @@
 The file is intentionally edited in small Git commits to avoid sending its
 4.8 MB contents through the GitHub Contents API.
 """
+# Batched rewrite is run by the Test-only Pages workflow.
 import json
 import subprocess
 from pathlib import Path
