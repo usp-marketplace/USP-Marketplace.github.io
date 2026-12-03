@@ -1747,6 +1747,8 @@ window.uspForceAccountRoute=forceAccountRoute;
    }catch(err){message.textContent=err.message||'Something went wrong. Please try again.';}
    finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create account':'Log in';}
  });
+  const requestedPage=new URL(location.href).searchParams.get('page');
+  if(location.hash.toLowerCase()==='#login'||location.hash.toLowerCase()==='#auth'||requestedPage==='login'||requestedPage==='auth')open('login');
 })();
 </script>
 
