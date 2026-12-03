@@ -69,6 +69,7 @@
   const {data,error}=await db.auth.getUser();if(error)throw error;return data?.user||null;
  }
  async function sellerRoute(write=true){
+  if(window.uspGuestDemoActive){window.uspOpenGuestDemoPage?.('sellerapply');return;}
   if(write)setRoute('sellerapply');
   let user=null;try{user=await currentUser();}catch(e){console.error(e);}
   if(!user){pending='sellerapply';loginPrompt('Log in to continue. After login, USP will open your Seller Application form.');return;}
@@ -81,6 +82,7 @@
   document.title='USP Marketplace · Become a Seller';window.scrollTo(0,0);
  }
  async function supportChat(){
+  if(window.uspGuestDemoActive){window.uspOpenGuestDemoPage?.('support');return;}
   let user=null;try{user=await currentUser();}catch(e){console.error(e);}
   if(!user){pending='support';loginPrompt('Log in to open USP Support Chat. After login, the support chat will open automatically.');return;}
   const modal=$('uspChatModal');
