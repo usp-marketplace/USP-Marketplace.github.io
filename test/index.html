@@ -2485,6 +2485,12 @@ window.uspForceAccountRoute=forceAccountRoute;
 #uspPanelPage .usp-panel-hero p{color:var(--muted);max-width:760px;margin:0}
 #uspPanelPage .usp-panel-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 #uspPanelPage .usp-panel-pill{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);font-size:12px;font-weight:750}
+#uspPanelPage .usp-panel-platform-tab{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#uspPanelPage .usp-panel-platform-tab:hover{border-color:var(--blue)}
+#uspPanelPage .usp-panel-platform-tab.is-active{background:var(--blue);border-color:var(--blue);color:#fff}
+#uspPanelPage #uspPanelPlatformCatalogue{margin:18px 0}
+#uspPanelPage .usp-panel-empty{display:flex;flex-direction:column;gap:5px;padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+#uspPanelPage .usp-panel-empty strong{color:var(--text)}
 #uspPanelPage .usp-panel-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
 #uspPanelPage .usp-panel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
 #uspPanelPage .usp-panel-feature strong{display:block;margin:8px 0 4px}
@@ -2507,7 +2513,22 @@ window.uspForceAccountRoute=forceAccountRoute;
  <div style="display:inline-flex;align-items:center;margin:10px 0 4px;padding:8px 14px;border:1px solid var(--blue);border-radius:999px;background:var(--surface2);font-weight:850;letter-spacing:.2px">Just for Pakistan</div>
  <h1>USP Panel</h1>
  <p>Manage social media growth services from one clean, website-only workspace. The service catalogue and ordering tools will appear here when USP publishes the verified service details.</p>
- <div class="usp-panel-pills"><span class="usp-panel-pill">Instagram</span><span class="usp-panel-pill">TikTok</span><span class="usp-panel-pill">YouTube</span><span class="usp-panel-pill">Facebook</span><span class="usp-panel-pill">More platforms</span></div>
+ <div class="usp-panel-pills" id="uspPanelPlatformFilters" role="group" aria-label="Filter services by platform">
+  <button type="button" class="usp-panel-platform-tab is-active" data-panel-platform="All" aria-pressed="true">All</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="Instagram" aria-pressed="false">Instagram</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="Facebook" aria-pressed="false">Facebook</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="YouTube" aria-pressed="false">YouTube</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="TikTok" aria-pressed="false">TikTok</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="Twitter" aria-pressed="false">Twitter</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="Spotify" aria-pressed="false">Spotify</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="Telegram" aria-pressed="false">Telegram</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="LinkedIn" aria-pressed="false">LinkedIn</button>
+  <button type="button" class="usp-panel-platform-tab" data-panel-platform="Twitch" aria-pressed="false">Twitch</button>
+ </div>
+</section>
+<section class="usp-panel-card" id="uspPanelPlatformCatalogue" aria-live="polite">
+ <div class="sectionhead"><div><h2 id="uspPanelPlatformHeading">All platforms</h2><p>Browse services by platform. Service listings will appear when USP adds the approved details.</p></div></div>
+ <div class="usp-panel-empty"><strong id="uspPanelEmptyTitle">No services are available yet</strong><span id="uspPanelEmptyDescription">The owner has not published any Panel services yet. Please check back later.</span></div>
 </section>
 <div class="usp-panel-grid">
  <article class="usp-panel-card usp-panel-feature"><div class="usp-panel-feature-icon">⚡</div><strong>Automated processing</strong><p>Orders can be processed automatically after confirmation where the selected service supports it.</p></article>
@@ -3619,6 +3640,17 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
    host.append(card);
   }
  }
+ document.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-panel-platform]');if(!tab)return;
+  const selected=tab.dataset.panelPlatform||'All';
+  document.querySelectorAll('#uspPanelPlatformFilters [data-panel-platform]').forEach(node=>{
+   const active=node===tab;node.classList.toggle('is-active',active);node.setAttribute('aria-pressed',String(active));
+  });
+  const heading=$('uspPanelPlatformHeading'),title=$('uspPanelEmptyTitle'),description=$('uspPanelEmptyDescription');
+  if(heading)heading.textContent=selected==='All'?'All platforms':selected+' services';
+  if(title)title.textContent='No services are available yet';
+  if(description)description.textContent=selected==='All'?'The owner has not published any Panel services yet. Please check back later.':'No '+selected+' services have been published yet. The owner will add the approved service details later.';
+ });
  document.addEventListener('submit',submit);
  document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-panel-review]');if(!b)return;
