@@ -5,12 +5,12 @@
  const cfg=window.USP_SUPABASE_CONFIG;
  const db=cfg?.url&&cfg?.anonKey&&window.supabase?window.supabase.createClient(cfg.url,cfg.anonKey):null;
  const subcats={
-  'AI TOOL':['Google Flow AI','Poe AI','OpenAI','Gemini','ChatGPT','Claude','Muse AI','Anti Gravity','Grok AI','DeepSeek','Microsoft Copilot','Perplexity AI','Midjourney','Runway','Sora','Character AI','Suno','NotebookLM','Meta AI','Something Else'],
+  'AI TOOL':['Google Flow AI','Poe AI','OpenAI','Gemini','ChatGPT','Claude','Muse AI','Anti Gravity','Grok AI','DeepSeek','Microsoft Copilot','Perplexity AI','Midjourney','Runway','Sora','Character AI','Suno','NotebookLM','Meta AI'],
   'AI VIDEOS':[],
   'FACEBOOK':['Facebook ID','Facebook Page','Facebook Criteria Page','Facebook Services','Facebook Monetize Account','Facebook Monetize ID'],
-  'IMAGE EDITING TOOL':['Canva','Adobe Photoshop','Adobe Lightroom','Picsart','Snapseed','GIMP','Photopea','Pixelmator Pro','Affinity Photo','Fotor','Pixlr','PhotoRoom','BeFunky','CorelDRAW','Paint.NET','Luminar Neo','Capture One','VSCO','Adobe Express','Something Else'],
+  'IMAGE EDITING TOOL':['Canva','Adobe Photoshop','Adobe Lightroom','Picsart','Snapseed','GIMP','Photopea','Pixelmator Pro','Affinity Photo','Fotor','Pixlr','PhotoRoom','BeFunky','CorelDRAW','Paint.NET','Luminar Neo','Capture One','VSCO','Adobe Express'],
   'INSTAGRAM':['Instagram Account','Instagram Services','Instagram Monetize Account'],
-  'PANEL':['SMM Panel','Something Else'],
+  'PANEL':['SMM Panel'],
   'TIKTOK':['TikTok Account','TikTok Monetize Account','TikTok Fresh UK/USA Account','TikTok Services'],
   'X (TWITTER)':['X Account','X Monetize Account','X Services'],
   'VIDEO EDITING TOOL':['CapCut','KineMaster','Filmora','VN Editor','InShot','DaVinci Resolve','Adobe Premiere Pro','Final Cut Pro','PowerDirector','LumaFusion'],

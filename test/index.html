@@ -30,8 +30,6 @@
 @media(max-width:640px){.usp-seller-form .usp-personal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.usp-seller-form .usp-compact-field:last-child{grid-column:1/-1;}}
 @media(max-width:380px){.usp-seller-form .usp-personal-grid{grid-template-columns:1fr;}.usp-seller-form .usp-compact-field:last-child{grid-column:auto;}}
 
-/* Use the white header mark only while the existing site theme is dark. */
-html[data-theme="dark"] .brand img{content:url('/test/logo-white.png')}
 </style>
 <style>
 /* USP Support widget */
@@ -849,7 +847,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 <div style="position:relative;z-index:1000;padding:7px 12px;text-align:center;background:#b91c1c;color:#fff;font:700 12px/1.4 system-ui;letter-spacing:.4px">TEST ENVIRONMENT — isolated test database; this is not the live production account system.</div>
 <header class="topbar"><div class="wrap nav">
 <button class="menu" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
-<a class="brand" href="#" aria-label="USP Marketplace home"><img src="/test/logo.png" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
+<a class="brand" href="/test/" aria-label="USP Marketplace home"><img src="/test/logo.png" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
 <a class="usp-seller-header" id="uspSellerHeaderButton" href="#join">＋ Become a Seller</a>
 
 <div class="navactions"><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary hidden" href="#login" data-auth="login" aria-hidden="true" tabindex="-1">Log in</a><a class="btn hidden" href="#signup" data-auth="signup" aria-hidden="true" tabindex="-1">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button"><span class="usp-profile-icon" aria-hidden="true">♟</span><span>Profile</span></button></div>
@@ -1008,7 +1006,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 <script>
 const root=document.documentElement, toggle=document.getElementById('themeToggle');
 const saved=localStorage.getItem('usp-theme'); if(saved) root.dataset.theme=saved;
-function updateThemeButton(){toggle.textContent=root.dataset.theme==='dark'?'☀':'☾';}
+function updateThemeButton(){toggle.textContent=root.dataset.theme==='dark'?'☀':'☾';const logo=document.querySelector('.brand img');if(logo)logo.src=root.dataset.theme==='dark'?'/test/logo-white.png':'/test/logo.png';}
 updateThemeButton();
 toggle.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;localStorage.setItem('usp-theme',next);updateThemeButton();});
 document.getElementById('year').textContent=new Date().getFullYear();
