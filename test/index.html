@@ -3461,7 +3461,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  const db=window.supabase.createClient(cfg.url,cfg.anonKey);
  const $=id=>document.getElementById(id);
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let activeUser=null,initializing=false;
+ let activeUser=null,initializing=false,courseViewerId=null;
  async function current(){const {data,error}=await db.auth.getUser();if(error)throw error;activeUser=data.user||null;return activeUser;}
  async function walletAvailable(userId){
   const {data,error}=await db.from('usp_wallet_ledger').select('amount,status').eq('user_id',userId);
@@ -3485,9 +3485,14 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   const panel=$('uspTikTokLessons');if(!panel)return;
   panel.textContent='Verifying lifetime access and loading lessons…';
   try{
-   const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Please log in again.');
+   const {data:{session}}=await db.auth.getSession();
+   const {data:{user:viewer}}=await db.auth.getUser();
+   if(!session||!viewer||viewer.id!==session.user.id)throw new Error('Please log in again.');
    const response=await fetch(cfg.url+'/functions/v1/usp-university-course-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':cfg.anonKey},body:JSON.stringify({})});
    const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Course access verification failed.');
+   const {data:{user:currentViewer}}=await db.auth.getUser();
+   if(!currentViewer||currentViewer.id!==viewer.id)throw new Error('Your account changed. Please reopen the course with the approved buyer account.');
+   courseViewerId=viewer.id;
    panel.replaceChildren();
    const courseLessons=[
     {order:1,heading:'First Class — Account Introduction and Growth Strategy',subtitle:''},
@@ -3609,7 +3614,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  const observer=new MutationObserver(()=>{if($('uspUniversityPage')&&!$('uspUniversityPage').dataset.courseRuntime){$('uspUniversityPage').dataset.courseRuntime='1';initialize();}});
  observer.observe(document.documentElement,{childList:true,subtree:true});
  if($('uspUniversityPage')){ $('uspUniversityPage').dataset.courseRuntime='1';initialize(); }
- db.auth.onAuthStateChange(()=>{if($('uspUniversityPage')){showPurchaseState();loadAdminQueue();}});
+ db.auth.onAuthStateChange((_event,session)=>{if($('uspUniversityPage')){if(courseViewerId&&session?.user?.id!==courseViewerId){$('uspTikTokLessons')?.replaceChildren();courseViewerId=null;}showPurchaseState();loadAdminQueue();}});
 })();
 </script>
 <script id="uspPanelPaidAccessRuntime">
@@ -3619,6 +3624,8 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function refresh(){
   const box=$('uspPanelPurchase');if(!box)return;
+  // Fail closed on every refresh (including logout/account switch); approval for the current account is rechecked below.
+  $('uspPanelDashboard')?.classList.add('hidden');$('uspPanelLocked')?.classList.remove('hidden');
   try{
    const {data:{user}}=await db.auth.getUser();
    if(!user){box.innerHTML='<p>Please log in to purchase Panel access.</p><a class="btn" href="#login" data-auth="login">Log in to Continue</a>';return;}
