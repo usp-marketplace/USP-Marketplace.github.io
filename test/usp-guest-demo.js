@@ -49,11 +49,27 @@ function profile(){show('Profile Settings','Account and security controls previe
 function generic(title,desc,body){show(title,desc,body)}
 function render(p){if(p==='dashboard')return dashboard();if(p==='categories')return guestCategories();if(p==='wallet')return wallet();if(p==='orders')return orderPage(false);if(p==='your-orders')return orderPage(true);if(p==='messages')return messages();if(p==='my-shop')return shop();if(p==='listing')return listing();if(['profile','security','changepassword'].includes(p))return profile();if(['about','terms','privacy','contact'].includes(p))return generic(({about:'About USP Marketplace',terms:'Terms & Conditions',privacy:'Privacy Policy',contact:'Contact USP'}[p]),'Public information page preview.','<div class="step"><p>This information page is available in Guest Demo Mode. No account sign-in is required.</p></div>');if(['sellerapply','selleridentity'].includes(p))return generic('Become a Service Provider','Seller application preview.','<div class="step"><h3>Application checklist</h3><p>Shop details · Identity verification · Admin review</p><p>Identity uploads and submission are disabled in guest mode.</p>'+act('Preview application','Application preview only')+'</div>');if(['support','help'].includes(p))return generic('USP Support','Support page preview.','<div class="step"><h3>How can we help?</h3><p>No ticket is submitted in guest mode.</p>'+act('Create demo support ticket','No ticket was created.')+'</div>');if(['admin','adminreports','adminwallet'].includes(p))return generic('Admin Preview','Restricted demo area.','<div class="step"><p>Admin approvals, payment reviews and private records require an authorized admin account. No admin data is displayed.</p></div>');return dashboard()}
 const guestMenuItems=[
- ['EXPLORE','Marketplace','marketplace'],['EXPLORE','Dashboard','dashboard'],['EXPLORE','Categories','categories'],['LEARN','University','university'],['LEARN','Panel','panel'],
- ['SELLER','My Shop','my-shop'],['ORDERS','Your Orders','your-orders'],['ORDERS','Received Orders','orders'],
- ['ACCOUNT','Wallet / Payments','wallet'],['ACCOUNT','Messages','messages'],['SELLER','New Listing','listing'],
- ['SELLER','Become a Seller / Seller Application','sellerapply'],['ACCOUNT','Profile','profile'],['ACCOUNT','Security','security'],
- ['HELP','Support','support'],['HELP','Help & FAQ','help'],['ADMIN','Admin Preview (demo)','admin'],['INFO','About USP','about'],['INFO','Terms & Conditions','terms'],['INFO','Privacy Policy','privacy'],['INFO','Contact','contact']
+ ['EXPLORE USP','Marketplace','marketplace'],
+ ['EXPLORE USP','Dashboard','dashboard'],
+ ['EXPLORE USP','Categories','categories'],
+ ['EXPLORE USP','University','university'],
+ ['EXPLORE USP','Panel','panel'],
+ ['EXPLORE USP','My Shop','my-shop'],
+ ['EXPLORE USP','Your Orders','your-orders'],
+ ['EXPLORE USP','Received Orders','orders'],
+ ['EXPLORE USP','My Wallet','wallet'],
+ ['EXPLORE USP','Messages','messages'],
+ ['EXPLORE USP','New Listing','listing'],
+ ['EXPLORE USP','Become a Seller / Seller Application','sellerapply'],
+ ['EXPLORE USP','Profile','profile'],
+ ['EXPLORE USP','Security','security'],
+ ['EXPLORE USP','Support','support'],
+ ['EXPLORE USP','Help & FAQ','help'],
+ ['EXPLORE USP','Admin Preview (demo)','admin'],
+ ['EXPLORE USP','About USP','about'],
+ ['EXPLORE USP','Terms & Conditions','terms'],
+ ['EXPLORE USP','Privacy Policy','privacy'],
+ ['EXPLORE USP','Contact','contact']
 ];
 function guestCategories(){
  const names=['AI TOOL','AI VIDEOS','FACEBOOK','IMAGE EDITING TOOL','INSTAGRAM','PANEL','TIKTOK','SOMETHING ELSE','X (TWITTER)','VIDEO EDITING TOOL','VOICE GENERATION TOOL','VPN TOOLS','YOUTUBE'];
@@ -67,8 +83,8 @@ function guestMenuBuild(){
  menu.style.cssText='position:absolute;top:calc(100% + 8px);left:12px;z-index:10050;width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 115px);overflow-y:auto;padding:12px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)';
  const css=document.createElement('style');css.id='uspGuestFullMenuCss';css.textContent='#uspAccountMenu .usp-menu-section-title{padding:10px 11px 4px;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.08em}#uspAccountMenu [data-guest-page]{display:block;width:100%;text-align:left;margin:3px 0;padding:12px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;font-size:14px;cursor:pointer}#uspAccountMenu [data-guest-page]:hover{background:var(--surface2)}#uspHamburger{display:inline-flex!important;visibility:visible!important}';
  if(!$('uspGuestFullMenuCss'))document.head.append(css);
- let section='';
- guestMenuItems.forEach(([group,label,page])=>{if(section!==group){section=group;const h=document.createElement('div');h.className='usp-menu-section-title';h.textContent=group;menu.append(h);}const b=document.createElement('button');b.type='button';b.dataset.guestPage=page;b.textContent=label;menu.append(b);});
+ const heading=document.createElement('div');heading.className='usp-menu-section-title';heading.textContent='EXPLORE USP';menu.append(heading);
+ guestMenuItems.forEach(([,label,page])=>{const b=document.createElement('button');b.type='button';b.dataset.guestPage=page;b.dataset.page=page;b.textContent=label;menu.append(b);});
  const foot=document.createElement('div');foot.className='usp-menu-section-title';foot.textContent='GUEST DEMO · NO ACCOUNT SIGN-IN';menu.append(foot);
  document.querySelector('.topbar')?.append(menu);
  if(!window.uspGuestMenuClickGuard){window.uspGuestMenuClickGuard=true;window.addEventListener('click',e=>{const t=e.target instanceof Element?e.target:null;if(!t)return;const h=t.closest('#uspHamburger');if(h){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const m=$('uspAccountMenu');m?.classList.toggle('hidden');h.setAttribute('aria-expanded',String(!m?.classList.contains('hidden')));return;}const item=t.closest('#uspAccountMenu [data-guest-page]');if(item){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();$('uspAccountMenu')?.classList.add('hidden');const p=item.dataset.guestPage;if(p==='categories'){guestCategories();return;}if(p==='university'||p==='panel'){location.href='/test/?page='+p;return;}if(p==='marketplace'){location.href='/test/?page=marketplace#categories';return;}window.uspOpenGuestDemoPage(p);}},true);}
