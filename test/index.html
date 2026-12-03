@@ -1512,6 +1512,8 @@ window.uspForceAccountRoute=forceAccountRoute;
     e.preventDefault();
     if((window.uspAccountType||'buyer')!=='seller'){serviceMsg.textContent='Seller accounts can publish services. Please contact USP support if your account type needs changing.';return;}
     const publish=document.getElementById('servicePublish');publish.disabled=true;publish.textContent='Publishing…';serviceMsg.textContent='';
+    const requestedTitle=document.getElementById('serviceTitle').value.trim();
+    if(/^((tiktok|youtube|facebook)\\s+course|copyright\\s+work)$/i.test(requestedTitle)||String(document.getElementById('serviceCategory').value||'').trim().toUpperCase()==='UNIVERSITY'){serviceMsg.textContent='University courses are owned and published only by USP. Sellers cannot create or list these courses.';publish.disabled=false;publish.textContent='Publish service';return;}
     const deliveryValue=Number(document.getElementById('serviceDelivery').value);const deliveryUnit=document.getElementById('serviceDeliveryUnit').value;const deliveryMinutes=deliveryValue*(deliveryUnit==='hours'?60:1440);const files=[...document.getElementById('serviceImages').files];
     try{
      if(!files.length||files.length>3)throw new Error('Upload at least 1 and maximum 3 images.');
