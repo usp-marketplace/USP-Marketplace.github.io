@@ -51,6 +51,7 @@
   }
 
   async function loadYourOrders() {
+    if(window.uspGuestDemoActive){return;}
     const page = $('uspYourOrdersPage');
     if (!page) return;
     const run = ++requestNo;
