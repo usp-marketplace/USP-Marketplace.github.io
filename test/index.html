@@ -1439,12 +1439,31 @@ window.uspForceAccountRoute=forceAccountRoute;
    // a slow or blocked CDN request previously prevented the dropdown handlers
    // from being attached, leaving the Country field apparently dead.
    const itiCountries=window.intlTelInput?.getCountryData?.()||[];
-   const countries=itiCountries
+   let countries=itiCountries
     .filter(c=>c.iso2&&c.name&&c.dialCode)
     .map(c=>({name:String(c.name),iso2:String(c.iso2).toLowerCase(),dialCode:String(c.dialCode)}));
+   let countryDataPromise=null;
+   const ensureCountryData=async()=>{
+    if(countries.length>=200)return countries;
+    if(!countryDataPromise){
+     countryDataPromise=fetch('/test/country-calling-codes.json',{cache:'force-cache'})
+      .then(response=>{if(!response.ok)throw new Error('Country data request failed: '+response.status);return response.json();})
+      .then(data=>{
+       const local=Array.isArray(data)?data.filter(c=>c.iso2&&c.name&&c.dialCode).map(c=>({name:String(c.name),iso2:String(c.iso2).toLowerCase(),dialCode:String(c.dialCode)})):[];
+       if(local.length>=200) countries=local;
+       return countries;
+      })
+      .catch(error=>{console.error('USP local country list unavailable:',error);return countries;});
+    }
+    return countryDataPromise;
+   };
    let selectedCountry=null;
    const closeOptions=()=>{options.style.display='none';countryInput.setAttribute('aria-expanded','false');};
-   const renderOptions=(query='')=>{
+   const renderOptions=async(query='')=>{
+    options.replaceChildren();
+    const loading=document.createElement('div');loading.textContent='Loading countries…';loading.style.cssText='padding:12px;color:var(--muted)';
+    options.appendChild(loading);options.style.display='block';countryInput.setAttribute('aria-expanded','true');
+    await ensureCountryData();
     const q=String(query||'').trim().toLowerCase();
     const matches=countries.filter(c=>c.name.toLowerCase().includes(q)||c.iso2.toLowerCase().includes(q)||String(c.dialCode).includes(q));
     options.replaceChildren();
@@ -1459,7 +1478,7 @@ window.uspForceAccountRoute=forceAccountRoute;
      item.addEventListener('click',()=>chooseCountry(c));
      options.appendChild(item);
     });
-    if(!matches.length){const empty=document.createElement('div');empty.textContent=countries.length?'No country found':'Country list is temporarily unavailable. Refresh and try again.';empty.style.cssText='padding:12px;color:var(--muted)';options.appendChild(empty);}
+    if(!matches.length){const empty=document.createElement('div');empty.textContent=countries.length?'No country found':'Country list could not load. Please refresh and try again.';empty.style.cssText='padding:12px;color:var(--muted)';options.appendChild(empty);}
     options.style.display='block';countryInput.setAttribute('aria-expanded','true');
    };
    const syncPhoneDialCode=c=>{if(!c)return;const code='+'+String(c.dialCode||'');dialCode.textContent=code;dialCode.style.setProperty('display','flex','important');dialCode.style.setProperty('visibility','visible','important');dialCode.style.setProperty('opacity','1','important');dialCode.style.setProperty('z-index','10','important');phoneInput.style.setProperty('padding-left',String(c.dialCode||'').length>3?'92px':'78px','important');phoneInput.placeholder=code+'  Enter your number';phoneInput.disabled=false;phoneInput.removeAttribute('disabled');phoneInput.style.setProperty('pointer-events','auto','important');};
