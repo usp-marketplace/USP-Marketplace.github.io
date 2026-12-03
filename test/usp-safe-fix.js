@@ -281,8 +281,17 @@
       if (page === 'logout') return;
       // Security navigation belongs exclusively to the central SPA router.
       if (page === 'security') return;
-      // Dedicated handlers own these routes. Do not swallow their menu clicks.
-      if (page === 'sellerapply' || page === 'my-shop') return;
+      // Seller application is handled by the dedicated seller router.
+      if (page === 'sellerapply') return;
+      // Route My Shop here (the earliest account-menu capture handler) so later
+      // menu handlers cannot close the menu without opening the shop.
+      if (page === 'my-shop') {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+        $('uspAccountMenu')?.classList.add('hidden');
+        if (typeof window.uspOpenMyShop === 'function') window.uspOpenMyShop();
+        else console.error('USP My Shop handler is not ready.');
+        return;
+      }
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
