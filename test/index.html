@@ -2494,6 +2494,34 @@ window.uspForceAccountRoute=forceAccountRoute;
  catch(clientInitError){console.error('USP security auth client initialization failed:',clientInitError);}
  const main=document.querySelector('main');
  if(!main)return;
+ // One global visibility authority for every route container, including legacy
+ // pages mounted outside <main> and elements with stale inline display styles.
+ window.uspIsolateRouteView=function(active){
+  const roots=new Set([...Array.from(main.children),...document.querySelectorAll(
+   '#accountDashboard,#uspGuestDemoPage,#uspNicheMasterPromptsPage,#uspMyShopPage,'+
+   '#uspProfilePage,#uspUniversityPage,#uspPanelPage,#uspWalletPage,#uspMessagesPage,'+
+   '#uspReceivedOrdersPage,#uspYourOrdersPage,#uspSecurityPage,#uspChangePasswordPage,'+
+   '#uspListingPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspCategoryPage,'+
+   '#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspAdminReports'
+  )]);
+  roots.forEach(node=>{
+   if(active&&active.contains(node)&&node!==active)return;
+   const visible=!!active&&(node===active||node.contains(active));
+   node.classList.toggle('hidden',!visible);
+   node.style.setProperty('display',visible?'block':'none','important');
+   if(visible)node.removeAttribute('hidden');else node.setAttribute('hidden','');
+  });
+  if(active){active.classList.remove('hidden');active.removeAttribute('hidden');active.style.setProperty('display','block','important');}
+  document.querySelector('.hero')?.classList.add('hidden');
+  ['how','join','uspLaunchpad','accountDashboard'].forEach(id=>{
+   const node=document.getElementById(id);
+   if(node&&node!==active&&!(active&&node.contains(active))){
+    node.classList.add('hidden');node.style.setProperty('display','none','important');node.setAttribute('hidden','');
+   }
+  });
+  window.scrollTo({top:0,behavior:'instant'});
+ };
+
  const makePage=(id,title)=>{let p=$(id);if(!p){p=document.createElement('section');p.id=id;p.className='wrap section hidden';p.innerHTML='<div class="sectionhead"><div><h2>'+title+'</h2></div></div>';main.append(p);}return p;};
  // Optional category setup is isolated so account router initialization can continue.
   window.uspRouterStep='category-page-create';
@@ -2583,12 +2611,17 @@ window.uspForceAccountRoute=forceAccountRoute;
     const u=new URL(location.href);
     if(u.searchParams.get('page')!=='profile'){u.searchParams.set('page','profile');history.pushState({uspPage:'profile'},'',u);}
   }
+  window.uspIsolateRouteView?.(route);
   document.title='USP Marketplace · Profile Settings · TEST';
   window.scrollTo({top:0,behavior:'instant'});
   window.updateProfileHealth?.();
   return true;
  }
  function show(page,writeUrl){
+  if(page==='niche-master-prompts'||page==='prompts'){
+   if(typeof window.uspRenderNicheMasterPrompts==='function')window.uspRenderNicheMasterPrompts();
+   return true;
+  }
   if(page==='university'){
    let universityPage=$('uspUniversityPage');
    if(!universityPage){
@@ -2598,6 +2631,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    }
    Array.from(main.children).forEach(node=>{const active=node===universityPage;node.classList.toggle('hidden',!active);node.style.setProperty('display',active?'block':'none','important');});
    universityPage.classList.remove('hidden');universityPage.removeAttribute('hidden');universityPage.style.setProperty('display','block','important');
+   window.uspIsolateRouteView?.(universityPage);
    document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','university');history.pushState({uspPage:'university'},'',u);}
    document.title='USP Marketplace · University · TEST';window.scrollTo({top:0,behavior:'instant'});return true;
@@ -2719,6 +2753,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    }
    Array.from(main.children).forEach(node=>{const active=node===panelPage;node.classList.toggle('hidden',!active);node.style.setProperty('display',active?'block':'none','important');});
    panelPage.classList.remove('hidden');panelPage.removeAttribute('hidden');panelPage.style.setProperty('display','block','important');
+   window.uspIsolateRouteView?.(panelPage);
    document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','panel');history.pushState({uspPage:'panel'},'',u);}
    document.title='USP Marketplace · Panel · TEST';window.scrollTo({top:0,behavior:'instant'});
@@ -2731,6 +2766,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    Array.from(main.children).forEach(node=>{const active=node===securityPage;node.classList.toggle('hidden',!active);node.style.setProperty('display',active?'block':'none','important');});
    securityPage.classList.remove('hidden');securityPage.removeAttribute('hidden');
    securityPage.style.setProperty('display','block','important');
+   window.uspIsolateRouteView?.(securityPage);
    document.querySelector('.hero')?.classList.add('hidden');
    ['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','security');history.pushState({uspPage:'security'},'',u);}
@@ -2813,6 +2849,8 @@ window.uspForceAccountRoute=forceAccountRoute;
    if(note&&role==='seller')note.textContent='';
   }
   [...main.children].forEach(el=>{el.classList.toggle('hidden',!allowed.has(el.id));});
+  const activeRoute=pages[page].map(id=>$(id)).find(Boolean);
+  if(activeRoute)window.uspIsolateRouteView?.(activeRoute);
   // Show the complete public marketplace on Marketplace; hide it on account pages.
   const hero=main.querySelector('.hero');
   if(page!=='marketplace'){
@@ -3009,8 +3047,12 @@ window.uspForceAccountRoute=forceAccountRoute;
  // One authoritative menu router. It first uses the SPA router, then explicitly
  // enforces the requested page visibility so older menu modules cannot leave a blank view.
  function routeAccountMenu(page,section){
+  if(page==='niche-master-prompts'||page==='prompts'){
+   if(typeof window.uspOpenGuestDemoPage==='function'){window.uspOpenGuestDemoPage(page);return true;}
+   console.error('USP Niche Master Prompts renderer is not ready.');return false;
+  }
   if(page==='my-shop'){
-   if(typeof window.uspOpenMyShop==='function'){window.uspOpenMyShop();return true;}
+   if(typeof window.uspOpenMyShop==='function'){window.uspOpenMyShop();window.uspIsolateRouteView?.(document.getElementById('uspMyShopPage'));return true;}
    console.error('USP My Shop route is not ready yet.');return false;
   }
   const main=document.querySelector('main');if(!main)return false;
