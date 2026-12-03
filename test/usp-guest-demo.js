@@ -28,18 +28,7 @@ function dashboard(){show('Guest Dashboard','Explore USP without signing in.','<
 async function wallet(){
  const page=$('uspWalletPage');
  if(!page){generic('My Wallet','Wallet is loading.','<p>Please refresh the Test site.</p>');return;}
- // Signed-in users must use the real Test wallet and real deposit form, never synthetic guest data.
- try{
-  const client=window.uspSupabaseClient;
-  const {data}=client?await client.auth.getSession():{data:{session:null}};
-  if(data?.session){
-   window.uspGuestDemoActive=false;
-   $('uspGuestWalletNotice')?.remove();
-   page.querySelectorAll('label,input,button,p,select').forEach(n=>{n.style.removeProperty('display');n.disabled=false;n.removeAttribute('aria-disabled');});
-   page.querySelectorAll('form').forEach(n=>{n.classList.remove('hidden');n.style.removeProperty('display');});
-   if(typeof window.uspNavigate==='function'){window.uspNavigate('wallet');return;}
-  }
- }catch(error){console.warn('Could not confirm Test session before wallet display:',error);}
+ // Public Test Wallet is deliberately session-independent; show only clearly labelled demo data.
  Array.from(main().children).forEach(n=>n.classList.toggle('hidden',n!==page));
  document.querySelector('.hero')?.classList.add('hidden');
  page.classList.remove('hidden');page.removeAttribute('hidden');page.style.setProperty('display','block','important');
