@@ -2617,11 +2617,29 @@ window.uspForceAccountRoute=forceAccountRoute;
   window.updateProfileHealth?.();
   return true;
  }
+ function keepSellerApplicationSeparate(){
+  const seller=document.getElementById('uspSellerApplicationPage');
+  if(!seller)return;
+  const listingCard=document.getElementById('sellerPublishCard')||document.getElementById('serviceForm')?.closest('.step');
+  if(listingCard&&seller.contains(listingCard)){
+   let listing=document.getElementById('uspListingPage');
+   if(!listing){listing=document.createElement('section');listing.id='uspListingPage';listing.className='wrap section hidden';document.querySelector('main')?.append(listing);}
+   listing.append(listingCard);
+  }
+  ['myServiceList','adminApprovalPanel','uspAdminWalletHold'].forEach(id=>{
+   const node=document.getElementById(id);
+   if(node&&seller.contains(node)){
+    const listing=document.getElementById('uspListingPage');
+    if(listing)listing.append(node.closest('#adminApprovalPanel')||node.closest('.step')||node);
+   }
+  });
+ }
  function show(page,writeUrl){
   if(page==='niche-master-prompts'||page==='prompts'){
    if(typeof window.uspRenderNicheMasterPrompts==='function')window.uspRenderNicheMasterPrompts();
    return true;
   }
+  if(page==='sellerapply')keepSellerApplicationSeparate();
   if(page==='university'){
    let universityPage=$('uspUniversityPage');
    if(!universityPage){
@@ -2861,7 +2879,16 @@ window.uspForceAccountRoute=forceAccountRoute;
    ['how','join'].forEach(id=>$(id)?.classList.remove('hidden'));
   }
   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page',page);if(page==='category'&&window.uspSelectedCategory)u.searchParams.set('category',window.uspSelectedCategory);else if(page!=='category')u.searchParams.delete('category');history.pushState({uspPage:page},'',u);}
-  document.title='USP Marketplace · '+({sellerapply:'Become a Seller',selleridentity:'Identity Verification',wallet:'My Wallet',messages:'Messages',orders:'Received Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace',category:window.uspSelectedCategory||'Category',about:'About USP Marketplace',terms:'Terms of Service',privacy:'Privacy Policy',contact:'Contact USP'}[page]);
+  document.title='USP Marketplace · '+({sellerapply:'Become a Seller',selleridentity:'Identity Verification',wallet:'My Wallet',messages:'Messages',orders:'Received Orders','your-orders':'Your Orders',profile:'Profile Settings',security:'Security & Authentication',changepassword:'Change Password',listing:'New Listing',dashboard:'Dashboard',admin:'Admin',marketplace:'Marketplace',category:window.uspSelectedCategory||'Category',about:'About USP Marketplace',terms:'Terms of Service',privacy:'Privacy Policy',contact:'Contact USP'}[page]);
+  if(page==='listing'&&window.uspGuestDemoActive){
+   const listing=document.getElementById('uspListingPage');
+   const hideGuestAdmin=node=>{if(node){node.classList.add('hidden');node.style.setProperty('display','none','important');node.setAttribute('aria-hidden','true');}};
+   hideGuestAdmin(document.getElementById('myServiceList')?.closest('.step'));
+   hideGuestAdmin(document.getElementById('adminApprovalPanel'));
+   hideGuestAdmin(document.getElementById('uspAdminWalletHold')?.closest('#adminApprovalPanel')||document.getElementById('uspAdminWalletHold'));
+   const form=document.getElementById('serviceForm');
+   if(listing&&form&&!listing.contains(form))listing.append(form.closest('#sellerPublishCard')||form);
+  }
   if(page==='security')initSecurityPage();
   if(page==='sellerapply')window.uspLoadSellerApplication&&window.uspLoadSellerApplication();
   if(page==='selleridentity')window.uspPrepareSellerIdentity&&window.uspPrepareSellerIdentity();
