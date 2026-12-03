@@ -112,9 +112,9 @@ async function nicheMasterPrompts(){
  window.uspIsolateRouteView?.(page);document.title='USP Marketplace · Niche Master Prompts · TEST';window.scrollTo(0,0);
  const status=$('uspNicheStatus'),cards=$('uspNicheCards'),list=$('uspNicheNameList'),search=$('uspNicheNameSearch');
  try{
-  const response=await fetch('/test/niche-prompts-full.json',{cache:'force-cache'});if(!response.ok)throw new Error('Prompt library file could not be loaded ('+response.status+').');
-  const book=await response.json();const prompts=Array.isArray(book.prompts)?book.prompts.slice().reverse():[];
-  $('uspNicheTotal').textContent='Total Prompts: '+Number(book.meta?.total||prompts.length).toLocaleString();
+  const [response,topicResponse]=await Promise.all([fetch('/test/niche-prompts-full.json',{cache:'force-cache'}),fetch('/test/niche-prompts-unexpected-luxury.json',{cache:'no-cache'})]);if(!response.ok)throw new Error('Prompt library file could not be loaded ('+response.status+').');if(!topicResponse.ok)throw new Error('New niche topics could not be loaded ('+topicResponse.status+').');
+  const [book,topicBook]=await Promise.all([response.json(),topicResponse.json()]);const prompts=[...(Array.isArray(topicBook.prompts)?topicBook.prompts:[]),...(Array.isArray(book.prompts)?book.prompts.slice().reverse():[])];
+  $('uspNicheTotal').textContent='Total Prompts: '+prompts.length.toLocaleString();
   if(!prompts.length)throw new Error('No prompts were found in the library.');
   const byId=new Map();
   prompts.forEach((item,index)=>{const id=String(item.id||'niche-'+index);byId.set(id,item);});
@@ -127,7 +127,7 @@ async function nicheMasterPrompts(){
   function renderCards(){
    cards.replaceChildren();const uniqueCards=new Map();prompts.forEach((item,index)=>{const key=String(item.title||'').trim().toLocaleLowerCase();if(!uniqueCards.has(key))uniqueCards.set(key,{item,index});});Array.from(uniqueCards.values()).forEach(({item,index})=>{
     const id=String(item.id||'niche-'+index),card=document.createElement('article');card.className='usp-niche-card';card.id='usp-niche-'+id;
-    const image=document.createElement('img');image.loading=index<8?'eager':'lazy';image.decoding='async';image.referrerPolicy='no-referrer';image.alt=String(item.title||'Niche prompt image');const src=String(item.image_url||'');if(/^https?:\/\//i.test(src))image.src=src;
+    const image=document.createElement('img');image.loading=index<8?'eager':'lazy';image.decoding='async';image.referrerPolicy='no-referrer';image.alt=String(item.title||'Niche prompt image');const src=String(item.image_url||'');if(/^https?:\/\//i.test(src))image.src=src;else{image.classList.add('usp-niche-placeholder');image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#e9e9e9"/><path d="M0 390L190 210l125 115 125-150 210 215H0z" fill="#d5d5d5"/><circle cx="600" cy="140" r="48" fill="#d5d5d5"/><text x="400" y="455" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" fill="#777">IMAGE COMING SOON</text></svg>');}
     const body=document.createElement('div');body.className='usp-niche-card-body';const title=document.createElement('h3');title.textContent=String(item.title||'Untitled prompt');
     const prompt=document.createElement('div');prompt.className='usp-niche-prompt';prompt.textContent=String(item.prompt||'');
     const actions=document.createElement('div');actions.className='usp-niche-actions';const more=document.createElement('button');more.type='button';more.textContent='See More';more.addEventListener('click',()=>{const expanded=prompt.classList.toggle('expanded');more.textContent=expanded?'See Less':'See More';});
