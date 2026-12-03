@@ -1665,7 +1665,20 @@ window.uspForceAccountRoute=forceAccountRoute;
    document.getElementById('workspaceThird').textContent=seller?'Manage orders':'My orders';
    const publishCard=document.getElementById('sellerPublishCard');if(publishCard)publishCard.classList.toggle('hidden',!seller);
  }
- function open(next){return; /* Test-site temporary lock: login and account creation are disabled for public process testing. */}
+ function open(next){
+   const requested=next==='signup'?'signup':'login';
+   setMode(requested);
+   overlay.classList.remove('hidden');
+   overlay.style.setProperty('display','flex','important');
+   overlay.setAttribute('aria-hidden','false');
+   if(requested==='login'){
+    const email=document.getElementById('authEmail'),pass=document.getElementById('authPassword');
+    email.removeAttribute('readonly');pass.removeAttribute('readonly');
+    email.setAttribute('autocomplete','username');pass.setAttribute('autocomplete','current-password');
+    setTimeout(()=>email.focus(),30);
+   }
+  }
+  window.uspOpenAuth=open;
  document.querySelectorAll('[data-auth]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();open(el.dataset.auth);}));
  document.getElementById('authClose').addEventListener('click',()=>overlay.classList.add('hidden'));
  document.getElementById('forgotPassword').addEventListener('click',async()=>{
