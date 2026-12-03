@@ -40,7 +40,9 @@
   document.title='USP Marketplace · My Shop';window.scrollTo({top:0,behavior:'instant'});
  }
  async function openMyShop(){
-  const page=ensurePage();renderPage();$('uspMyShopApprovedContent')?.setAttribute('hidden','');text('uspMyShopStatus','Checking seller account…');
+  const page=ensurePage();renderPage();$('uspMyShopApprovedContent')?.setAttribute('hidden','');
+  if(window.uspGuestDemoActive){$('uspMyShopGuestPreview')?.removeAttribute('hidden');text('uspMyShopStatus','Guest preview — sample shop information only; no account lookup was performed.');return;}
+  text('uspMyShopStatus','Checking seller account…');
   const run=++sequence;
   try{
    const auth=await db.auth.getSession();if(auth.error)throw auth.error;
