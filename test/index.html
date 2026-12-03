@@ -1434,20 +1434,14 @@ window.uspForceAccountRoute=forceAccountRoute;
     window.uspPhoneIti=null;
     window.uspPhoneUtilsPromise=Promise.resolve(false);
    }
+   // Build the searchable list immediately from intl-tel-input's bundled
+   // country data. Do not wait for a second remote country-list request:
+   // a slow or blocked CDN request previously prevented the dropdown handlers
+   // from being attached, leaving the Country field apparently dead.
    const itiCountries=window.intlTelInput?.getCountryData?.()||[];
-   let countries=itiCountries;
-   try{
-    const worldResponse=await fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json');
-    if(worldResponse.ok){
-     const worldCountries=await worldResponse.json();
-     const phoneByIso=new Map(itiCountries.map(c=>[String(c.iso2||'').toUpperCase(),c]));
-     countries=worldCountries.filter(w=>w.cca2&&w.name?.common).map(w=>{
-      const phone=phoneByIso.get(String(w.cca2).toUpperCase());
-      const calling=Array.isArray(w.callingCode)?w.callingCode.find(Boolean):'';
-      return {name:w.name.common,iso2:String(w.cca2).toLowerCase(),dialCode:String(phone?.dialCode||calling||'')};
-     }).filter(c=>c.dialCode);
-    }
-   }catch(countryListError){console.warn('Using phone library country list fallback:',countryListError);}
+   const countries=itiCountries
+    .filter(c=>c.iso2&&c.name&&c.dialCode)
+    .map(c=>({name:String(c.name),iso2:String(c.iso2).toLowerCase(),dialCode:String(c.dialCode)}));
    let selectedCountry=null;
    const closeOptions=()=>{options.style.display='none';countryInput.setAttribute('aria-expanded','false');};
    const renderOptions=(query='')=>{
