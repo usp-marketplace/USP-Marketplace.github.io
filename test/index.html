@@ -2438,7 +2438,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    let universityPage=$('uspUniversityPage');
    if(!universityPage){
     universityPage=document.createElement('section');universityPage.id='uspUniversityPage';universityPage.className='wrap section';
-    universityPage.innerHTML='<div class="sectionhead"><h1>All paid courses are here.</h1><p>Explore our professional courses, designed to help you build practical skills and grow your digital expertise.</p></div><div class="usp-university-grid"><article class="usp-university-card"><h2>TikTok Course</h2></article><article class="usp-university-card"><h2>YouTube Course</h2></article><article class="usp-university-card"><h2>Facebook Course</h2></article><article class="usp-university-card"><h2>Copyright Work</h2></article></div>';
+    universityPage.innerHTML='<div class="sectionhead"><h1>Explore All Our Premium Courses</h1><p>Explore our professional courses, designed to help you build practical skills and grow your digital expertise.</p></div><div class="usp-university-grid"><article class="usp-university-card"><h2>TikTok Course</h2></article><article class="usp-university-card"><h2>YouTube Course</h2></article><article class="usp-university-card"><h2>Facebook Course</h2></article><article class="usp-university-card"><h2>Copyright Work</h2></article></div>';
     main.append(universityPage);
    }
    Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==universityPage));
