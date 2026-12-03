@@ -2477,7 +2477,70 @@ window.uspForceAccountRoute=forceAccountRoute;
    let panelPage=$('uspPanelPage');
    if(!panelPage){
     panelPage=document.createElement('section');panelPage.id='uspPanelPage';panelPage.className='wrap section';
-    panelPage.innerHTML='<div class="sectionhead"><h1>Panel</h1><p>Website-only access provided by USP Marketplace.</p></div><article class="usp-university-card" style="max-width:680px;margin:0 auto"><div class="usp-course-preview"><strong>🔒 Panel access is locked</strong><span class="usp-course-note">Panel is paid and available only through USP Marketplace. Access is granted only after payment verification and USP Admin approval.</span></div><div class="usp-course-price">5 USDT</div><div id="uspPanelPurchase"><p class="muted">Checking your account and Panel access…</p></div><div id="uspPanelAccess" class="hidden"></div></article><section id="uspPanelAdmin" class="usp-course-admin hidden"><h2>Pending Panel payment verification</h2><div id="uspPanelPurchaseQueue" class="muted">Loading pending requests…</div></section>';
+    panelPage.innerHTML=`<style>
+#uspPanelPage{--usp-panel-accent:var(--blue)}
+#uspPanelPage .usp-panel-hero{padding:30px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 88% 15%,color-mix(in srgb,var(--blue) 17%,transparent),transparent 35%),var(--surface);box-shadow:var(--shadow);margin-bottom:20px}
+#uspPanelPage .usp-panel-kicker{font-size:12px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:var(--blue)}
+#uspPanelPage .usp-panel-hero h1{font-size:clamp(30px,4vw,46px);letter-spacing:-1.5px;line-height:1.12;margin:9px 0}
+#uspPanelPage .usp-panel-hero p{color:var(--muted);max-width:760px;margin:0}
+#uspPanelPage .usp-panel-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#uspPanelPage .usp-panel-pill{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);font-size:12px;font-weight:750}
+#uspPanelPage .usp-panel-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+#uspPanelPage .usp-panel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
+#uspPanelPage .usp-panel-feature strong{display:block;margin:8px 0 4px}
+#uspPanelPage .usp-panel-feature p,#uspPanelPage .usp-panel-step p{margin:0;color:var(--muted);font-size:13px}
+#uspPanelPage .usp-panel-feature-icon{width:40px;height:40px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-size:19px}
+#uspPanelPage .usp-panel-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}
+#uspPanelPage .usp-panel-step-no{font-size:12px;color:var(--blue);font-weight:850}
+#uspPanelPage .usp-panel-step h3{margin:6px 0}
+#uspPanelPage .usp-panel-lock{max-width:760px;margin:22px auto}
+#uspPanelPage .usp-panel-price{font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-1px;margin:12px 0}
+#uspPanelPage .usp-panel-empty{padding:36px 18px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);background:var(--surface2)}
+#uspPanelPage .usp-panel-empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
+#uspPanelPage .usp-panel-support{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:18px}
+#uspPanelPage .usp-panel-dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+@media(max-width:850px){#uspPanelPage .usp-panel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#uspPanelPage .usp-panel-hero{padding:22px}#uspPanelPage .usp-panel-grid,#uspPanelPage .usp-panel-steps{grid-template-columns:1fr}#uspPanelPage .usp-panel-card{padding:17px}}
+</style>
+<section class="usp-panel-hero">
+ <span class="usp-panel-kicker">USP Marketplace · Social Growth Workspace</span>
+ <h1>USP Panel</h1>
+ <p>Manage social media growth services from one clean, website-only workspace. The service catalogue and ordering tools will appear here when USP publishes the verified service details.</p>
+ <div class="usp-panel-pills"><span class="usp-panel-pill">Instagram</span><span class="usp-panel-pill">TikTok</span><span class="usp-panel-pill">YouTube</span><span class="usp-panel-pill">Facebook</span><span class="usp-panel-pill">More platforms</span></div>
+</section>
+<div class="usp-panel-grid">
+ <article class="usp-panel-card usp-panel-feature"><div class="usp-panel-feature-icon">⚡</div><strong>Automated processing</strong><p>Orders can be processed automatically after confirmation where the selected service supports it.</p></article>
+ <article class="usp-panel-card usp-panel-feature"><div class="usp-panel-feature-icon">🏷️</div><strong>Wholesale rates</strong><p>Service rates will be displayed with each published service.</p></article>
+ <article class="usp-panel-card usp-panel-feature"><div class="usp-panel-feature-icon">🔄</div><strong>Drip-feed &amp; refill</strong><p>Shown only for services that support these options.</p></article>
+ <article class="usp-panel-card usp-panel-feature"><div class="usp-panel-feature-icon">🎧</div><strong>24/7 ticket support</strong><p>Contact USP support through the ticket system.</p></article>
+</div>
+<section class="usp-panel-card">
+ <div class="sectionhead"><div><h2>Get started in 3 steps</h2><p>One simple flow from account setup to placing an order.</p></div></div>
+ <div class="usp-panel-steps">
+  <article class="usp-panel-step"><span class="usp-panel-step-no">STEP 01</span><h3>Create account</h3><p>Create your USP Marketplace account and sign in on the website.</p></article>
+  <article class="usp-panel-step"><span class="usp-panel-step-no">STEP 02</span><h3>Add funds</h3><p>Use the funding options shown inside the Panel once they are made available.</p></article>
+  <article class="usp-panel-step"><span class="usp-panel-step-no">STEP 03</span><h3>Place an order</h3><p>Choose an available service, paste your public link and submit your order.</p></article>
+ </div>
+</section>
+<section id="uspPanelLocked" class="usp-panel-card usp-panel-lock">
+ <div class="usp-panel-kicker">One-time activation</div><h2>🔒 Panel access is locked</h2>
+ <p class="muted">USP Panel is a website-only feature. Access is unlocked for your account only after the payment proof is reviewed and approved by USP Admin.</p>
+ <div class="usp-panel-price">5 USDT <span class="muted" style="font-size:13px;font-weight:650;letter-spacing:0">one-time fee</span></div>
+ <div id="uspPanelPurchase"><p class="muted">Checking your account and Panel access…</p></div>
+</section>
+<section id="uspPanelDashboard" class="hidden">
+ <div class="usp-panel-dashboard-head"><div><h2>Panel Dashboard</h2><p class="muted">Your USP social growth workspace</p></div><span class="usp-panel-pill">Access verified</span></div>
+ <div class="usp-panel-grid">
+  <article class="usp-panel-card"><span class="muted">Services</span><h2>—</h2><small class="muted">Catalogue not published</small></article>
+  <article class="usp-panel-card"><span class="muted">Orders</span><h2>—</h2><small class="muted">No orders yet</small></article>
+  <article class="usp-panel-card"><span class="muted">Panel balance</span><h2>—</h2><small class="muted">Not configured</small></article>
+  <article class="usp-panel-card"><span class="muted">Support</span><h2>24/7</h2><small class="muted">Ticket assistance</small></article>
+ </div>
+ <div class="usp-panel-card"><div class="sectionhead"><div><h2>Services</h2><p>Available services will be listed here.</p></div></div><div class="usp-panel-empty"><strong>No services are available yet</strong>The service catalogue will appear here after USP adds the approved service details.</div></div>
+ <div class="usp-panel-card usp-panel-support"><div><strong>Need help with your Panel?</strong><p class="muted">Open a support ticket and our support team will assist you.</p></div><button class="btn" type="button" data-usp-open-support>Open Support Ticket</button></div>
+</section>
+<div id="uspPanelSupportLocked" class="usp-panel-card usp-panel-support"><div><strong>Need help before activation?</strong><p class="muted">Contact USP Marketplace support through the ticket system.</p></div><button class="btn secondary" type="button" data-usp-open-support>Contact Support</button></div>
+<section id="uspPanelAdmin" class="usp-course-admin hidden"><h2>Pending Panel payment verification</h2><div id="uspPanelPurchaseQueue" class="muted">Loading pending requests…</div></section>`;
     main.append(panelPage);
    }
    Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==panelPage));
@@ -3519,10 +3582,10 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
     db.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle()
    ]);
    if(error)throw error;
-   if(purchase?.status==='approved'){box.innerHTML='<p><strong>✓ Payment approved. Panel access is granted to this account.</strong></p><p class="muted">Panel details will be provided by USP Marketplace.</p>';}
-   else if(purchase?.status==='pending'){box.innerHTML='<p><strong>Payment submitted — awaiting USP Admin verification.</strong></p><p class="muted">Your Panel remains locked until approval.</p>';}
-   else if(purchase?.status==='rejected'){box.innerHTML='<p><strong>Previous payment request was rejected.</strong> The 5 USDT has been returned to your USP Wallet. You may submit a new request.</p>'+formHtml();}
-   else box.innerHTML=formHtml();
+   if(purchase?.status==='approved'){$('uspPanelLocked')?.classList.add('hidden');$('uspPanelDashboard')?.classList.remove('hidden');$('uspPanelSupportLocked')?.classList.add('hidden');box.innerHTML='<p><strong>✓ Your one-time Panel payment is approved. Access is active for this account.</strong></p>';}
+   else if(purchase?.status==='pending'){box.innerHTML='<p><strong>Payment submitted — awaiting USP Admin verification.</strong></p><p class="muted">Your Panel remains locked until approval.</p>';$('uspPanelDashboard')?.classList.add('hidden');$('uspPanelLocked')?.classList.remove('hidden');}
+   else if(purchase?.status==='rejected'){$('uspPanelDashboard')?.classList.add('hidden');$('uspPanelLocked')?.classList.remove('hidden');box.innerHTML='<p><strong>Previous payment request was rejected.</strong> The 5 USDT has been returned to your USP Wallet. You may submit a new request.</p>'+formHtml();}
+   else{$('uspPanelDashboard')?.classList.add('hidden');$('uspPanelLocked')?.classList.remove('hidden');box.innerHTML=formHtml();}
    if(admin?.user_id){$('uspPanelAdmin')?.classList.remove('hidden');loadQueue();}
   }catch(e){box.innerHTML='<p role="alert">Could not load Panel access: '+esc(e.message)+'</p>';}
  }
