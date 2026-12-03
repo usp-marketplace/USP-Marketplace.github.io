@@ -7,16 +7,16 @@ let filter='all',toastTimer;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const main=()=>document.querySelector('main')||document.body;
 function hideAuthUi(){
- // Guest preview must never suppress the real isolated Test Supabase sign-in.
- document.querySelectorAll('#authOverlay,[data-auth],#uspLoginButton,#uspSignupButton').forEach(n=>{
-  n.style.removeProperty('display');n.style.removeProperty('visibility');n.removeAttribute('aria-hidden');
+ // Test site is intentionally guest-first: remove every visible login/signup entry point.
+ document.querySelectorAll('#authOverlay,[data-auth],#uspLoginButton,#uspSignupButton,#uspTestSignIn').forEach(n=>{
+  n.classList.add('hidden');n.style.setProperty('display','none','important');n.setAttribute('aria-hidden','true');
  });
- const topbar=document.querySelector('.topbar');
- if(topbar&&!$('uspTestSignIn')){
-  const b=document.createElement('button');b.type='button';b.id='uspTestSignIn';b.className='btn secondary';b.textContent='Log in';b.style.cssText='position:absolute;right:16px;top:12px;z-index:10060';
-  b.addEventListener('click',()=>window.uspOpenAuth?.('login'));
-  topbar.append(b);
- }
+ document.querySelectorAll('a,button').forEach(n=>{
+  const label=(n.textContent||'').trim().toLowerCase();
+  if((label==='log in'||label==='login'||label==='create account'||label==='sign in')&&!n.closest('#uspAccountMenu')){
+   n.classList.add('hidden');n.style.setProperty('display','none','important');n.setAttribute('aria-hidden','true');
+  }
+ });
 }
 function toast(s){let n=$('uspGuestDemoToast');if(!n){n=document.createElement('div');n.id='uspGuestDemoToast';n.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:99999;background:#172033;color:white;padding:12px 18px;border-radius:12px;box-shadow:0 8px 30px #0003';document.body.append(n)}n.textContent=s;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2600)}
 function root(){let r=$('uspGuestDemoPage');if(!r){r=document.createElement('section');r.id='uspGuestDemoPage';r.className='wrap section';r.style.cssText='min-height:65vh;padding:24px 0 64px';main().append(r)}return r}
@@ -49,13 +49,15 @@ async function wallet(){
  const cash=$('uspCashoutForm')?.closest('.step');if(cash)cash.style.display='none';
  const dep=$('uspDepositForm'),network=$('uspDepositNetwork'),card=$('uspDepositNetworkAddressCard');
  if(dep){
-  dep.querySelectorAll('label,input,button,p').forEach(n=>{if(n.id!=='uspDepositNetwork'&&n.id!=='uspDepositNetworkAddressCard'&&!n.contains(network)&&!n.contains(card))n.style.display='none';});
-  dep.querySelectorAll('select').forEach(n=>{if(n!==network)n.style.display='none';});
-  dep.querySelectorAll('input,button').forEach(n=>{n.disabled=true;n.setAttribute('aria-disabled','true');});
+  dep.classList.remove('hidden');dep.style.removeProperty('display');
+  dep.querySelectorAll('label,input,button,p,select').forEach(n=>{n.style.removeProperty('display');n.removeAttribute('aria-hidden');});
+  dep.querySelectorAll('input,button,select').forEach(n=>{n.disabled=false;n.removeAttribute('aria-disabled');});
   if(network){network.disabled=false;if(!network.value)network.value='TRC20';window.uspRenderDepositNetworkAddress?.();}
   if(card){card.style.display='flex';card.style.visibility='visible';}
+  const submit=dep.querySelector('button[type="submit"],input[type="submit"]');
+  if(submit){submit.textContent='Preview Deposit Submission (Demo Only)';submit.disabled=false;}
   let note=$('uspGuestWalletNotice');if(!note){note=document.createElement('div');note.id='uspGuestWalletNotice';note.className='step';dep.before(note);}
-  note.innerHTML='<strong>Guest Wallet — Display Only</strong><p>Sign in to your Test account to submit deposits. This guest preview uses fictional balance data and cannot upload payment proofs or change a wallet.</p>';
+  note.innerHTML='<strong>Guest Deposit Preview</strong><p>Network addresses, QR codes, required fields and form validation are available without login. This is a demo: submitting proof does not create a payment request, upload a file, or credit any wallet. Real deposits remain tied to an authenticated account and admin approval.</p>';
  }
  const history=document.querySelector('#uspWalletPage .wallet-history-section');if(history)history.innerHTML='<div class="step"><strong>Demo transaction history</strong><p>+25.00 USDT · Demo credit · Available</p><p>−5.00 USDT · Demo order hold · Held</p></div>';
  document.title='USP Marketplace · My Wallet · TEST';window.scrollTo(0,0);
@@ -104,8 +106,7 @@ function guestMenuBuild(){
  if(!$('uspGuestFullMenuCss'))document.head.append(css);
  const heading=document.createElement('div');heading.className='usp-menu-section-title';heading.textContent='EXPLORE USP';menu.append(heading);
  guestMenuItems.forEach(([,label,page])=>{const b=document.createElement('button');b.type='button';b.dataset.guestPage=page;b.dataset.page=page;if(page==='panel')b.dataset.uspPaidPanelMenu='true';b.textContent=label;menu.append(b);});
- const signIn=document.createElement('button');signIn.type='button';signIn.dataset.auth='login';signIn.textContent='Log in to Test Account';signIn.style.cssText='display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:10px;background:#38bdf8;color:#082f49;font-weight:800;cursor:pointer';signIn.addEventListener('click',()=>window.uspOpenAuth?.('login'));menu.append(signIn);
- const foot=document.createElement('div');foot.className='usp-menu-section-title';foot.textContent='GUEST PREVIEW · SIGN IN FOR REAL WALLET';menu.append(foot);
+ const foot=document.createElement('div');foot.className='usp-menu-section-title';foot.textContent='GUEST PREVIEW · WALLET DEPOSIT FORM AVAILABLE';menu.append(foot);
  document.body.append(menu);
  const open=()=>{menu.style.setProperty('display','block','important');menu.setAttribute('aria-hidden','false');toggle?.setAttribute('aria-expanded','true');toggle?.setAttribute('aria-label','Close full guest menu');};
  const close=()=>{menu.style.setProperty('display','none','important');menu.setAttribute('aria-hidden','true');toggle?.setAttribute('aria-expanded','false');toggle?.setAttribute('aria-label','Open full guest menu');};
