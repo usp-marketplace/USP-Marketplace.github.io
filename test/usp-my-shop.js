@@ -36,6 +36,7 @@
   ['categories','services','join','how','uspCategoryPage','uspSellerApplicationPage'].forEach(id=>$(id)?.classList.add('hidden'));
   document.querySelector('.hero')?.classList.add('hidden');$('uspLaunchpad')?.classList.add('hidden');
   page.classList.remove('hidden');page.removeAttribute('hidden');page.style.removeProperty('display');
+  window.uspIsolateRouteView?.(page);
   const url=new URL(location.href);if(url.searchParams.get('page')!=='my-shop'){url.searchParams.set('page','my-shop');history.pushState({uspPage:'my-shop'},'',url);}
   document.title='USP Marketplace · My Shop';window.scrollTo({top:0,behavior:'instant'});
  }
