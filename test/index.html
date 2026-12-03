@@ -29,6 +29,9 @@
 .usp-seller-form #uspAppPhone{background:var(--surface2);color:var(--muted);cursor:not-allowed;opacity:.9;}
 @media(max-width:640px){.usp-seller-form .usp-personal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.usp-seller-form .usp-compact-field:last-child{grid-column:1/-1;}}
 @media(max-width:380px){.usp-seller-form .usp-personal-grid{grid-template-columns:1fr;}.usp-seller-form .usp-compact-field:last-child{grid-column:auto;}}
+
+/* Use the white header mark only while the existing site theme is dark. */
+html[data-theme="dark"] .brand img{content:url('/test/logo-white.png')}
 </style>
 <style>
 /* USP Support widget */
