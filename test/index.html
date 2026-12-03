@@ -2620,6 +2620,8 @@ window.uspForceAccountRoute=forceAccountRoute;
  function keepSellerApplicationSeparate(){
   const seller=document.getElementById('uspSellerApplicationPage');
   if(!seller)return;
+  const listingPage=document.getElementById('uspListingPage');
+  if(listingPage&&seller.contains(listingPage))document.querySelector('main')?.append(listingPage);
   const listingCard=document.getElementById('sellerPublishCard')||document.getElementById('serviceForm')?.closest('.step');
   if(listingCard&&seller.contains(listingCard)){
    let listing=document.getElementById('uspListingPage');
