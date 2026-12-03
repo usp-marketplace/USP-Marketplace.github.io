@@ -2869,33 +2869,13 @@ window.uspForceAccountRoute=forceAccountRoute;
    }
   }
   if(page==='category'){
-   const params=new URL(location.href).searchParams,selected=params.get('category')||window.uspSelectedCategory||'';
+   // Use the single category renderer owned by usp-navigation-repair.js.
+   // The former inline renderer raced the async catalogue loader and overwrote
+   // the live category cards and subcategory filters.
+   const params=new URL(location.href).searchParams;
+   const selected=params.get('category')||window.uspSelectedCategory||'';
    window.uspSelectedCategory=selected;
-   const title=$('uspCategoryTitle'),subtitle=$('uspCategorySubtitle'),target=$('uspCategoryServiceGrid'),options=$('uspSubcategoryOptions');
-   if(title)title.textContent=selected||'Category';
-   if(subtitle)subtitle.textContent='Find the right '+(selected||'category')+' service on USP Marketplace.';
-   const subcategories={"AI TOOL":["Google Flow AI","Poe AI","OpenAI","Gemini","ChatGPT","Claude","Muse AI","Anti Gravity","Grok AI","DeepSeek","Microsoft Copilot","Perplexity AI","Midjourney","Runway","Sora","Character AI","Suno","NotebookLM","Meta AI","Something Else"],"AI VIDEOS":[],"FACEBOOK":["Facebook ID","Facebook Page","Facebook Criteria Page","Facebook Services","Facebook Monetize Account","Facebook Monetize ID"],"IMAGE EDITING TOOL":["Canva","Adobe Photoshop","Adobe Lightroom","Picsart","Snapseed","GIMP","Photopea","Pixelmator Pro","Affinity Photo","Fotor","Pixlr","PhotoRoom","BeFunky","CorelDRAW","Paint.NET","Luminar Neo","Capture One","VSCO","Adobe Express","Something Else"],"INSTAGRAM":["Instagram Account","Instagram Services","Instagram Monetize Account"],"PANEL":["SMM Panel"],"TIKTOK":["TikTok Account","TikTok Monetize Account","TikTok Fresh UK/USA Account","TikTok Services"],"SOMETHING ELSE":[],"X (TWITTER)":["X Account","X Monetize Account","X Services"],"VIDEO EDITING TOOL":["CapCut","KineMaster","Filmora","VN Editor","InShot","DaVinci Resolve","Adobe Premiere Pro","Final Cut Pro","PowerDirector","LumaFusion"],"VOICE GENERATION TOOL":["ElevenLabs","Murf AI","Speechify Studio","WellSaid Labs","Fliki","PlayHT","TTSMaker","Fish Audio","Hume Octave","NaturalReader"],"VPN TOOLS":["Surfshark","NordVPN","Proton VPN","ExpressVPN","CyberGhost","Private Internet Access","IPVanish","Windscribe","Mullvad VPN","PrivadoVPN"],"YOUTUBE":["YouTube Channel","YouTube Monetize Channel","YouTube Services"]};
-   const normalize=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-   const aliases={"AI TOOL":["ai tool","ai tools","google flow","google flow ai","poe ai","openai","gemini","chatgpt","claude","muse ai","anti gravity","grok","deepseek","microsoft copilot","perplexity","midjourney","runway","sora","character ai","suno","notebooklm","meta ai"],"AI VIDEOS":["ai videos","ai video","ai video creation","ai generated video"],"FACEBOOK":["facebook","fb","facebook id","facebook page","facebook services"],"IMAGE EDITING TOOL":["image editing tool","image editing","photo editing","canva","photoshop","lightroom","picsart","snapseed","gimp","photopea","pixelmator","affinity photo","fotor","pixlr","photoroom","befunky","coreldraw","paint net","luminar","capture one","vsco","adobe express","remove bg"],"INSTAGRAM":["instagram","instagram account","instagram services"],"PANEL":["panel","pannel","smm panel"],"TIKTOK":["tiktok","tiktok account","tiktok services"],"SOMETHING ELSE":["something else","other","miscellaneous"],"X (TWITTER)":["x","x twitter","x account","twitter","tweeter","twitter x","x services"],"VIDEO EDITING TOOL":["video editing tool","video editing","video editor","editing tools","capcut","filmora","kinemaster","premiere","davinci","final cut","inshot","vn editor","luma fusion","powerdirector"],"VOICE GENERATION TOOL":["voice generation tool","voice editing tool","voice narration","audio editing","voice editing","elevenlabs","murf","speechify","wellsaid","fliki","playht","ttsmaker","fish audio","hume","naturalreader"],"VPN TOOLS":["vpn tools","vpn","surfshark","nordvpn","proton vpn","expressvpn","cyberghost","private internet access","ipvanish","windscribe","mullvad","privadovpn"],"YOUTUBE":["youtube","youtube channel","youtube services"]};
-   const categoryTerms=aliases[String(selected).toUpperCase()]||[selected],cards=[...document.querySelectorAll('#serviceGrid .service[data-live-service="true"]')];
-   const categoryCards=cards.filter(card=>{const cat=normalize(card.dataset.category);return categoryTerms.some(term=>{const n=normalize(term);return cat===n||cat.includes(n);});});
-   let activeSubcategory='';const min=$('uspCategoryMin'),max=$('uspCategoryMax'),count=$('uspCategoryResultCount');
-   const renderOptions=()=>{if(!options)return;options.replaceChildren();const list=(subcategories[String(selected).toUpperCase()]||[]).slice();if(!list.length){const note=document.createElement('p');note.className='muted';note.textContent='No subcategories for this category.';options.append(note);return;}const all=document.createElement('button');all.type='button';all.className='usp-subcategory-option active';all.textContent='All subcategories';all.dataset.subcategory='';options.append(all);list.forEach(label=>{const b=document.createElement('button');b.type='button';b.className='usp-subcategory-option';b.textContent=label;b.dataset.subcategory=label;options.append(b);});};
-   const renderResults=()=>{if(!target)return;target.replaceChildren();const low=Number(min?.value||0),high=Number(max?.value||0);let found=0;
-    categoryCards.forEach(card=>{const text=normalize((card.querySelector('h3')?.textContent||'')+' '+(card.querySelector('.muted')?.textContent||'')+' '+(card.dataset.subcategory||'')),price=Number(card.dataset.price||0);
-     const subMatch=!activeSubcategory||text.includes(normalize(activeSubcategory))||(()=>{const words=normalize(activeSubcategory).split(' ').filter(w=>w.length>2);return words.length>0&&words.every(w=>text.includes(w));})();
-     const priceMatch=(!low||price>=low)&&(!high||price<=high);
-     if(subMatch&&priceMatch){const clone=card.cloneNode(true);clone.classList.remove('hidden');clone.removeAttribute('hidden');clone.style.removeProperty('display');clone.style.cursor='pointer';clone.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const id=clone.dataset.serviceId;if(id){const u=new URL(location.href);u.searchParams.set('service',id);location.href=u.toString();}});target.append(clone);found++;}
-    });
-    if(count)count.textContent=found+' service'+(found===1?'':'s');
-    if(!found){const empty=document.createElement('div');empty.className='empty';empty.textContent='No products found on USP';target.append(empty);}
-   };
-   renderOptions();renderResults();
-   if(options)options.onclick=e=>{const b=e.target.closest('[data-subcategory]');if(!b)return;activeSubcategory=b.dataset.subcategory;options.querySelectorAll('.usp-subcategory-option').forEach(x=>x.classList.toggle('active',x===b));renderResults();};
-   const applyButton=$('uspCategoryPriceApply'),resetButton=$('uspCategoryReset');
-   if(applyButton)applyButton.onclick=renderResults;
-   [min,max].forEach(el=>{if(el)el.onkeydown=e=>{if(e.key==='Enter')renderResults();};});
-   if(resetButton)resetButton.onclick=()=>{if(min)min.value='';if(max)max.value='';activeSubcategory='';options?.querySelectorAll('.usp-subcategory-option').forEach((x,i)=>x.classList.toggle('active',i===0));renderResults();};
+   if(typeof window.uspRenderCategoryRoute==='function')window.uspRenderCategoryRoute(selected,false);
   }
   if(page==='listing'){
    const card=$('serviceForm')?.closest('.step');
@@ -3699,10 +3679,11 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 })();</script>
 <script src="/test/usp-guest-demo.js?v=16"></script>
 <script src="/test/usp-safe-fix.js?v=235"></script>
-<script src="/test/usp-navigation-repair.js?v=230"></script>
+<script src="/test/usp-navigation-repair.js?v=231"></script>
 <script src="/test/usp-runtime-diagnostics.js?v=2"></script>
 <script src="/test/usp-your-orders.js?v=2"></script>
 <script src="/test/usp-wallet-network-display.js?v=4"></script>
+<script src="/test/usp-wallet-panels.js?v=1"></script>
 <script src="/test/usp-my-shop.js?v=5"></script>
 
 <script>
