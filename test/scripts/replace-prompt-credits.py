@@ -48,7 +48,7 @@ def main():
     replaced_prompts = sum(
         isinstance(item, dict)
         and isinstance(item.get("prompt"), str)
-        and item["prompt"].startswith("# Powered by USP Marketplace\\n")
+        and item["prompt"].startswith("# Powered by USP Marketplace\n")
         for item in prompts
     )
     if replaced_prompts != 174:
