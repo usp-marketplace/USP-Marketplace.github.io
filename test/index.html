@@ -1764,6 +1764,9 @@ window.uspForceAccountRoute=forceAccountRoute;
     foot.append(delivery,price);body.append(seller,heading,description,foot);article.append(visual,body);grid.prepend(article);
    });
    filterServices(input?.value||'');if(count)count.textContent=grid.querySelectorAll('.service:not(.hidden)').length+' services';
+   // Signal the SPA category renderer only after the public catalogue is in the DOM.
+   window.uspPublicServicesLoaded=true;
+   window.dispatchEvent(new Event('usp-public-services-loaded'));
  }
  function updateRoleUI(role){
    const seller=role==='seller';
@@ -3385,6 +3388,17 @@ window.uspForceAccountRoute=forceAccountRoute;
    else {const fab=document.getElementById('uspSupportFab');if(fab)fab.click();else alert('Please sign in and open Support Chat from your account menu.');}
   }
  });
+ // Category routes may initialize before the asynchronous public catalogue query finishes.
+ // Re-render the active category once approved services have been inserted into #serviceGrid.
+ const refreshCategoryAfterCatalog=()=>{
+  const params=new URL(location.href).searchParams;
+  if(params.get('page')==='category'){
+   window.uspSelectedCategory=params.get('category')||window.uspSelectedCategory||'';
+   show('category',false);
+  }
+ };
+ window.addEventListener('usp-public-services-loaded',refreshCategoryAfterCatalog);
+ if(window.uspPublicServicesLoaded)refreshCategoryAfterCatalog();
  const requestedInitial=new URL(location.href).searchParams.get('page')||'marketplace';
  const initial=requestedInitial==='dashboard'?'marketplace':requestedInitial;
  try{show(initial,false);}catch(routeError){
