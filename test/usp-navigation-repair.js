@@ -54,7 +54,7 @@
     const sub=norm(card.dataset.subcategory||'');
     return c===cat&&(!activeSub||sub===norm(activeSub));
    });
-   found.forEach(card=>grid.append(card.cloneNode(true)));
+   found.forEach(card=>{const clone=card.cloneNode(true);clone.classList.remove('hidden');clone.removeAttribute('hidden');clone.style.removeProperty('display');grid.append(clone);});
    const count=$('uspCategoryResultCount');if(count)count.textContent=found.length+' service'+(found.length===1?'':'s');
    if(!found.length){const empty=document.createElement('div');empty.className='empty';empty.style.cssText='padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)';empty.textContent='No approved services in this category yet.';grid.append(empty);}
   }
@@ -66,6 +66,7 @@
   render();if(write)setRoute('category',cat);
   document.title='USP Marketplace · '+cat;window.scrollTo(0,0);
  }
+ window.uspRenderCategoryRoute=(value,write=false)=>categoryRoute(value,write);
  function loginPrompt(message){
   const overlay=$('authOverlay');if(overlay)overlay.classList.remove('hidden');
   $('loginTab')?.click();
