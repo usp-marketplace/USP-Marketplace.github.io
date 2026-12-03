@@ -2660,14 +2660,14 @@ window.uspForceAccountRoute=forceAccountRoute;
 <section class="usp-panel-card">
  <div class="sectionhead"><div><h2>Get started in 3 steps</h2><p>One simple flow from account setup to placing an order.</p></div></div>
  <div class="usp-panel-steps">
-  <article class="usp-panel-step"><span class="usp-panel-step-no">STEP 01</span><h3>Create account</h3><p>Create your USP Marketplace account and sign in on the website.</p></article>
+  <article class="usp-panel-step"><span class="usp-panel-step-no">STEP 01</span><h3>Open Panel</h3><p>Explore the Panel page and review available services without a login.</p></article>
   <article class="usp-panel-step"><span class="usp-panel-step-no">STEP 02</span><h3>Add funds</h3><p>Use the funding options shown inside the Panel once they are made available.</p></article>
   <article class="usp-panel-step"><span class="usp-panel-step-no">STEP 03</span><h3>Place an order</h3><p>Choose an available service, paste your public link and submit your order.</p></article>
  </div>
 </section>
 <section id="uspPanelLocked" class="usp-panel-card usp-panel-lock">
  <div class="usp-panel-kicker">One-time activation</div><h2>🔒 Panel access is locked</h2>
- <p class="muted">USP Panel is a website-only feature. Access is unlocked for your account only after the payment proof is reviewed and approved by USP Admin.</p>
+ <p class="muted">USP Panel is a website-only feature. Payment proof must be reviewed and approved by USP Admin before access is unlocked.</p>
  <div class="usp-panel-price">5 USDT <span class="muted" style="font-size:13px;font-weight:650;letter-spacing:0">one-time fee</span></div>
  <div id="uspPanelPurchase"><p class="muted">Checking your account and Panel access…</p></div>
 </section>
@@ -3547,7 +3547,7 @@ el('uspSellerAppForm').addEventListener('submit',async function(e){
 window.uspLoadAdminSellerApplications=async function(){var target=el('uspAdminSellerApps');if(!target)return;try{var u=await userNow(),admin=await db.from('usp_admins').select('user_id').eq('user_id',u.id).maybeSingle();if(admin.error)throw admin.error;if(!admin.data){target.textContent='Not authorized.';return;}var res=await db.from('seller_applications').select('*').order('submitted_at');if(res.error)throw res.error;target.replaceChildren();if(!res.data.length){target.textContent='No seller applications.';return;}for(var i=0;i<res.data.length;i++){var a=res.data[i],card=document.createElement('div');card.className='step';var h=document.createElement('h3');h.textContent=a.shop_name+' — '+a.status.toUpperCase();var p=document.createElement('p');p.textContent=a.first_name+' '+a.last_name+' · Father/Husband: '+(a.father_husband_name||'—')+' · '+a.continent+' / '+a.country+' / '+a.province_state+' / '+a.district+' / '+a.tehsil+' · '+(a.postal_code||'')+' · '+(a.address_line1||'')+' '+(a.address_line2||'')+' · '+a.phone_number+' · '+a.identity_type;var d=document.createElement('p');d.textContent=a.shop_description;card.append(h,p,d);var pics=[['Shop image','usp-listing-images',a.shop_image_path],['Front','usp-identity-documents',a.identity_front_path],['Back','usp-identity-documents',a.identity_back_path],['Selfie','usp-identity-documents',a.identity_selfie_path]];for(var j=0;j<pics.length;j++){var signed=await db.storage.from(pics[j][1]).createSignedUrl(pics[j][2],300);var cap=document.createElement('p');cap.textContent=pics[j][0];card.append(cap);if(signed.data&&signed.data.signedUrl){var img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=pics[j][0];img.style.cssText='width:160px;height:140px;object-fit:contain;margin:5px';card.append(img);}}if(a.status==='pending'){var attemptInfo=document.createElement('p');attemptInfo.textContent='Attempts used: '+Number(a.attempts_used||0)+'/3 · Remaining after rejection: '+Math.max(0,2-Number(a.attempts_used||0));var reason=document.createElement('textarea');reason.className='auth-input';reason.rows=3;reason.placeholder='Write the exact reason for rejection. This message will be shown to the seller.';var ok=document.createElement('button');ok.className='btn';ok.type='button';ok.textContent='Approve Seller';var no=document.createElement('button');no.className='btn secondary';no.type='button';no.textContent='Reject';var status=document.createElement('p');var review=async function(state){if(state==='rejected'&&!reason.value.trim()){status.textContent='Enter rejection reason.';return;}ok.disabled=true;no.disabled=true;var rr=await db.rpc('review_seller_application',{p_user_id:a.user_id,p_status:state,p_rejection_reason:reason.value.trim()});if(rr.error){status.textContent=rr.error.message;ok.disabled=false;no.disabled=false;}else{h.textContent=a.shop_name+' — '+state.toUpperCase();status.textContent=state==='rejected'?'Application rejected. The seller has used '+(Number(a.attempts_used||0)+1)+' of 3 attempts.': 'Application approved.';ok.remove();no.remove();}};ok.onclick=function(){review('approved');};no.onclick=function(){review('rejected');};card.append(attemptInfo,reason,ok,no,status);}else if(a.rejection_reason){var why=document.createElement('p');why.textContent='Rejection reason sent to seller: '+a.rejection_reason;var banInfo=document.createElement('p');banInfo.textContent='Seller attempts: '+Number(a.attempts_used||0)+'/3 used · '+Math.max(0,3-Number(a.attempts_used||0))+' left'+(a.permanently_banned?' · PERMANENTLY BANNED':'');card.append(why,banInfo);if(a.status==='rejected'){var release=document.createElement('button');release.className='btn secondary';release.type='button';release.textContent='Release Identity for Reapplication';var releaseStatus=document.createElement('p');release.onclick=async function(){if(!confirm('Release this rejected identity document so it can be used for a new seller application?'))return;release.disabled=true;var rel=await db.rpc('release_rejected_seller_identity',{p_user_id:a.user_id});if(rel.error){releaseStatus.textContent=rel.error.message;release.disabled=false;}else{releaseStatus.textContent='Identity restriction released by Admin.';release.remove();}};card.append(release,releaseStatus);}}target.append(card);}}catch(err){target.textContent='Admin review error: '+err.message;}};
 document.addEventListener('click',function(e){var link=e.target.closest('#uspBecomeSellerLink');if(link){e.preventDefault();window.uspNavigate('sellerapply');}},true);
 })();</script>
-<script src="/test/usp-guest-demo.js?v=8"></script>
+<script src="/test/usp-guest-demo.js?v=9"></script>
 <script src="/test/usp-safe-fix.js?v=234"></script>
 <script src="/test/usp-navigation-repair.js?v=228"></script>
 <script src="/test/usp-runtime-diagnostics.js?v=1"></script>
@@ -3595,8 +3595,8 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  async function showPurchaseState(){
   const panel=$('uspTikTokPurchase');if(!panel)return;
   try{
+   if(window.uspGuestDemoActive){panel.innerHTML='';panel.style.display='none';$('uspTikTokActivation')?.classList.remove('hidden');return;}
    const user=await current();
-   if(!user&&window.uspGuestDemoActive){panel.innerHTML='';panel.style.display='none';$('uspTikTokActivation')?.classList.remove('hidden');return;}
    if(!user){panel.innerHTML='<p>Please log in to purchase this course and receive lifetime access.</p><button class="btn" type="button" id="uspCourseLogin">Login to Continue</button>';return;}
    const {data:purchase,error}=await db.from('usp_university_purchases').select('id,status,created_at').eq('buyer_id',user.id).eq('course_slug','tiktok-course').order('created_at',{ascending:false}).limit(1).maybeSingle();
    if(error)throw error;
@@ -3608,6 +3608,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  }
  async function loadLessons(){
   const panel=$('uspTikTokLessons');if(!panel)return;
+  if(window.uspGuestDemoActive){panel.textContent='Course lessons remain locked in the public preview. The activation form is demo-only; access requires a secure buyer claim and USP Admin approval.';return;}
   panel.textContent='Verifying lifetime access and loading lessons…';
   try{
    const {data:{session}}=await db.auth.getSession();
@@ -3620,10 +3621,10 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
    courseViewerId=viewer.id;
    panel.replaceChildren();
    const courseLessons=[
-    {order:1,heading:'First Class — Account Introduction and Growth Strategy',subtitle:''},
-    {order:2,heading:'Second Class — High RPM Content Monetization',subtitle:'Fast Earnings Strategy'},
-    {order:3,heading:'3rd Class — Original Faceless and AI Content Monetization',subtitle:'For Life time Earnings.'},
-    {order:4,heading:'Special Class',subtitle:'Extra class delivered 27th June, Creator Growth Challenge Program, last date 30-October.'}
+    {order:1,heading:'Account Introduction and Growth Strategy',subtitle:''},
+    {order:2,heading:'High RPM Content Monetization / Fast Earnings Strategy',subtitle:''},
+    {order:3,heading:'Original Faceless and AI Content Monetization / For Life time Earnings.',subtitle:''},
+    {order:4,heading:'Special Class: Creator Growth Challenge Program',subtitle:''}
    ];
    const uploaded=new Map((payload.lessons||[]).map(x=>[Number(x.order),x]));
    courseLessons.forEach(def=>{
@@ -3754,8 +3755,9 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   // Fail closed on every refresh (including logout/account switch); approval for the current account is rechecked below.
   $('uspPanelDashboard')?.classList.add('hidden');$('uspPanelLocked')?.classList.remove('hidden');
   try{
+   if(window.uspGuestDemoActive){box.innerHTML=guestFormHtml();return;}
    const {data:{user}}=await db.auth.getUser();
-   if(!user){box.innerHTML='<p>Please log in to purchase Panel access.</p><a class="btn" href="#login" data-auth="login">Log in to Continue</a>';return;}
+   if(!user){box.innerHTML=guestFormHtml();return;}
    const [{data:purchase,error},{data:admin}]=await Promise.all([
     db.from('usp_panel_purchases').select('id,status,created_at').eq('buyer_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
     db.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle()
@@ -3768,14 +3770,16 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
    if(admin?.user_id){$('uspPanelAdmin')?.classList.remove('hidden');loadQueue();}
   }catch(e){box.innerHTML='<p role="alert">Could not load Panel access: '+esc(e.message)+'</p>';}
  }
+ function guestFormHtml(){return '<p>5 USDT one-time activation. Select the payment network in My Wallet, then enter TXID and upload screenshot proof. This public preview validates the form only; it does not debit a wallet or create a real purchase request. Access remains locked until a secure buyer claim and USP Admin approval are available.</p><form id="uspPanelPaymentForm"><label for="uspPanelTxid">Payment TXID</label><input id="uspPanelTxid" required minlength="8" maxlength="200" autocomplete="off" placeholder="Enter TXID"><label for="uspPanelProof" style="display:block;margin-top:12px">Payment screenshot</label><input id="uspPanelProof" type="file" accept="image/jpeg,image/png,image/webp" required><button class="btn" type="submit" style="margin-top:14px">Validate Demo Payment Proof</button><p id="uspPanelPaymentStatus" class="muted" role="status"></p></form>';}
  function formHtml(){return '<p>Pay 5 USDT from your available USP Wallet balance and submit the payment TXID with screenshot proof. Access stays locked until an admin verifies the payment.</p><form id="uspPanelPaymentForm"><label for="uspPanelTxid">Payment TXID</label><input id="uspPanelTxid" required minlength="8" maxlength="200" autocomplete="off" placeholder="Enter TXID"><label for="uspPanelProof" style="display:block;margin-top:12px">Payment screenshot</label><input id="uspPanelProof" type="file" accept="image/jpeg,image/png,image/webp" required><button class="btn" type="submit" style="margin-top:14px">Submit 5 USDT Payment for Approval</button><p id="uspPanelPaymentStatus" class="muted" role="status"></p></form>';}
  async function submit(e){
   const form=e.target.closest('#uspPanelPaymentForm');if(!form)return;e.preventDefault();
   const status=$('uspPanelPaymentStatus'),txid=$('uspPanelTxid')?.value.trim(),file=$('uspPanelProof')?.files?.[0];
   try{
-   const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Please log in first.');
    if(!txid||txid.length<8||!file)throw Error('Enter the TXID and select the payment screenshot.');
    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('Use a JPG, PNG or WEBP screenshot up to 10 MB.');
+   if(window.uspGuestDemoActive){status.textContent='Demo form validated. No payment request was sent, no wallet was debited, and Panel access remains locked.';return;}
+   const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Please refresh the page.');
    status.textContent='Uploading screenshot and submitting request…';
    const path=user.id+'/panel/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
    const up=await db.storage.from('usp-university-payment-proofs').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;
