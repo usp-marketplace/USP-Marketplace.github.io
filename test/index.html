@@ -1126,13 +1126,13 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
     <h2 id="authTitle">Welcome to USP</h2>
     <p id="authSubtitle">Sign in to continue to your marketplace account.</p>
     <div class="auth-tabs hidden" aria-hidden="true"><button type="button" id="loginTab" class="active" disabled>Log in</button><button type="button" id="signupTab" disabled>Create account</button></div>
-    <form id="authForm" autocomplete="off">
+    <form id="authForm" autocomplete="off" novalidate>
       <label id="nameLabel" class="hidden" for="authName">Full name</label>
       <input id="authName" class="auth-input hidden" type="text" autocomplete="name" placeholder="Your full name">
       <label for="authEmail">Email address</label>
       <input id="authEmail" class="auth-input" type="email" autocomplete="off" readonly placeholder="you@example.com" required>
       <label for="authPassword" id="authPasswordLabel">Password</label>
-      <div class="usp-password-wrap"><input id="authPassword" class="auth-input" type="password" autocomplete="off" readonly minlength="8" placeholder="At least 8 characters" required><button type="button" class="usp-eye" data-eye="authPassword" aria-label="Show password">👁</button></div>
+      <div class="usp-password-wrap"><input id="authPassword" class="auth-input" type="password" autocomplete="off" readonly minlength="6" placeholder="At least 6 characters" required><button type="button" class="usp-eye" data-eye="authPassword" aria-label="Show password">👁</button></div>
       <div id="signupPasswordExtras" class="hidden">
        <label for="authConfirmPassword">Confirm Password</label>
        <div class="usp-password-wrap"><input id="authConfirmPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Enter password again"><button type="button" class="usp-eye" data-eye="authConfirmPassword" aria-label="Show confirm password">👁</button></div>
@@ -1141,7 +1141,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
         <div data-rule="lower">● At least 1 small letter (a–z)</div>
         <div data-rule="number">● At least 1 number (0–9)</div>
         <div data-rule="symbol">● At least 1 special symbol (!@#$...)</div>
-        <div data-rule="length">● At least 8 characters</div>
+        <div data-rule="length">● At least 6 characters</div>
         <div data-rule="match">● Passwords match</div>
        </div>
       </div>
@@ -1152,7 +1152,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
     </form>
     <form id="recoveryForm" class="hidden">
       <label for="recoveryNewPassword">New password</label>
-      <input id="recoveryNewPassword" class="auth-input" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+      <input id="recoveryNewPassword" class="auth-input" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
       <button class="btn auth-submit" type="submit">Save new password</button>
       <p id="recoveryMessage" class="auth-message" aria-live="polite"></p>
     </form>
@@ -1199,7 +1199,7 @@ window.USP_SUPABASE_CONFIG = {
  const title=document.getElementById('authTitle'), subtitle=document.getElementById('authSubtitle');
  const message=document.getElementById('authMessage'), password=document.getElementById('authPassword');
  const confirmPassword=document.getElementById('authConfirmPassword'),signupPasswordExtras=document.getElementById('signupPasswordExtras'),passwordRules=document.getElementById('uspPasswordRules');
- const passwordRuleState=()=>{const v=password.value,c=confirmPassword.value;return {upper:/[A-Z]/.test(v),lower:/[a-z]/.test(v),number:/[0-9]/.test(v),symbol:/[^A-Za-z0-9]/.test(v),length:v.length>=8,match:v.length>0&&v===c};};
+ const passwordRuleState=()=>{const v=password.value,c=confirmPassword.value;return {upper:/[A-Z]/.test(v),lower:/[a-z]/.test(v),number:/[0-9]/.test(v),symbol:/[^A-Za-z0-9]/.test(v),length:v.length>=6,match:v.length>0&&v===c};};
  function updatePasswordRules(){const state=passwordRuleState();Object.keys(state).forEach(k=>{const el=passwordRules.querySelector('[data-rule="'+k+'"]');if(el)el.classList.toggle('valid',state[k]);});if(mode==='signup')submit.disabled=!Object.values(state).every(Boolean);}
  password.addEventListener('input',updatePasswordRules);confirmPassword.addEventListener('input',updatePasswordRules);
  document.querySelectorAll('[data-eye]').forEach(btn=>btn.addEventListener('click',()=>{const field=document.getElementById(btn.dataset.eye);const show=field.type==='password';field.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.setAttribute('aria-label',show?'Hide password':'Show password');}));
@@ -1212,7 +1212,7 @@ window.USP_SUPABASE_CONFIG = {
  if(configured && window.supabase) client=window.supabase.createClient(window.USP_SUPABASE_CONFIG.url,window.USP_SUPABASE_CONFIG.anonKey);
  // Share the authenticated application client with page modules to avoid competing auth sessions.
  if(client) window.uspSupabaseClient=client;
- function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
+ function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');password.minLength=6;if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
  function forceAccountRoute(page,writeUrl=true){
   // Security is rendered only by the central SPA router, including direct ?page=security loads.
   if(page==='security'&&typeof window.uspNavigate==='function')return window.uspNavigate('security')===true;
@@ -1751,7 +1751,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  });
  document.getElementById('recoveryForm').addEventListener('submit',async e=>{
    e.preventDefault();const field=document.getElementById('recoveryNewPassword'),status=document.getElementById('recoveryMessage'),button=e.currentTarget.querySelector('button[type="submit"]');
-   if(field.value.length<8){status.textContent='Password must be at least 8 characters.';return;}
+   if(field.value.length<6){status.textContent='Password must be at least 6 characters.';return;}
    button.disabled=true;status.textContent='Updating password…';
    try{
      const {data,error}=await client.auth.updateUser({password:field.value});
@@ -1783,10 +1783,12 @@ window.uspForceAccountRoute=forceAccountRoute;
  }
  form.addEventListener('submit',async e=>{
    e.preventDefault();message.textContent='';
+   const email=document.getElementById('authEmail').value.trim(), pass=password.value;
+   if(!email){message.textContent='Please enter your email address.';document.getElementById('authEmail').focus();return;}
+   if(!pass||pass.length<6){message.textContent='Please enter your password (at least 6 characters).';password.focus();return;}
+   if(mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean)){message.textContent='Please meet all password requirements and confirm the password.';updatePasswordRules();return;}
    if(!client){message.textContent=(!window.USP_SUPABASE_CONFIG || !window.USP_SUPABASE_CONFIG.anonKey || window.USP_SUPABASE_CONFIG.anonKey.includes('PASTE_'))?'Supabase key file is not loading. Refresh the page after a minute.':'Supabase library did not load. Check your internet connection or browser content blocker, then refresh.';return;}
    submit.disabled=true;submit.textContent=mode==='signup'?'Creating account…':'Signing in…';
-   const email=document.getElementById('authEmail').value.trim(), pass=password.value;
-   if(mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean)){message.textContent='Please meet all password requirements and confirm the password.';updatePasswordRules();return;}
    try{
     if(mode==='signup'){
       const fullName=nameInput.value.trim(), accountType='buyer';
@@ -1804,7 +1806,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create account':'Log in';}
  });
   const requestedPage=new URL(location.href).searchParams.get('page');
-  if(location.hash.toLowerCase()==='#login'||location.hash.toLowerCase()==='#auth'||requestedPage==='login'||requestedPage==='auth')open('login');
+  if(location.hash.toLowerCase()==='#login'||location.hash.toLowerCase()==='#auth'||requestedPage==='login'||requestedPage==='auth')history.replaceState({},'',location.pathname);
 })();
 </script>
 
@@ -3545,7 +3547,7 @@ el('uspSellerAppForm').addEventListener('submit',async function(e){
 window.uspLoadAdminSellerApplications=async function(){var target=el('uspAdminSellerApps');if(!target)return;try{var u=await userNow(),admin=await db.from('usp_admins').select('user_id').eq('user_id',u.id).maybeSingle();if(admin.error)throw admin.error;if(!admin.data){target.textContent='Not authorized.';return;}var res=await db.from('seller_applications').select('*').order('submitted_at');if(res.error)throw res.error;target.replaceChildren();if(!res.data.length){target.textContent='No seller applications.';return;}for(var i=0;i<res.data.length;i++){var a=res.data[i],card=document.createElement('div');card.className='step';var h=document.createElement('h3');h.textContent=a.shop_name+' — '+a.status.toUpperCase();var p=document.createElement('p');p.textContent=a.first_name+' '+a.last_name+' · Father/Husband: '+(a.father_husband_name||'—')+' · '+a.continent+' / '+a.country+' / '+a.province_state+' / '+a.district+' / '+a.tehsil+' · '+(a.postal_code||'')+' · '+(a.address_line1||'')+' '+(a.address_line2||'')+' · '+a.phone_number+' · '+a.identity_type;var d=document.createElement('p');d.textContent=a.shop_description;card.append(h,p,d);var pics=[['Shop image','usp-listing-images',a.shop_image_path],['Front','usp-identity-documents',a.identity_front_path],['Back','usp-identity-documents',a.identity_back_path],['Selfie','usp-identity-documents',a.identity_selfie_path]];for(var j=0;j<pics.length;j++){var signed=await db.storage.from(pics[j][1]).createSignedUrl(pics[j][2],300);var cap=document.createElement('p');cap.textContent=pics[j][0];card.append(cap);if(signed.data&&signed.data.signedUrl){var img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=pics[j][0];img.style.cssText='width:160px;height:140px;object-fit:contain;margin:5px';card.append(img);}}if(a.status==='pending'){var attemptInfo=document.createElement('p');attemptInfo.textContent='Attempts used: '+Number(a.attempts_used||0)+'/3 · Remaining after rejection: '+Math.max(0,2-Number(a.attempts_used||0));var reason=document.createElement('textarea');reason.className='auth-input';reason.rows=3;reason.placeholder='Write the exact reason for rejection. This message will be shown to the seller.';var ok=document.createElement('button');ok.className='btn';ok.type='button';ok.textContent='Approve Seller';var no=document.createElement('button');no.className='btn secondary';no.type='button';no.textContent='Reject';var status=document.createElement('p');var review=async function(state){if(state==='rejected'&&!reason.value.trim()){status.textContent='Enter rejection reason.';return;}ok.disabled=true;no.disabled=true;var rr=await db.rpc('review_seller_application',{p_user_id:a.user_id,p_status:state,p_rejection_reason:reason.value.trim()});if(rr.error){status.textContent=rr.error.message;ok.disabled=false;no.disabled=false;}else{h.textContent=a.shop_name+' — '+state.toUpperCase();status.textContent=state==='rejected'?'Application rejected. The seller has used '+(Number(a.attempts_used||0)+1)+' of 3 attempts.': 'Application approved.';ok.remove();no.remove();}};ok.onclick=function(){review('approved');};no.onclick=function(){review('rejected');};card.append(attemptInfo,reason,ok,no,status);}else if(a.rejection_reason){var why=document.createElement('p');why.textContent='Rejection reason sent to seller: '+a.rejection_reason;var banInfo=document.createElement('p');banInfo.textContent='Seller attempts: '+Number(a.attempts_used||0)+'/3 used · '+Math.max(0,3-Number(a.attempts_used||0))+' left'+(a.permanently_banned?' · PERMANENTLY BANNED':'');card.append(why,banInfo);if(a.status==='rejected'){var release=document.createElement('button');release.className='btn secondary';release.type='button';release.textContent='Release Identity for Reapplication';var releaseStatus=document.createElement('p');release.onclick=async function(){if(!confirm('Release this rejected identity document so it can be used for a new seller application?'))return;release.disabled=true;var rel=await db.rpc('release_rejected_seller_identity',{p_user_id:a.user_id});if(rel.error){releaseStatus.textContent=rel.error.message;release.disabled=false;}else{releaseStatus.textContent='Identity restriction released by Admin.';release.remove();}};card.append(release,releaseStatus);}}target.append(card);}}catch(err){target.textContent='Admin review error: '+err.message;}};
 document.addEventListener('click',function(e){var link=e.target.closest('#uspBecomeSellerLink');if(link){e.preventDefault();window.uspNavigate('sellerapply');}},true);
 })();</script>
-<script src="/test/usp-guest-demo.js?v=6"></script>
+<script src="/test/usp-guest-demo.js?v=7"></script>
 <script src="/test/usp-safe-fix.js?v=234"></script>
 <script src="/test/usp-navigation-repair.js?v=228"></script>
 <script src="/test/usp-runtime-diagnostics.js?v=1"></script>
