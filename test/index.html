@@ -1913,7 +1913,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   e.preventDefault();if(!conversation||!me)return;
   const body=el('uspChatText').value.trim(),file=el('uspChatFile').files[0];
   if(!body&&!file){el('uspChatStatus').textContent='Write a message or select an image.';return}
-  if(file&&(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size>5242880)){el('uspChatStatus').textContent='Only supported images up to 5 MB are allowed.';return}
+  if(file&&(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)||file.size<=0||file.size>5242880)){el('uspChatStatus').textContent='Only supported images up to 5 MB are allowed.';return}
   const send=el('uspChatSend');send.disabled=true;el('uspChatStatus').textContent='Sending…';
   try{
    let path=null;
@@ -2208,7 +2208,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  $('uspDepositForm').addEventListener('submit',async e=>{
   e.preventDefault();const btn=$('uspDepositSubmit'),msg=$('uspDepositMessage'),file=$('uspDepositProof').files[0];btn.disabled=true;msg.textContent='Uploading proof…';
   try{
-   if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880)throw new Error('Upload a JPG, PNG or WEBP screenshot up to 5 MB.');
+   if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<=0||file.size>5242880)throw new Error('Upload a JPG, PNG or WEBP screenshot up to 5 MB.');
    const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in.');
    const path=user.id+'/'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();
    const {error:uploadError}=await sb.storage.from('usp-deposit-proofs').upload(path,file,{contentType:file.type});if(uploadError)throw uploadError;
@@ -3214,7 +3214,16 @@ document.querySelectorAll('.usp-camera-btn').forEach(function(btn){btn.addEventL
 el('uspCameraCapture').addEventListener('click',function(){var video=el('uspCameraVideo'),canvas=el('uspCameraCanvas');if(!cameraStream||!video.videoWidth){el('uspIdentityMessage').textContent='Camera is not ready yet.';return;}canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);canvas.toBlob(function(blob){if(!blob){el('uspIdentityMessage').textContent='Could not capture photo. Please try again.';return;}var file=new File([blob],'camera-'+cameraTarget.id+'.jpg',{type:'image/jpeg'}),transfer=new DataTransfer();transfer.items.add(file);cameraTarget.files=transfer.files;cameraTarget.dispatchEvent(new Event('change',{bubbles:true}));el('uspIdentityMessage').textContent='Photo captured.';closeSellerCamera();},'image/jpeg',0.92);});
 el('uspCameraClose').addEventListener('click',closeSellerCamera);
 el('uspIdentitySave').addEventListener('click',function(){var f=el('uspIdentityFront').files[0],b=el('uspIdentityRear').files[0],x=el('uspIdentitySelfie').files[0];if(!goodFile(f,8388608)||!goodFile(b,8388608)||!goodFile(x,8388608)){el('uspIdentityMessage').textContent='Select all three clear JPG, PNG or WEBP images (maximum 8 MB each).';return;}if(!el('uspIdentityNumber').value.trim()){el('uspIdentityMessage').textContent='Enter your identity document number.';return;}files.front=f;files.back=b;files.selfie=x;el('uspAppIdentityStatus').textContent='✓ Three identity pictures and document number saved on this form.';window.uspNavigate('sellerapply');});
-async function upload(bucket,uid,name,file,max){if(!goodFile(file,max))throw new Error('Invalid '+name+' image or file size.');var ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg',path=uid+'/'+Date.now()+'-'+name+'.'+ext,r=await db.storage.from(bucket).upload(path,file,{contentType:file.type});if(r.error)throw r.error;return path;}
+async function upload(bucket,uid,name,file,max){
+ var mimeToExt={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+ if(!file||!mimeToExt[file.type]||file.size>max||file.size<=0)throw new Error('Invalid '+name+' image or file size.');
+ var expectedBucket=bucket==='usp-identity-documents'?8388608:5242880;
+ if(max!==expectedBucket)throw new Error('Upload size policy mismatch.');
+ var path=uid+'/'+crypto.randomUUID()+'-'+name+'.'+mimeToExt[file.type];
+ var r=await db.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
+ if(r.error)throw r.error;
+ return path;
+}
 el('uspSellerAppForm').addEventListener('submit',async function(e){
  e.preventDefault();var btn=el('uspAppSubmit');btn.disabled=true;btn.textContent='Submitting…';tell('');
  try{
