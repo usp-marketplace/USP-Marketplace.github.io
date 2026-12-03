@@ -283,15 +283,9 @@
       if (page === 'security') return;
       // Seller application is handled by the dedicated seller router.
       if (page === 'sellerapply') return;
-      // Route My Shop here (the earliest account-menu capture handler) so later
-      // menu handlers cannot close the menu without opening the shop.
-      if (page === 'my-shop') {
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-        $('uspAccountMenu')?.classList.add('hidden');
-        if (typeof window.uspOpenMyShop === 'function') window.uspOpenMyShop();
-        else console.error('USP My Shop handler is not ready.');
-        return;
-      }
+      // My Shop is a native <a href="?page=my-shop"> link. Do not intercept
+      // its default navigation; the browser must follow the href directly.
+      if (page === 'my-shop') return;
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
