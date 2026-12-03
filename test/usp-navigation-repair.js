@@ -1,4 +1,4 @@
-/* USP Test-only route repair v2: window-capture routing wins over legacy document handlers. */
+/* USP Test-only route repair v3: data-driven category cards and filters. */
 (() => {
  'use strict';
  const $=id=>document.getElementById(id);
@@ -34,39 +34,72 @@
   const cat=norm(value||new URL(location.href).searchParams.get('category'));
   if(!cat)return;
   const page=$('uspCategoryPage'),title=$('uspCategoryTitle'),subtitle=$('uspCategorySubtitle'),opts=$('uspSubcategoryOptions'),grid=$('uspCategoryServiceGrid');
-  if(!page||!grid){console.error('USP category page markup missing');return;}
+  const sourceGrid=$('serviceGrid');
+  if(!page||!grid||!sourceGrid){console.error('USP category page or catalogue markup missing');return;}
   window.uspSelectedCategory=cat;activeSub='';
   if(title)title.textContent=cat;
   if(subtitle)subtitle.textContent='Browse approved '+cat+' services on USP Marketplace.';
+  const sourceCards=()=>Array.from(sourceGrid.querySelectorAll('[data-live-service="true"]'));
+  const categoryCards=()=>sourceCards().filter(card=>{
+   const sourceCategory=norm(card.dataset.category||card.querySelector('[data-category]')?.dataset.category||'');
+   return sourceCategory===cat;
+  });
+  // Build filters from the approved rows actually loaded from Supabase.
+  // This prevents stale/static category maps from inventing phantom buttons.
+  const availableSubcategories=[...new Set(categoryCards().map(card=>String(card.dataset.subcategory||'').trim()).filter(Boolean))]
+   .sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
   if(opts){
    opts.replaceChildren();
-   const values=subcats[cat]||[];
-   if(values.length){
+   if(availableSubcategories.length){
     const all=document.createElement('button');all.type='button';all.className='usp-subcategory-option active';all.dataset.subcategory='';all.textContent='All sub-categories';opts.append(all);
-    values.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='usp-subcategory-option';b.dataset.subcategory=v;b.textContent=v;opts.append(b);});
-   }else{const note=document.createElement('p');note.className='muted';note.textContent='Sub-categories will be added later.';opts.append(note);}
+    availableSubcategories.forEach(value=>{const b=document.createElement('button');b.type='button';b.className='usp-subcategory-option';b.dataset.subcategory=value;b.textContent=value;opts.append(b);});
+   }else{
+    const note=document.createElement('p');note.className='muted';note.textContent='Sub-categories will be added later.';opts.append(note);
+   }
   }
   function render(){
    grid.replaceChildren();
-   const cards=Array.from(document.querySelectorAll('#serviceGrid [data-live-service="true"]'));
-   const found=cards.filter(card=>{
-    const c=norm(card.dataset.category||card.querySelector('[data-category]')?.dataset.category||'');
-    const sub=norm(card.dataset.subcategory||'');
-    return c===cat&&(!activeSub||sub===norm(activeSub));
+   grid.style.setProperty('display','grid','important');
+   grid.style.setProperty('visibility','visible','important');
+   grid.style.setProperty('opacity','1','important');
+   const found=categoryCards().filter(card=>!activeSub||norm(card.dataset.subcategory||'')===norm(activeSub));
+   found.forEach(card=>{
+    const clone=card.cloneNode(true);
+    // Marketplace filter state belongs to the source grid, not the category copy.
+    clone.className='service';
+    clone.removeAttribute('hidden');clone.removeAttribute('aria-hidden');
+    clone.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-width:0';
+    clone.querySelectorAll('[hidden]').forEach(node=>node.removeAttribute('hidden'));
+    clone.querySelectorAll('.hidden').forEach(node=>node.classList.remove('hidden'));
+    clone.querySelectorAll('*').forEach(node=>{
+     node.style.removeProperty('display');node.style.removeProperty('visibility');node.style.removeProperty('opacity');
+    });
+    grid.append(clone);
    });
-   found.forEach(card=>{const clone=card.cloneNode(true);clone.classList.remove('hidden');clone.removeAttribute('hidden');clone.style.removeProperty('display');grid.append(clone);});
    const count=$('uspCategoryResultCount');if(count)count.textContent=found.length+' service'+(found.length===1?'':'s');
-   if(!found.length){const empty=document.createElement('div');empty.className='empty';empty.style.cssText='padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)';empty.textContent='No approved services in this category yet.';grid.append(empty);}
+   if(!found.length){
+    const empty=document.createElement('div');empty.className='empty';empty.style.cssText='display:block!important;grid-column:1/-1;padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)';empty.textContent='No approved services in this category yet.';grid.append(empty);
+   }
   }
   if(opts)opts.onclick=e=>{const b=e.target.closest('[data-subcategory]');if(!b)return;activeSub=b.dataset.subcategory;opts.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();};
-  const apply=()=>{render();const min=Number($('uspCategoryMin')?.value||0),max=Number($('uspCategoryMax')?.value||0);let shown=0;grid.querySelectorAll('[data-live-service="true"]').forEach(card=>{const price=Number(card.dataset.price||0),hide=(min&&price<min)||(max&&price>max);card.classList.toggle('hidden',!!hide);if(!hide)shown++;});const count=$('uspCategoryResultCount');if(count)count.textContent=shown+' service'+(shown===1?'':'s');};
+  const apply=()=>{
+   render();
+   const min=Number($('uspCategoryMin')?.value||0),max=Number($('uspCategoryMax')?.value||0);let shown=0;
+   grid.querySelectorAll('[data-live-service="true"]').forEach(card=>{
+    const price=Number(card.dataset.price||0),hide=(min&&price<min)||(max&&price>max);
+    card.classList.toggle('hidden',!!hide);if(!hide)shown++;
+   });
+   const count=$('uspCategoryResultCount');if(count)count.textContent=shown+' service'+(shown===1?'':'s');
+  };
   if($('uspCategoryPriceApply'))$('uspCategoryPriceApply').onclick=apply;
-  if($('uspCategoryReset'))$('uspCategoryReset').onclick=()=>{$('uspCategoryMin').value='';$('uspCategoryMax').value='';activeSub='';opts?.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('active',i===0));render();};
+  if($('uspCategoryReset'))$('uspCategoryReset').onclick=()=>{
+   $('uspCategoryMin').value='';$('uspCategoryMax').value='';activeSub='';
+   opts?.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('active',i===0));render();
+  };
   hideMarketplace();page.classList.remove('hidden');page.removeAttribute('hidden');page.style.setProperty('display','block','important');
   render();if(write)setRoute('category',cat);
   document.title='USP Marketplace · '+cat;window.scrollTo(0,0);
  }
- window.uspRenderCategoryRoute=(value,write=false)=>categoryRoute(value,write);
  function loginPrompt(message){
   const overlay=$('authOverlay');if(overlay)overlay.classList.remove('hidden');
   $('loginTab')?.click();
@@ -149,6 +182,10 @@
   if(!session?.user||!pending)return;
   const next=pending;pending=null;
   setTimeout(()=>{if(next==='sellerapply')sellerRoute(false);else if(next==='support')supportChat();},250);
+ });
+ window.addEventListener('usp-public-services-loaded',()=>{
+  const u=new URL(location.href);
+  if(u.searchParams.get('page')==='category')categoryRoute(u.searchParams.get('category'),false);
  });
  function boot(){
   const u=new URL(location.href),page=u.searchParams.get('page');
