@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* TEST ONLY: public guest-preview mode is active before any page module boots. */window.uspGuestDemoActive=true;</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="/">
@@ -1767,7 +1768,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.add('hidden');});
  if(client){
    loadPublicServices();
-   client.auth.getSession().then(({data})=>{if(data.session)showSignedIn(data.session.user);});
+   if(!window.uspGuestDemoActive)client.auth.getSession().then(({data})=>{if(data.session)showSignedIn(data.session.user);});
    client.auth.onAuthStateChange((event,session)=>{
      if(event==='PASSWORD_RECOVERY'){
        overlay.classList.remove('hidden');
@@ -1840,15 +1841,18 @@ window.uspForceAccountRoute=forceAccountRoute;
   if(!box.classList.contains('hidden')&&!box.contains(e.target)&&!fab.contains(e.target))box.classList.add('hidden');
  });
  async function refreshSupport(){
-  const {data:{user}}=await sb.auth.getUser();currentUser=user;
   const mine=document.getElementById('uspMyTickets');
+  if(window.uspGuestDemoActive){currentUser=null;mine.textContent='Guest Demo Mode: sample support only. No account lookup or private tickets are loaded.';return;}
+  const {data:{user}}=await sb.auth.getUser();currentUser=user;
   if(!user){mine.textContent='Please log in first, then open Support again.';return;}
   const {data,error}=await sb.from('usp_support_tickets').select('id,category,subject,message,status,admin_reply,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10);
   if(error){mine.textContent='Could not load requests: '+error.message;return;}
   mine.innerHTML=data?.length?data.map(t=>'<article style="padding:10px 0;border-top:1px solid var(--line)"><b>'+safe(t.subject)+'</b><div>'+safe(t.category)+' · '+safe(t.status)+'</div><p>'+safe(t.message)+'</p>'+(t.admin_reply?'<p><b>USP reply:</b> '+safe(t.admin_reply)+'</p>':'')+'</article>').join(''):'No support requests yet.';
  }
  form.addEventListener('submit',async e=>{
-  e.preventDefault();status.textContent='Sending…';
+  e.preventDefault();
+  if(window.uspGuestDemoActive){status.textContent='Guest Demo Mode: support form preview only. No ticket was submitted or account checked.';return;}
+  status.textContent='Sending…';
   const {data:{user},error:authError}=await sb.auth.getUser();
   if(authError||!user){status.textContent='Please log in before sending a support request.';return;}
   const [{data:profile},{data:admin}]=await Promise.all([
@@ -1880,7 +1884,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   });
  }
  sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser)loadAdminInbox(currentUser);});
- sb.auth.getSession().then(({data})=>{if(data.session)loadAdminInbox(data.session.user)});
+ if(!window.uspGuestDemoActive)sb.auth.getSession().then(({data})=>{if(data.session)loadAdminInbox(data.session.user)});
 })();
 </script>
 
@@ -3608,7 +3612,18 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  }
  async function loadLessons(){
   const panel=$('uspTikTokLessons');if(!panel)return;
-  if(window.uspGuestDemoActive){panel.textContent='Course lessons remain locked in the public preview. The activation form is demo-only; access requires a secure buyer claim and USP Admin approval.';return;}
+  if(window.uspGuestDemoActive){
+   panel.replaceChildren();
+   const guestLessons=[
+    'Account Introduction and Growth Strategy',
+    'High RPM Content Monetization / Fast Earnings Strategy',
+    'Original Faceless and AI Content Monetization / For Life time Earnings.',
+    'Special Class: Creator Growth Challenge Program'
+   ];
+   const note=document.createElement('p');note.className='usp-course-note';note.textContent='Guest course preview — all four lessons are visible below. Videos remain locked until a buyer-bound payment is approved by USP Admin.';panel.append(note);
+   guestLessons.forEach((heading,i)=>{const card=document.createElement('article');card.className='usp-course-lesson';const title=document.createElement('h3');title.textContent='Lesson '+(i+1)+': '+heading;const status=document.createElement('p');status.className='usp-course-note';status.textContent='🔒 Locked — lifetime access is enabled only after admin approval for the buyer account.';card.append(title,status);panel.append(card);});
+   return;
+  }
   panel.textContent='Verifying lifetime access and loading lessons…';
   try{
    const {data:{session}}=await db.auth.getSession();
@@ -3737,7 +3752,10 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  document.addEventListener('submit',e=>{if(e.target.id==='uspUniversityUploadForm')uploadLessons(e);});
  async function initialize(){
   if(initializing||!$('uspUniversityPage'))return;initializing=true;
-  await showPurchaseState();await loadAdminQueue();initializing=false;
+  await showPurchaseState();
+  // Guest course preview must not call getUser/getSession or attempt to load private admin queues.
+  if(!window.uspGuestDemoActive)await loadAdminQueue();
+  initializing=false;
  }
  const observer=new MutationObserver(()=>{if($('uspUniversityPage')&&!$('uspUniversityPage').dataset.courseRuntime){$('uspUniversityPage').dataset.courseRuntime='1';initialize();}});
  observer.observe(document.documentElement,{childList:true,subtree:true});
