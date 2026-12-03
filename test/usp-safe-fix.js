@@ -239,6 +239,7 @@
 
   // One capture-phase handler routes account controls and opens Login when needed.
   async function routeAccountPage(page) {
+    if (window.uspGuestDemoActive && page !== 'logout') { window.uspOpenGuestDemoPage?.(page); return; }
     const protectedPages = new Set(['profile','listing','messages','orders','wallet','sellerapply','admin','adminreports','adminwallet']);
     if (protectedPages.has(page)) {
       try {
@@ -278,6 +279,7 @@
     const menuItem = target.closest('#uspAccountMenu [data-page]');
     if (menuItem) {
       const page = menuItem.dataset.page;
+      if (window.uspGuestDemoActive && page !== 'logout') { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); $('uspAccountMenu')?.classList.add('hidden'); window.uspOpenGuestDemoPage?.(page); return; }
       if (page === 'logout') return;
       // Security navigation belongs exclusively to the central SPA router.
       if (page === 'security') return;
@@ -293,6 +295,7 @@
       return;
     }
     if (target.closest('#uspProfileButton')) {
+      if (window.uspGuestDemoActive) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); $('uspAccountMenu')?.classList.add('hidden'); window.uspOpenGuestDemoPage?.('profile'); return; }
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
       await routeAccountPage('profile');
@@ -308,6 +311,7 @@
     }
     const launch = target.closest('#uspLaunchpad [data-launch-page]');
     if (launch) {
+      if (window.uspGuestDemoActive) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); const p=launch.dataset.launchPage==='payments'?'wallet':launch.dataset.launchPage; window.uspOpenGuestDemoPage?.(p==='support'?'support':p); return; }
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       const page = launch.dataset.launchPage === 'payments' ? 'wallet' : launch.dataset.launchPage;
       if (page === 'support') { $('uspSupportFab')?.click(); return; }
