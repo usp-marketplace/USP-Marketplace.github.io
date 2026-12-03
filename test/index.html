@@ -895,6 +895,23 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
   <span class="stepnum">USP ADMIN</span><h3>Service approval queue</h3>
   <p class="muted">Review seller listings before they become public.</p>
   <div id="adminApprovalList"><p class="muted">Loading approval queue…</p></div>
+  <div class="step" id="uspAdminWalletHold" style="margin-top:18px">
+   <span class="stepnum">USP ADMIN · WALLET CONTROL</span><h3>Buyer / Seller wallet balances</h3>
+   <p class="muted">Move funds between a user's main wallet and administrator-controlled hold. Only administrator-held funds can be released here.</p>
+   <label for="uspAdminWalletUser">Select buyer or seller</label><select id="uspAdminWalletUser" class="auth-input"><option value="">Loading accounts…</option></select>
+   <div class="dashboard-grid" style="margin-top:12px">
+    <div class="step"><span class="stepnum">MAIN WALLET · AVAILABLE</span><h3 id="uspAdminWalletAvailable">—</h3></div>
+    <div class="step"><span class="stepnum">TOTAL HOLD</span><h3 id="uspAdminWalletHeld">—</h3></div>
+    <div class="step"><span class="stepnum">ADMIN-CONTROLLED HOLD</span><h3 id="uspAdminWalletAdminHeld">—</h3></div>
+   </div>
+   <label for="uspAdminWalletAmount" style="display:block;margin-top:14px">Amount (USDT)</label>
+   <input id="uspAdminWalletAmount" class="auth-input" type="number" min="0.000001" step="0.000001" placeholder="Enter any amount">
+   <label for="uspAdminWalletDirection">Movement</label>
+   <select id="uspAdminWalletDirection" class="auth-input"><option value="main_to_hold">Main wallet → Hold</option><option value="hold_to_main">Hold → Main wallet</option></select>
+   <button class="btn" id="uspAdminWalletMove" type="button">Confirm balance movement</button>
+   <p id="uspAdminWalletMessage" class="auth-message" aria-live="polite"></p>
+   <h4 style="margin-top:20px">Recent wallet hold audit</h4><div id="uspAdminWalletAudit" class="my-service-list">Loading audit…</div>
+  </div>
  </div>
 </section>
 <section class="wrap section hidden" id="uspAdminReports"><div class="sectionhead"><div><h2>Seller Reports</h2><p>Review buyer reports and investigate the linked conversation.</p></div></div><div id="uspAdminReportList" class="my-service-list"></div><div class="step" style="margin-top:20px"><h2>Seller Applications</h2><div id="uspAdminSellerApps">Loading…</div></div></section>
@@ -1588,6 +1605,44 @@ window.uspForceAccountRoute=forceAccountRoute;
     finally{save.disabled=false;save.textContent='Save profile';}
    };
  }
+ async function loadAdminWalletHoldControls(){
+  const root=document.getElementById('uspAdminWalletHold');if(!root)return;
+  const select=document.getElementById('uspAdminWalletUser'),available=document.getElementById('uspAdminWalletAvailable'),held=document.getElementById('uspAdminWalletHeld'),adminHeld=document.getElementById('uspAdminWalletAdminHeld'),amount=document.getElementById('uspAdminWalletAmount'),direction=document.getElementById('uspAdminWalletDirection'),button=document.getElementById('uspAdminWalletMove'),message=document.getElementById('uspAdminWalletMessage'),audit=document.getElementById('uspAdminWalletAudit');
+  let accounts=[];
+  const fmtAdmin=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6})+' USDT';
+  const refreshAudit=async()=>{
+   const {data,error}=await client.from('usp_wallet_admin_hold_audit').select('created_at,admin_id,user_id,amount,direction').order('created_at',{ascending:false}).limit(30);
+   if(error){audit.textContent='Audit could not load: '+error.message;return;}
+   audit.replaceChildren();
+   if(!data?.length){audit.textContent='No administrator wallet movements yet.';return;}
+   data.forEach(row=>{const item=document.createElement('p');item.className='muted';item.textContent=new Date(row.created_at).toLocaleString()+' · '+row.direction.replaceAll('_',' → ')+' · '+fmtAdmin(row.amount)+' · User '+row.user_id+' · Admin '+row.admin_id;audit.appendChild(item);});
+  };
+  const show=()=>{
+   const a=accounts.find(x=>x.user_id===select.value);
+   available.textContent=a?fmtAdmin(a.available_balance):'—';held.textContent=a?fmtAdmin(a.held_balance):'—';adminHeld.textContent=a?fmtAdmin(a.admin_held_balance):'—';
+  };
+  try{
+   const {data,error}=await client.rpc('usp_admin_list_wallet_accounts');if(error)throw error;
+   accounts=data||[];select.replaceChildren();
+   if(!accounts.length){const o=document.createElement('option');o.value='';o.textContent='No buyer or seller accounts found';select.appendChild(o);}
+   accounts.forEach(a=>{const o=document.createElement('option');o.value=a.user_id;o.textContent=(a.full_name||a.username||'Unnamed user')+' · '+(a.account_type||'buyer')+' · '+a.user_id;select.appendChild(o);});
+   show();await refreshAudit();
+  }catch(err){select.innerHTML='<option value="">Could not load accounts</option>';message.textContent='Wallet controls error: '+(err.message||String(err));return;}
+  select.addEventListener('change',show);
+  button.addEventListener('click',async()=>{
+   const userId=select.value,raw=amount.value.trim(),value=Number(raw),move=direction.value;
+   if(!userId){message.textContent='Select a buyer or seller first.';return;}
+   if(!raw||!Number.isFinite(value)||value<=0){message.textContent='Enter a positive USDT amount.';return;}
+   if(!confirm((move==='main_to_hold'?'Move '+raw+' USDT from this user’s main wallet into hold?':'Return '+raw+' USDT from this user’s administrator hold to the main wallet?')))return;
+   button.disabled=true;message.textContent='Processing securely…';
+   try{
+    const {error}=await client.rpc('usp_admin_move_wallet_balance',{p_user_id:userId,p_amount:value,p_direction:move});if(error)throw error;
+    const {data:updated,error:reloadError}=await client.rpc('usp_admin_list_wallet_accounts');if(reloadError)throw reloadError;
+    accounts=updated||[];show();message.textContent='Wallet movement completed and audited.';amount.value='';await refreshAudit();
+   }catch(err){message.textContent='Movement failed: '+(err.message||String(err));}
+   finally{button.disabled=false;}
+  });
+ }
  async function loadAdminApprovals(user){
    const panel=document.getElementById('adminApprovalPanel');
    const list=document.getElementById('adminApprovalList');
@@ -1596,6 +1651,7 @@ window.uspForceAccountRoute=forceAccountRoute;
     if(adminError)throw adminError;
     if(!admin){panel.classList.add('hidden');return;}
     panel.classList.remove('hidden');
+    await loadAdminWalletHoldControls();
     const {data:items,error}=await client.from('services').select('id,seller_id,title,description,category,price,delivery_time_minutes,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(100);
     if(error)throw error;
     list.replaceChildren();
