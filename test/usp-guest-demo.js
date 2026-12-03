@@ -142,18 +142,17 @@ function render(p){if(p==='help')return helpFAQ();if(p==='niche-master-prompts'|
 const guestMenuItems=[
  ['EXPLORE USP','Dashboard','dashboard'],
  ['EXPLORE USP','Marketplace','marketplace'],
- ['EXPLORE USP','Categories','categories'],
  ['EXPLORE USP','University','university'],
  ['EXPLORE USP','Niche Master Prompts','niche-master-prompts'],
  ['EXPLORE USP','My Shop','my-shop'],
- ['EXPLORE USP','Your Orders','your-orders'],
- ['EXPLORE USP','Received Orders','orders'],
+ ['EXPLORE USP','Your Order','your-orders'],
+ ['EXPLORE USP','Receive Order','orders'],
  ['EXPLORE USP','Profile','profile'],
- ['EXPLORE USP','Become a Seller / Seller Application','sellerapply'],
+ ['EXPLORE USP','Become a Seller','sellerapply'],
  ['EXPLORE USP','My Wallet','wallet'],
- ['EXPLORE USP','Messages','messages'],
+ ['EXPLORE USP','Message','messages'],
  ['EXPLORE USP','New Listing','listing'],
- ['EXPLORE USP','Admin Preview (demo)','admin'],
+ ['EXPLORE USP','Admin Preview','admin'],
  ['EXPLORE USP','Panel','panel'],
  ['EXPLORE USP','Security','security'],
  ['EXPLORE USP','Support','support'],
@@ -176,7 +175,7 @@ function guestMenuBuild(){
  const css=document.createElement('style');css.id='uspGuestFullMenuCss';css.textContent='#uspAccountMenu .usp-menu-section-title{padding:10px 11px 4px;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.08em}#uspAccountMenu [data-guest-page]{display:block!important;width:100%!important;min-height:42px;text-align:left;margin:3px 0;padding:12px!important;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;font-size:14px;cursor:pointer}#uspAccountMenu [data-guest-page]:hover,#uspAccountMenu [data-guest-page]:focus-visible{background:var(--surface2)}#uspHamburger{display:inline-flex!important;visibility:visible!important}';
  if(!$('uspGuestFullMenuCss'))document.head.append(css);
  const heading=document.createElement('div');heading.className='usp-menu-section-title';heading.textContent='EXPLORE USP';menu.append(heading);
- guestMenuItems.forEach(([,label,page],index)=>{if(index===14){const separator=document.createElement('div');separator.setAttribute('aria-hidden','true');separator.style.cssText='height:1px;background:var(--line,#d1d5db);margin:10px 4px';menu.append(separator);}const b=document.createElement('button');b.type='button';b.dataset.guestPage=page;if(page==='panel')b.dataset.uspPaidPanelMenu='true';b.textContent=label;menu.append(b);});
+ guestMenuItems.forEach(([,label,page],index)=>{if(index===13){const separator=document.createElement('div');separator.setAttribute('aria-hidden','true');separator.style.cssText='height:1px;background:var(--line,#d1d5db);margin:10px 4px';menu.append(separator);}const b=document.createElement('button');b.type='button';b.dataset.guestPage=page;if(page==='panel')b.dataset.uspPaidPanelMenu='true';b.textContent=label;menu.append(b);});
  // Public navigation has no guest-preview or sign-in footer.
  document.body.append(menu);
  const open=()=>{menu.style.setProperty('display','block','important');menu.setAttribute('aria-hidden','false');toggle?.setAttribute('aria-expanded','true');toggle?.setAttribute('aria-label','Close full guest menu');};
