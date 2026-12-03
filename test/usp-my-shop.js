@@ -46,8 +46,9 @@
    if(app.error)throw app.error;
    if(String(app.data?.status||'').toLowerCase()!=='approved'){
     const url=new URL(location.href);url.searchParams.set('page','sellerapply');history.pushState({uspPage:'sellerapply'},'',url);
-    if(typeof window.uspNavigate==='function')window.uspNavigate('sellerapply');
-    else if(typeof window.uspForceAccountRoute==='function')window.uspForceAccountRoute('sellerapply',false);
+    // The navigation-repair module owns the seller application view. Trigger its
+    // existing URL router rather than calling uspNavigate with an unsupported page.
+    window.dispatchEvent(new PopStateEvent('popstate'));
     text('uspMyShopStatus','A seller application approval is required before your shop can open.');
     return;
    }
