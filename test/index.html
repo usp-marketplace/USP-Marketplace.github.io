@@ -776,6 +776,15 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 .usp-wallet-network-warning{flex-basis:100%;margin:0;color:var(--muted);font-size:13px}
 .usp-wallet-copy{margin-top:8px}
 </style>
+<style id="usp-my-shop-styles">
+.usp-my-shop-heading{margin:0 0 22px;padding:8px 2px 18px;border-bottom:1px solid var(--line)}
+.usp-my-shop-heading strong{display:block;font-size:clamp(25px,4vw,34px);font-weight:900;line-height:1.2;color:var(--text)}
+.usp-my-shop-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.usp-my-shop-stat{min-width:0;min-height:130px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.usp-my-shop-stat span{font-size:14px;font-weight:750;color:var(--muted)}
+.usp-my-shop-stat strong{font-size:clamp(20px,2.5vw,27px);font-weight:900;line-height:1.2;color:var(--text);overflow-wrap:anywhere}
+@media(max-width:760px){.usp-my-shop-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.usp-my-shop-stat{min-height:115px;padding:16px}}
+</style>
 </head>
 <body>
 <div style="position:relative;z-index:1000;padding:7px 12px;text-align:center;background:#b91c1c;color:#fff;font:700 12px/1.4 system-ui;letter-spacing:.4px">TEST ENVIRONMENT — isolated test database; this is not the live production account system.</div>
@@ -3227,4 +3236,5 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/test/usp-runtime-diagnostics.js?v=1"></script>
 <script src="/test/usp-your-orders.js?v=2"></script>
 <script src="/test/usp-wallet-network-display.js?v=2"></script>
+<script src="/test/usp-my-shop.js?v=1"></script>
 </body></html>
