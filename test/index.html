@@ -3331,14 +3331,14 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   let menu=document.getElementById(menuId);
   if(!menu){menu=document.createElement('div');menu.id=menuId;menu.className='hidden';menu.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div>';topbar.append(menu);}
   if(!menu.querySelector('[data-page="university"]')){const item=document.createElement('button');item.type='button';item.dataset.page='university';item.innerHTML='<span class="usp-account-icon">🎓</span><span class="usp-account-label">University</span><span class="usp-account-arrow">›</span>';const first=menu.querySelector('[data-page]');if(first)first.insertAdjacentElement('beforebegin',item);else menu.append(item);}
-  if(!menu.querySelector('[data-page="panel"]')){const item=document.createElement('button');item.type='button';item.dataset.page='panel';item.innerHTML='<span class="usp-account-icon">🔒</span><span class="usp-account-label">Panel</span><span class="usp-account-arrow">›</span>';const university=menu.querySelector('[data-page="university"]');if(university)university.insertAdjacentElement('afterend',item);else menu.append(item);}
+  if(!menu.querySelector('[data-usp-paid-panel-menu]')){const item=document.createElement('button');item.type='button';item.dataset.uspPaidPanelMenu='true';item.setAttribute('aria-label','Paid Panel access');item.innerHTML='<span class="usp-account-icon">🔒</span><span class="usp-account-label">Panel</span><span class="usp-account-arrow">›</span>';const university=menu.querySelector('[data-page="university"]');if(university)university.insertAdjacentElement('afterend',item);else menu.append(item);}
  }
  document.addEventListener('click',function(e){
   const hamburger=e.target.closest('#uspHamburger');
   if(hamburger){ensureUniversityItem();const menu=document.getElementById(menuId);menu?.classList.toggle('hidden');e.preventDefault();e.stopImmediatePropagation();return;}
   const university=e.target.closest('#uspAccountMenu [data-page="university"]');
   if(university){e.preventDefault();e.stopImmediatePropagation();document.getElementById(menuId)?.classList.add('hidden');if(typeof window.uspNavigate==='function')window.uspNavigate('university');else{const u=new URL(location.href);u.searchParams.set('page','university');location.href=u.toString();}}
-  const panel=e.target.closest('#uspAccountMenu [data-page="panel"]');
+  const panel=e.target.closest('#uspAccountMenu [data-usp-paid-panel-menu]');
   if(panel){e.preventDefault();e.stopImmediatePropagation();document.getElementById(menuId)?.classList.add('hidden');if(typeof window.uspNavigate==='function')window.uspNavigate('panel');else{const u=new URL(location.href);u.searchParams.set('page','panel');location.href=u.toString();}}
  },true);
  const observer=new MutationObserver(ensureUniversityItem);observer.observe(document.documentElement,{childList:true,subtree:true});
