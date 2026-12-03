@@ -6,7 +6,7 @@
     console.error('USP My Shop: Supabase configuration is unavailable.');
     return;
   }
-  const db = window.supabase.createClient(cfg.url, cfg.anonKey);
+  const db = window.uspSupabaseClient || window.supabase.createClient(cfg.url, cfg.anonKey);
   const $ = id => document.getElementById(id);
   let requestNo = 0;
 
@@ -65,6 +65,29 @@
     document.title = 'USP Marketplace · My Shop';
     window.scrollTo({ top: 0, behavior: 'instant' });
     loadStats();
+  }
+
+  async function openMyShop() {
+    try {
+      const auth = await db.auth.getUser();
+      if (auth.error) throw auth.error;
+      const user = auth.data?.user;
+      if (!user) { window.location.href = '/test/?page=login'; return; }
+      const app = await db.from('seller_applications').select('shop_name,status').eq('user_id', user.id).maybeSingle();
+      if (app.error) throw app.error;
+      if (String(app.data?.status || '').toLowerCase() !== 'approved') {
+        if (typeof window.uspNavigate === 'function') window.uspNavigate('sellerapply');
+        else window.uspForceAccountRoute?.('sellerapply', true);
+        return;
+      }
+      showPage(true);
+    } catch (error) {
+      console.error('USP My Shop navigation:', error);
+      const page = ensurePage();
+      page.classList.remove('hidden');
+      page.style.setProperty('display', 'block', 'important');
+      setText('uspMyShopStatus', 'Could not open your shop: ' + (error?.message || String(error)));
+    }
   }
 
   function money(value) {
