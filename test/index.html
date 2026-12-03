@@ -3579,7 +3579,7 @@ function selectLocationFromSaved(a,profileCountry){
 window.uspLoadSellerApplication=async function(){try{
  var u=await userNow(),p=await db.from('profiles').select('country').eq('id',u.id).maybeSingle(),a=await db.from('seller_applications').select('*').eq('user_id',u.id).maybeSingle();
  if(p.error)throw p.error;if(a.error)throw a.error;
- el('uspAppPhone').value=u.user_metadata&&u.user_metadata.phone_number||'';
+ el('uspAppPhone').readOnly=true;el('uspAppPhone').setAttribute('aria-readonly','true');el('uspAppPhone').value=u.user_metadata&&u.user_metadata.phone_number||'';
  if(a.data){
   el('uspAppShopName').value=a.data.shop_name||'';el('uspAppShopDesc').value=a.data.shop_description||'';
   el('uspAppFirst').value=a.data.first_name||'';el('uspAppLast').value=a.data.last_name||'';
@@ -3633,6 +3633,9 @@ el('uspSellerAppForm').addEventListener('submit',async function(e){
  try{
   await sellerLocationsReady;
   var u=await userNow(),desc=el('uspAppShopDesc').value.trim(),type=el('uspAppType').value,problem=descriptionProblem(desc);
+  el('uspAppPhone').readOnly=true;el('uspAppPhone').setAttribute('aria-readonly','true');
+  if(!u.user_metadata?.phone_number){el('uspAppPhone').value='';throw new Error('Please add your phone number in Profile Settings first. Seller shop creation is blocked until then.');}
+  if(u.user_metadata.phone_number!==el('uspAppPhone').value)throw new Error('Your phone number does not match Profile. Refresh or update Profile Settings.');
   if(problem)throw new Error(problem);if(!type)throw new Error('Select an identity document.');
   if(!files.front||!files.back||!files.selfie)throw new Error('Upload and save the three identity pictures first.');
   if(!el('uspIdentityNumber').value.trim())throw new Error('Enter the identity document number.');
@@ -3642,7 +3645,6 @@ el('uspSellerAppForm').addEventListener('submit',async function(e){
   var countryOpt=el('uspAppCountry').selectedOptions[0],provinceOpt=el('uspAppProvince').selectedOptions[0],districtOpt=el('uspAppDistrict').selectedOptions[0],tehsilOpt=el('uspAppTehsil').selectedOptions[0];
   var needsTehsil=countryHasTehsilLevel(el('uspAppCountry').value);if(!countryOpt?.value||!provinceOpt?.value||!districtOpt?.value||(needsTehsil&&!tehsilOpt?.value))throw new Error(needsTehsil?'Select your continent, country, province/state, district and tehsil.':'Select your continent, country, province/state and district.');
   if(!el('uspAppPostal').value.trim()||!el('uspAppAddress1').value.trim())throw new Error('Enter your ZIP/postal code and Address Line 1.');
-  if(!u.user_metadata?.phone_number||u.user_metadata.phone_number!==el('uspAppPhone').value)throw new Error('Your phone number does not match Profile. Refresh or update Profile Settings.');
   var shop=await upload('usp-listing-images',u.id,'shop-profile',el('uspAppShopImage').files[0],5242880);
   var front=await upload('usp-identity-documents',u.id,'identity-front',files.front,8388608),back=await upload('usp-identity-documents',u.id,'identity-back',files.back,8388608),selfie=await upload('usp-identity-documents',u.id,'identity-selfie',files.selfie,8388608);
   var payload={shop_name:el('uspAppShopName').value.trim(),shop_description:desc,shop_image_path:shop,first_name:el('uspAppFirst').value.trim(),last_name:el('uspAppLast').value.trim(),country:countryOpt.textContent,phone_number:u.user_metadata.phone_number,identity_type:type,identity_front_path:front,identity_back_path:back,identity_selfie_path:selfie,continent:el('uspAppContinent').value,province_state:provinceOpt.textContent,district:districtOpt.textContent,tehsil:needsTehsil?tehsilOpt.textContent:'',postal_code:el('uspAppPostal').value.trim(),address_line1:el('uspAppAddress1').value.trim(),address_line2:el('uspAppAddress2').value.trim()};
