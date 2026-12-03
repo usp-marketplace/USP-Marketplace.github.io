@@ -2424,6 +2424,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  [profileCard,listingCard,myListCard,approval].forEach(card=>{if(card){card.classList.remove('hidden');card.removeAttribute('hidden');}});
  const pages={
   university:['uspUniversityPage'],
+  panel:['uspPanelPage'],
   wallet:['uspWalletPage'],
   messages:['uspMessagesPage'],
   orders:['uspReceivedOrdersPage'],
@@ -2471,6 +2472,20 @@ window.uspForceAccountRoute=forceAccountRoute;
    document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','university');history.pushState({uspPage:'university'},'',u);}
    document.title='USP Marketplace · University · TEST';window.scrollTo({top:0,behavior:'instant'});return true;
+  }
+  if(page==='panel'){
+   let panelPage=$('uspPanelPage');
+   if(!panelPage){
+    panelPage=document.createElement('section');panelPage.id='uspPanelPage';panelPage.className='wrap section';
+    panelPage.innerHTML='<div class="sectionhead"><h1>Panel</h1><p>Website-only access provided by USP Marketplace.</p></div><article class="usp-university-card" style="max-width:680px;margin:0 auto"><div class="usp-course-preview"><strong>🔒 Panel access is locked</strong><span class="usp-course-note">Panel is paid and available only through USP Marketplace. Access is granted only after payment verification and USP Admin approval.</span></div><div class="usp-course-price">5 USDT</div><div id="uspPanelPurchase"><p class="muted">Checking your account and Panel access…</p></div><div id="uspPanelAccess" class="hidden"></div></article><section id="uspPanelAdmin" class="usp-course-admin hidden"><h2>Pending Panel payment verification</h2><div id="uspPanelPurchaseQueue" class="muted">Loading pending requests…</div></section>';
+    main.append(panelPage);
+   }
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==panelPage));
+   panelPage.classList.remove('hidden');panelPage.removeAttribute('hidden');panelPage.style.setProperty('display','block','important');
+   document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
+   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','panel');history.pushState({uspPage:'panel'},'',u);}
+   document.title='USP Marketplace · Panel · TEST';window.scrollTo({top:0,behavior:'instant'});
+   window.uspPanelRefresh?.();return true;
   }
   // Security has one renderer: this central SPA router. Keep direct URLs,
   // button clicks and browser history on this exact path.
@@ -3316,12 +3331,15 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   let menu=document.getElementById(menuId);
   if(!menu){menu=document.createElement('div');menu.id=menuId;menu.className='hidden';menu.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div>';topbar.append(menu);}
   if(!menu.querySelector('[data-page="university"]')){const item=document.createElement('button');item.type='button';item.dataset.page='university';item.innerHTML='<span class="usp-account-icon">🎓</span><span class="usp-account-label">University</span><span class="usp-account-arrow">›</span>';const first=menu.querySelector('[data-page]');if(first)first.insertAdjacentElement('beforebegin',item);else menu.append(item);}
+  if(!menu.querySelector('[data-page="panel"]')){const item=document.createElement('button');item.type='button';item.dataset.page='panel';item.innerHTML='<span class="usp-account-icon">🔒</span><span class="usp-account-label">Panel</span><span class="usp-account-arrow">›</span>';const university=menu.querySelector('[data-page="university"]');if(university)university.insertAdjacentElement('afterend',item);else menu.append(item);}
  }
  document.addEventListener('click',function(e){
   const hamburger=e.target.closest('#uspHamburger');
   if(hamburger){ensureUniversityItem();const menu=document.getElementById(menuId);menu?.classList.toggle('hidden');e.preventDefault();e.stopImmediatePropagation();return;}
   const university=e.target.closest('#uspAccountMenu [data-page="university"]');
   if(university){e.preventDefault();e.stopImmediatePropagation();document.getElementById(menuId)?.classList.add('hidden');if(typeof window.uspNavigate==='function')window.uspNavigate('university');else{const u=new URL(location.href);u.searchParams.set('page','university');location.href=u.toString();}}
+  const panel=e.target.closest('#uspAccountMenu [data-page="panel"]');
+  if(panel){e.preventDefault();e.stopImmediatePropagation();document.getElementById(menuId)?.classList.add('hidden');if(typeof window.uspNavigate==='function')window.uspNavigate('panel');else{const u=new URL(location.href);u.searchParams.set('page','panel');location.href=u.toString();}}
  },true);
  const observer=new MutationObserver(ensureUniversityItem);observer.observe(document.documentElement,{childList:true,subtree:true});
  ensureUniversityItem();
@@ -3484,6 +3502,68 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  observer.observe(document.documentElement,{childList:true,subtree:true});
  if($('uspUniversityPage')){ $('uspUniversityPage').dataset.courseRuntime='1';initialize(); }
  db.auth.onAuthStateChange(()=>{if($('uspUniversityPage')){showPurchaseState();loadAdminQueue();}});
+})();
+</script>
+<script id="uspPanelPaidAccessRuntime">
+(function(){
+ const cfg=window.USP_SUPABASE_CONFIG;if(!cfg||!window.supabase)return;
+ const db=window.supabase.createClient(cfg.url,cfg.anonKey),$=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function refresh(){
+  const box=$('uspPanelPurchase');if(!box)return;
+  try{
+   const {data:{user}}=await db.auth.getUser();
+   if(!user){box.innerHTML='<p>Please log in to purchase Panel access.</p><a class="btn" href="#login" data-auth="login">Log in to Continue</a>';return;}
+   const [{data:purchase,error},{data:admin}]=await Promise.all([
+    db.from('usp_panel_purchases').select('id,status,created_at').eq('buyer_id',user.id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+    db.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle()
+   ]);
+   if(error)throw error;
+   if(purchase?.status==='approved'){box.innerHTML='<p><strong>✓ Payment approved. Panel access is granted to this account.</strong></p><p class="muted">Panel details will be provided by USP Marketplace.</p>';}
+   else if(purchase?.status==='pending'){box.innerHTML='<p><strong>Payment submitted — awaiting USP Admin verification.</strong></p><p class="muted">Your Panel remains locked until approval.</p>';}
+   else if(purchase?.status==='rejected'){box.innerHTML='<p><strong>Previous payment request was rejected.</strong> The 5 USDT has been returned to your USP Wallet. You may submit a new request.</p>'+formHtml();}
+   else box.innerHTML=formHtml();
+   if(admin?.user_id){$('uspPanelAdmin')?.classList.remove('hidden');loadQueue();}
+  }catch(e){box.innerHTML='<p role="alert">Could not load Panel access: '+esc(e.message)+'</p>';}
+ }
+ function formHtml(){return '<p>Pay 5 USDT from your available USP Wallet balance and submit the payment TXID with screenshot proof. Access stays locked until an admin verifies the payment.</p><form id="uspPanelPaymentForm"><label for="uspPanelTxid">Payment TXID</label><input id="uspPanelTxid" required minlength="8" maxlength="200" autocomplete="off" placeholder="Enter TXID"><label for="uspPanelProof" style="display:block;margin-top:12px">Payment screenshot</label><input id="uspPanelProof" type="file" accept="image/jpeg,image/png,image/webp" required><button class="btn" type="submit" style="margin-top:14px">Submit 5 USDT Payment for Approval</button><p id="uspPanelPaymentStatus" class="muted" role="status"></p></form>';}
+ async function submit(e){
+  const form=e.target.closest('#uspPanelPaymentForm');if(!form)return;e.preventDefault();
+  const status=$('uspPanelPaymentStatus'),txid=$('uspPanelTxid')?.value.trim(),file=$('uspPanelProof')?.files?.[0];
+  try{
+   const {data:{user}}=await db.auth.getUser();if(!user)throw Error('Please log in first.');
+   if(!txid||txid.length<8||!file)throw Error('Enter the TXID and select the payment screenshot.');
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('Use a JPG, PNG or WEBP screenshot up to 10 MB.');
+   status.textContent='Uploading screenshot and submitting request…';
+   const path=user.id+'/panel/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const up=await db.storage.from('usp-university-payment-proofs').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;
+   const result=await db.rpc('usp_buy_panel_access',{p_txid:txid,p_payment_proof_path:path});
+   if(result.error){await db.storage.from('usp-university-payment-proofs').remove([path]);throw result.error;}
+   await refresh();
+  }catch(err){status.textContent=err.message||String(err);}
+ }
+ async function loadQueue(){
+  const host=$('uspPanelPurchaseQueue');if(!host)return;
+  const {data,error}=await db.from('usp_panel_purchases').select('id,buyer_id,amount,txid,payment_proof_path,created_at').eq('status','pending').order('created_at',{ascending:true});
+  if(error){host.textContent='Could not load queue: '+error.message;return;}
+  if(!data?.length){host.textContent='No pending Panel payment requests.';return;}
+  host.innerHTML='';
+  for(const row of data){
+   const signed=await db.storage.from('usp-university-payment-proofs').createSignedUrl(row.payment_proof_path,300);
+   const card=document.createElement('article');card.className='usp-course-admin';card.style.margin='12px 0';
+   card.innerHTML='<p><b>Buyer:</b> '+esc(row.buyer_id)+'</p><p><b>Amount:</b> 5 USDT</p><p><b>TXID:</b> '+esc(row.txid)+'</p><p><b>Submitted:</b> '+esc(new Date(row.created_at).toLocaleString())+'</p>'+(signed.data?.signedUrl?'<p><a target="_blank" rel="noopener" href="'+esc(signed.data.signedUrl)+'">View payment screenshot</a></p>':'<p>Screenshot unavailable</p>')+'<button class="btn" data-panel-review="'+row.id+'" data-approve="true">Approve &amp; Unlock</button> <button class="btn secondary" data-panel-review="'+row.id+'" data-approve="false">Reject &amp; Refund</button>';
+   host.append(card);
+  }
+ }
+ document.addEventListener('submit',submit);
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-panel-review]');if(!b)return;
+  b.disabled=true;
+  try{const r=await db.rpc('usp_admin_review_panel_purchase',{p_purchase_id:b.dataset.panelReview,p_approve:b.dataset.approve==='true'});if(r.error)throw r.error;await loadQueue();if(typeof window.uspPanelRefresh==='function')await window.uspPanelRefresh();}
+  catch(err){alert(err.message||String(err));b.disabled=false;}
+ });
+ window.uspPanelRefresh=refresh;
+ db.auth.onAuthStateChange(()=>{if($('uspPanelPage'))refresh();});
 })();
 </script>
 <script src="/test/niche-master-prompts.js?v=2"></script>
