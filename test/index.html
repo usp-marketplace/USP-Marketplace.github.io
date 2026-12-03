@@ -2549,9 +2549,9 @@ window.uspForceAccountRoute=forceAccountRoute;
    const sortByLabel=(parent,selector,labelSelector,keepFirst=false)=>{
     if(!parent)return;
     const nodes=Array.from(parent.querySelectorAll(selector));
-    const fixed=keepFirst?[nodes.shift()].filter(Boolean):[];
+    if(keepFirst&&nodes.length)parent.appendChild(nodes.shift());
     nodes.sort((a,b)=>(labelSelector(a)||'').localeCompare(labelSelector(b)||'',undefined,{sensitivity:'base'}));
-    [...fixed,...nodes].forEach(node=>parent.appendChild(node));
+    nodes.forEach(node=>parent.appendChild(node));
    };
    window.uspRouterStep='sort-category-grid';
    sortByLabel(document.getElementById('categoryGrid'),':scope > .category',n=>n.querySelector('strong')?.textContent||'');
@@ -3950,7 +3950,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  db.auth.onAuthStateChange(()=>{if($('uspPanelPage'))refresh();});
 })();
 </script>
-<script src="/test/niche-master-prompts.js?v=2"></script>
+<!-- Niche Master Prompts is rendered by usp-guest-demo.js in Test guest mode. -->
 <script src="/test/usp-notifications.js?v=2"></script>
 <script>document.addEventListener("DOMContentLoaded",function(){if(window.uspGuestDemoActive&&window.uspGuestMenuBuild)window.uspGuestMenuBuild();});if(document.readyState!=="loading"&&window.uspGuestDemoActive&&window.uspGuestMenuBuild)window.uspGuestMenuBuild();</script>
 </body></html>
