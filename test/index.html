@@ -821,6 +821,7 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
      <div class="profile-field"><label for="profileEmail">Email / Gmail</label><input class="auth-input" id="profileEmail" type="email" readonly aria-readonly="true"></div>
      <div class="profile-field profile-field-full"><label>Account Security</label><button class="btn secondary" id="profileSecurityOpen" type="button" style="width:100%">Security &amp; Authentication →</button><small class="muted">Manage your password, email and Google Authenticator settings.</small></div>
      <div class="profile-field"><label for="profileDob">Date of Birth</label><input class="auth-input" id="profileDob" type="date"></div>
+      <div class="profile-field"><label for="profileGender">Gender</label><select class="auth-input" id="profileGender"><option value="">Select gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Prefer not to say">Prefer not to say</option></select></div>
      <div class="profile-field"><label>Profile Picture</label><div style="display:flex;align-items:center;gap:14px"><img id="profileAvatarPreview" alt="Your profile picture" src="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;background:#eef1f5;border:1px solid #d8dee8"><label class="btn secondary" for="profileAvatar" style="cursor:pointer;margin:0">Change Profile Picture</label></div><input class="auth-input" id="profileAvatar" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"><small class="muted">JPG, PNG or WEBP · maximum 5 MB</small></div>
      <button class="btn auth-submit profile-field-full" id="profileSave" type="submit">Save profile</button>
      <p class="auth-message profile-field-full" id="profileMessage" aria-live="polite"></p>
@@ -1466,9 +1467,9 @@ window.uspForceAccountRoute=forceAccountRoute;
    document.getElementById('dashboardGreeting').textContent='Welcome to USP';
    const form=document.getElementById('profileForm'), msg=document.getElementById('profileMessage');
    msg.textContent='Loading your profile…';
-   let profile={full_name:user.user_metadata?.full_name||'',username:'',country:'',account_type:user.user_metadata?.account_type||'buyer',date_of_birth:'',avatar_path:''};
+   let profile={full_name:user.user_metadata?.full_name||'',username:'',country:'',account_type:user.user_metadata?.account_type||'buyer',date_of_birth:'',avatar_path:'',gender:''};
    try{
-    const {data,error}=await client.from('profiles').select('full_name,username,country,account_type,date_of_birth,avatar_path').eq('id',user.id).maybeSingle();
+    const {data,error}=await client.from('profiles').select('full_name,username,country,account_type,date_of_birth,avatar_path,gender').eq('id',user.id).maybeSingle();
     if(error)throw error;
     if(data)profile={...profile,...data};
     else{
@@ -1480,6 +1481,7 @@ window.uspForceAccountRoute=forceAccountRoute;
     document.getElementById('profileCountry').value=profile.country||'';
     document.getElementById('profileEmail').value=user.email||'';
     document.getElementById('profileDob').value=profile.date_of_birth||'';
+     document.getElementById('profileGender').value=profile.gender||'';
     if(profile.avatar_path){const {data:avatar}=client.storage.from('usp-listing-images').getPublicUrl(profile.avatar_path);if(avatar?.publicUrl)document.getElementById('profileAvatarPreview').src=avatar.publicUrl;}
     window.uspPhoneInitPromise=initProfilePhoneFields(profile.country||'',user.user_metadata?.phone_number||'').then(async()=>{await window.uspPhoneParserPromise?.catch(()=>false);await (window.updateProfileHealth&&window.updateProfileHealth());});
     window.uspAccountType=profile.account_type||'buyer';
@@ -1524,7 +1526,7 @@ window.uspForceAccountRoute=forceAccountRoute;
      if(rawPhone&&!(await waitWithTimeout(window.uspPhoneUtilsPromise||Promise.resolve(false),'Phone validation library')))throw new Error('Phone validation is temporarily unavailable. Please refresh and try again.');
      if(rawPhone&&(!window.uspValidateProfilePhone?.()||!window.uspGetProfilePhoneE164?.()))throw new Error('Please enter a valid phone number with the correct number of digits for the selected country.');
      if(phoneErrorBox)phoneErrorBox.textContent='';
-     const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null,date_of_birth:document.getElementById('profileDob').value||null};
+     const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null,date_of_birth:document.getElementById('profileDob').value||null,gender:document.getElementById('profileGender').value||null};
      const {error}=await waitWithTimeout(client.from('profiles').upsert(payload,{onConflict:'id'}),'Profile save');
      if(error)throw error;
      const fullPhone=rawPhone?(window.uspGetProfilePhoneE164?.()||''):'';
@@ -2290,7 +2292,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    }
   });
   document.addEventListener('input',e=>{if(e.target?.id==='uspResetCode')e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
-  $('profileAvatar').addEventListener('change',async()=>{const file=$('profileAvatar').files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880){$('profileMessage').textContent='Use JPG, PNG or WEBP up to 5 MB.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+file.name.split('.').pop().toLowerCase();$('profileMessage').textContent='Uploading profile picture…';const {error}=await sb.storage.from('usp-listing-images').upload(path,file,{upsert:true,contentType:file.type});if(error){$('profileMessage').textContent=error.message;return;}const {error:pe}=await sb.from('profiles').update({avatar_path:path}).eq('id',user.id);if(pe){$('profileMessage').textContent='Avatar uploaded but profile update failed: '+pe.message;return;}const {data:avatarUrl}=sb.storage.from('usp-listing-images').getPublicUrl(path);if(avatarUrl?.publicUrl)$('profileAvatarPreview').src=avatarUrl.publicUrl;$('profileMessage').textContent='Profile picture updated successfully.';$('profileAvatar').value='';});
+  $('profileAvatar').addEventListener('change',async()=>{const file=$('profileAvatar').files[0];if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5242880){$('profileMessage').textContent='Use JPG, PNG or WEBP up to 5 MB.';return;}const path=user.id+'/avatar-'+Date.now()+'.'+file.name.split('.').pop().toLowerCase();$('profileMessage').textContent='Uploading profile picture…';const {error}=await sb.storage.from('usp-listing-images').upload(path,file,{upsert:true,contentType:file.type});if(error){$('profileMessage').textContent=error.message;return;}const {error:pe}=await sb.from('profiles').update({avatar_path:path}).eq('id',user.id);if(pe){$('profileMessage').textContent='Avatar uploaded but profile update failed: '+pe.message;return;}const {data:avatarUrl}=sb.storage.from('usp-listing-images').getPublicUrl(path);if(avatarUrl?.publicUrl)$('profileAvatarPreview').src=avatarUrl.publicUrl;window.updateProfileHealth?.();$('profileMessage').textContent='Profile picture updated successfully.';$('profileAvatar').value='';});
   const {data:admin}=await sb.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   if(admin){adminReportsMenu?.classList.remove('hidden');adminWalletMenu?.classList.remove('hidden');}
   else{adminReportsMenu?.classList.add('hidden');adminWalletMenu?.classList.add('hidden');}
@@ -2530,26 +2532,23 @@ window.uspForceAccountRoute=forceAccountRoute;
   if(page==='messages'){const t=document.getElementById('uspConversationList');if(t)t.textContent='Connecting to messages…';if(window.uspRouteLoadMessages)window.uspRouteLoadMessages();else if(t)t.textContent='Messages module unavailable. '+(window.uspRouteModuleError||(!window.uspRouteModuleStarted?'Account module script did not start.':'Account module stopped before registering messages.'))}
   window.scrollTo({top:0,behavior:'instant'});
  }
- window.updateProfileHealth = async function updateProfileHealth(){
+ window.updateProfileHealth = function updateProfileHealth(){
   const percent=$('uspProfileHealthPercent'),fill=$('uspProfileHealthFill'),hint=$('uspProfileHealthHint');
   if(!percent||!fill)return;
   const checks=[
    !!$('profileFullName')?.value.trim(),
    !!$('profileUsername')?.value.trim(),
    !!$('profileCountry')?.value.trim(),
+   !!$('profilePhone')?.value.trim(),
+   !!$('profileEmail')?.value.trim(),
    !!$('profileDob')?.value,
    !!$('profileAvatarPreview')?.getAttribute('src'),
-   !!($('profilePhone')?.value.trim()&&window.uspValidateProfilePhone?.()&&window.uspGetProfilePhoneE164?.()),
+   !!$('profileGender')?.value
   ];
-  let verifiedEmail=false,authEnabled=false;
-  try{
-   const {data:{user}}=await securityClient.auth.getUser();
-   verifiedEmail=!!user?.email_confirmed_at;
-   if(securityClient.auth.mfa){const {data,error}=await securityClient.auth.mfa.listFactors();if(!error)authEnabled=(data?.totp||[]).some(f=>f.status==='verified');}
-  }catch(e){}
-  const score=Math.round(checks.filter(Boolean).length*(50/6))+(verifiedEmail?20:0)+(authEnabled?30:0);
+  const score=Math.round(checks.filter(Boolean).length*12.5);
   percent.textContent=score+'%';fill.style.width=score+'%';
-  if(hint)hint.textContent=score===100?'Excellent! Your profile and account security are fully completed.':'Profile health includes your country and a valid phone number, along with your other profile and security details. Complete the remaining items to improve your score.';
+  if(hint)hint.textContent=score===100?'All 8 profile fields are complete.':'Each completed profile field adds 12.5%. Complete the remaining fields to reach 100%.';
+  return score;
  }
  function initSecurityPage(){
   const email=$('uspSecurityEmail'),profileEmail=$('profileEmail');
@@ -2666,7 +2665,8 @@ window.uspForceAccountRoute=forceAccountRoute;
   };
   refresh();
  }
- document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
+ document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob','profilePhone'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
+  document.addEventListener('change',e=>{if(e.target?.id==='profileGender')(window.updateProfileHealth && window.updateProfileHealth());});
  function go(requestedPage){
   const aliases={dashboard:'marketplace',adminreports:'admin',adminwallet:'wallet'};
   const page=aliases[requestedPage]||requestedPage;
