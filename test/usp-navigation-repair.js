@@ -65,7 +65,7 @@
   if($('authMessage'))$('authMessage').textContent=message;
  }
  async function currentUser(){
-  if(!db)return null;
+  if(window.uspGuestDemoActive||!db)return null;
   const {data,error}=await db.auth.getUser();if(error)throw error;return data?.user||null;
  }
  async function sellerRoute(write=true){
