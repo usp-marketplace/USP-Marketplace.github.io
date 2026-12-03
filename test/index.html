@@ -2463,7 +2463,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    let universityPage=$('uspUniversityPage');
    if(!universityPage){
     universityPage=document.createElement('section');universityPage.id='uspUniversityPage';universityPage.className='wrap section';
-    universityPage.innerHTML='<div class="sectionhead"><h1>Explore All Our Premium Courses</h1><p>Explore our professional courses, designed to help you build practical skills and grow your digital expertise.</p></div><div class="usp-university-grid"><article class="usp-university-card" data-course-id="tiktok-course" data-course-price="15"><h2>TikTok Course</h2><p class="usp-course-description">A premium TikTok course. Preview the course details below; full lessons are locked until your USP Wallet purchase is verified and approved by USP Admin.</p><div class="usp-course-preview" aria-label="Locked course preview"><strong>🔒 Full lessons locked</strong><span class="usp-course-note">Only the course title, description and price are visible before purchase. Videos play inside the USP website after approval.</span></div><div class="usp-course-price">15 USDT</div><button type="button" class="btn secondary" data-usp-open-support style="margin:12px 0">Contact USP for More Information</button><div class="usp-course-purchase" id="uspTikTokPurchase"><p class="muted">Checking your account and course access…</p></div><div class="usp-course-lessons" id="uspTikTokLessons"></div><div class="usp-course-note">Lifetime access is linked to the approved buyer account. Download controls are disabled; browser screenshots and screen recording cannot be fully prevented.</div></article></div><section class="usp-course-admin hidden" id="uspUniversityAdmin"><h2>University Course Admin</h2><p class="muted">Admin-only: upload lesson files in their final lesson order. Files are stored in the private course bucket.</p><form id="uspUniversityUploadForm"><label>Course videos (select in lesson order) <input id="uspUniversityVideoFiles" type="file" accept="video/mp4,video/webm,video/quicktime" multiple required></label><button class="btn" type="submit">Upload Lessons to Private Storage</button><p id="uspUniversityUploadStatus" class="muted" role="status"></p></form><h3>Pending purchase verification</h3><div id="uspUniversityPurchaseQueue" class="muted">Loading pending purchases…</div></section>';
+    universityPage.innerHTML='<div class="sectionhead"><h1>Explore All Our Premium Courses</h1><p>Explore our professional courses, designed to help you build practical skills and grow your digital expertise.</p></div><div class="usp-university-grid"><article class="usp-university-card" data-course-id="tiktok-course" data-course-price="15"><h2>TikTok Course</h2><p class="usp-course-description">A premium TikTok course. Preview the course details below; full lessons are locked until your USP Wallet purchase is verified and approved by USP Admin.</p><div class="usp-course-preview" aria-label="Locked course preview"><strong>🔒 Full lessons locked</strong><span class="usp-course-note">Only the course title, description and price are visible before purchase. Videos play inside the USP website after approval.</span></div><div class="usp-course-price">15 USDT</div><button type="button" class="btn secondary" data-usp-open-support style="margin:12px 0">Contact USP for More Information</button><div class="usp-course-purchase" id="uspTikTokPurchase"><p class="muted">Checking your account and course access…</p></div><div class="usp-course-lessons" id="uspTikTokLessons"></div><div class="usp-course-note">Lifetime access is linked to the approved buyer account. Download controls are disabled; browser screenshots and screen recording cannot be fully prevented.</div></article></div><section class="usp-course-admin hidden" id="uspUniversityAdmin"><h2>University Course Admin</h2><p class="muted">Admin-only: upload lesson files in their final lesson order. Files are stored in the private course bucket.</p><form id="uspUniversityUploadForm"><p class="muted">Upload the four supplied video files into their matching lesson slots. Zoom source URLs and source passcodes are never entered or displayed here. The website stores only the uploaded video files in private storage.</p><label>1. First Class — Account Introduction and Growth Strategy <input id="uspUniversityVideo1" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><label>2. Second Class — High RPM Content Monetization / Fast Earnings Strategy <input id="uspUniversityVideo2" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><label>3. 3rd Class — Original Faceless and AI Content Monetization / For Life time Earnings <input id="uspUniversityVideo3" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><label>4. Special Class — Creator Growth Challenge Program <input id="uspUniversityVideo4" type="file" accept="video/mp4,video/webm,video/quicktime" required></label><button class="btn" type="submit">Upload 4 Lessons to Private Storage</button><p id="uspUniversityUploadStatus" class="muted" role="status"></p></form><h3>Pending purchase verification</h3><div id="uspUniversityPurchaseQueue" class="muted">Loading pending purchases…</div></section>';
     main.append(universityPage);
    }
    Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==universityPage));
@@ -3363,16 +3363,29 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
    const response=await fetch(cfg.url+'/functions/v1/usp-university-course-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':cfg.anonKey},body:JSON.stringify({})});
    const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Course access verification failed.');
    panel.replaceChildren();
-   if(!payload.lessons?.length){panel.textContent='Your lifetime access is active. Course videos will appear here after the owner uploads the lesson files.';return;}
-   const classLabel=n=>{const v=n%100;if(v>=11&&v<=13)return n+'th Class';switch(n%10){case 1:return n+'st Class';case 2:return n+'nd Class';case 3:return n+'rd Class';default:return n+'th Class';}};
-   payload.lessons.forEach(lesson=>{
+   const courseLessons=[
+    {order:1,heading:'First Class — Account Introduction and Growth Strategy',subtitle:''},
+    {order:2,heading:'Second Class — High RPM Content Monetization',subtitle:'Fast Earnings Strategy'},
+    {order:3,heading:'3rd Class — Original Faceless and AI Content Monetization',subtitle:'For Life time Earnings.'},
+    {order:4,heading:'Special Class',subtitle:'Extra class delivered 27th June, Creator Growth Challenge Program, last date 30-October.'}
+   ];
+   const uploaded=new Map((payload.lessons||[]).map(x=>[Number(x.order),x]));
+   courseLessons.forEach(def=>{
+    const lesson=uploaded.get(def.order);
     const card=document.createElement('article');card.className='usp-lesson';
-    const heading=document.createElement('h3');heading.textContent=classLabel(Number(lesson.order))+' — '+lesson.title;
-    const wrap=document.createElement('div');wrap.className='usp-video-wrap';
-    const video=document.createElement('video');video.controls=true;video.setAttribute('controlsList','nodownload noremoteplayback');video.disablePictureInPicture=true;video.disableRemotePlayback=true;video.playsInline=true;video.preload='metadata';video.src=lesson.signedUrl;
-    video.addEventListener('contextmenu',e=>e.preventDefault());
-    const mark=document.createElement('div');mark.className='usp-video-watermark';mark.textContent='A Course by USP Marketplace';
-    wrap.append(video,mark);card.append(heading,wrap);panel.append(card);
+    const heading=document.createElement('h3');heading.textContent=def.heading;
+    card.append(heading);
+    if(def.subtitle){const sub=document.createElement('p');sub.className='usp-course-note';sub.textContent=def.subtitle;card.append(sub);}
+    if(lesson?.signedUrl){
+     const wrap=document.createElement('div');wrap.className='usp-video-wrap';
+     const video=document.createElement('video');video.controls=true;video.setAttribute('controlsList','nodownload noremoteplayback');video.disablePictureInPicture=true;video.disableRemotePlayback=true;video.playsInline=true;video.preload='metadata';video.src=lesson.signedUrl;
+     video.addEventListener('contextmenu',e=>e.preventDefault());
+     const mark=document.createElement('div');mark.className='usp-video-watermark';mark.textContent='A Course by USP Marketplace';
+     wrap.append(video,mark);card.append(wrap);
+    }else{
+     const waiting=document.createElement('p');waiting.className='usp-course-note';waiting.textContent='Video will be available here after the owner uploads this lesson recording.';card.append(waiting);
+    }
+    panel.append(card);
    });
   }catch(err){panel.textContent=err.message||'Could not load lessons.';}
  }
@@ -3410,30 +3423,36 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   }catch(err){const list=$('uspUniversityPurchaseQueue');if(list)list.textContent='Admin queue error: '+(err.message||String(err));}
  }
  async function uploadLessons(e){
-  e.preventDefault();const status=$('uspUniversityUploadStatus'),input=$('uspUniversityVideoFiles'),files=[...(input?.files||[])];
-  if(!files.length)return;
-  const submit=e.submitter; if(submit)submit.disabled=true;status.textContent='Checking admin access…';
+  e.preventDefault();const status=$('uspUniversityUploadStatus'),submit=e.submitter;
+  const definitions=[
+   {order:1,id:'uspUniversityVideo1',title:'Account Introduction and Growth Strategy'},
+   {order:2,id:'uspUniversityVideo2',title:'High RPM Content Monetization — Fast Earnings Strategy'},
+   {order:3,id:'uspUniversityVideo3',title:'Original Faceless and AI Content Monetization — For Life time Earnings'},
+   {order:4,id:'uspUniversityVideo4',title:'Special Class — Extra class delivered 27th June, Creator Growth Challenge Program, last date 30-October'}
+  ];
+  const files=definitions.map(x=>({ ...x,file:$(x.id)?.files?.[0] }));
+  if(files.some(x=>!x.file)){status.textContent='Please select all four lesson video files in their matching fields.';return;}
+  if(submit)submit.disabled=true;status.textContent='Checking admin access…';
   try{
    const user=await current();if(!user)throw new Error('Admin sign-in required.');
    const {data:admin}=await db.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(!admin)throw new Error('USP admin access required.');
-   const {data:existing,error:existingError}=await db.from('usp_university_lessons').select('lesson_order').eq('course_slug','tiktok-course').order('lesson_order',{ascending:false}).limit(1);
+   const {data:existing,error:existingError}=await db.from('usp_university_lessons').select('lesson_order').eq('course_slug','tiktok-course');
    if(existingError)throw existingError;
-   let next=Number(existing?.[0]?.lesson_order||0)+1;
-   for(const file of files){
-    if(!/^video\/(mp4|webm|quicktime)$/.test(file.type))throw new Error('Unsupported video type: '+file.name);
+   if(existing?.length)throw new Error('TikTok course lessons already exist. Do not upload duplicates; contact the developer to replace or repair existing lessons.');
+   for(const lesson of files){
+    const file=lesson.file;
+    if(!/^video\/(mp4|webm|quicktime)$/.test(file.type))throw new Error('Unsupported video type in lesson '+lesson.order+': '+file.name);
     if(file.size>2*1024*1024*1024)throw new Error('A video exceeds the 2 GB per-file limit: '+file.name);
     const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-    const path='tiktok-course/'+String(next).padStart(3,'0')+'-'+crypto.randomUUID()+'-'+clean;
-    status.textContent='Uploading lesson '+next+' of '+files.length+'…';
+    const path='tiktok-course/'+String(lesson.order).padStart(3,'0')+'-'+crypto.randomUUID()+'-'+clean;
+    status.textContent='Uploading lesson '+lesson.order+' of 4…';
     const uploaded=await db.storage.from('usp-university-course').upload(path,file,{contentType:file.type,upsert:false});
     if(uploaded.error)throw uploaded.error;
-    const title=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||('Lesson '+next);
-    const inserted=await db.from('usp_university_lessons').insert({course_slug:'tiktok-course',lesson_order:next,lesson_title:title,storage_path:path});
+    const inserted=await db.from('usp_university_lessons').insert({course_slug:'tiktok-course',lesson_order:lesson.order,lesson_title:lesson.title,storage_path:path});
     if(inserted.error){await db.storage.from('usp-university-course').remove([path]);throw inserted.error;}
-    next++;
    }
-   status.textContent='Uploaded '+files.length+' lesson(s) in selected order to private storage.';
-   input.value='';await loadAdminQueue();
+   status.textContent='All 4 lessons uploaded in the specified order to private storage.';
+   definitions.forEach(x=>{const input=$(x.id);if(input)input.value='';});await loadAdminQueue();
   }catch(err){status.textContent=err.message||'Lesson upload failed.';}finally{if(submit)submit.disabled=false;}
  }
  document.addEventListener('submit',async e=>{
