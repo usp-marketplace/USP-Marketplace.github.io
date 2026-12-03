@@ -61,6 +61,7 @@
   }
 
   async function loadMessages() {
+    if(window.uspGuestDemoActive){window.uspOpenGuestDemoPage?.('messages');return;}
     const target = $('uspConversationList');
     if (!target) return;
     target.textContent = 'Loading conversations…';
@@ -125,6 +126,7 @@
   }
 
   async function loadOrders() {
+    if(window.uspGuestDemoActive){window.uspOpenGuestDemoPage?.('orders');return;}
     const target = $('uspReceivedOrdersList');
     if (!target) return;
     target.textContent = 'Loading orders…';
