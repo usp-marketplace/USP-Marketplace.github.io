@@ -7,14 +7,13 @@
  // Reuse the primary signed-in client so every page reads the same auth session.
  const db=window.uspSupabaseClient||window.supabase.createClient(cfg.url,cfg.anonKey);
  let sequence=0;
+ const sellerApplicationCache=new Map();
 
  function ensureMenuItem(){
   const menu=$('uspAccountMenu');if(!menu)return;
   let item=menu.querySelector('[data-page="my-shop"]');
   if(!item){
-   item=document.createElement('a');item.href='?page=my-shop';item.dataset.page='my-shop';
-   item.className='usp-account-menu-link';
-   item.style.cssText='display:block;width:100%;text-align:left;margin:4px 0;padding:11px;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;cursor:pointer;text-decoration:none';
+   item=document.createElement('button');item.type='button';item.dataset.page='my-shop';
    item.innerHTML='<span class="usp-account-icon">🏪</span><span class="usp-account-label">My Shop</span><span class="usp-account-arrow">›</span>';
    const orders=menu.querySelector('[data-page="orders"]');
    if(orders)orders.insertAdjacentElement('afterend',item);else menu.append(item);
@@ -44,11 +43,19 @@
   const page=ensurePage();renderPage();$('uspMyShopApprovedContent')?.setAttribute('hidden','');text('uspMyShopStatus','Checking seller account…');
   const run=++sequence;
   try{
-   const auth=await db.auth.getUser();if(auth.error)throw auth.error;
-   const user=auth.data?.user;if(!user){text('uspMyShopStatus','Your login session is missing. Please log in again.');return;}
-   const app=await db.from('seller_applications').select('shop_name,status').eq('user_id',user.id).maybeSingle();
-   if(app.error)throw app.error;
-   if(String(app.data?.status||'').toLowerCase()!=='approved'){
+   const auth=await db.auth.getSession();if(auth.error)throw auth.error;
+   const user=auth.data?.session?.user;if(!user){text('uspMyShopStatus','Your login session is missing. Please log in again.');return;}
+   const cached=sellerApplicationCache.get(user.id);
+   let appData=cached&&Date.now()-cached.at<60000?cached.data:null;
+   if(!appData){
+    const app=await Promise.race([
+     db.from('seller_applications').select('shop_name,status').eq('user_id',user.id).maybeSingle(),
+     new Promise((_,reject)=>setTimeout(()=>reject(new Error('Seller account check timed out. Please refresh and try again.')),10000))
+    ]);
+    if(app.error)throw app.error;
+    appData=app.data;sellerApplicationCache.set(user.id,{data:appData,at:Date.now()});
+   }
+   if(String(appData?.status||'').toLowerCase()!=='approved'){
     const url=new URL(location.href);url.searchParams.set('page','sellerapply');history.pushState({uspPage:'sellerapply'},'',url);
     // The navigation-repair module owns the seller application view. Trigger its
     // existing URL router rather than calling uspNavigate with an unsupported page.
@@ -57,7 +64,7 @@
     return;
    }
    $('uspMyShopApprovedContent')?.removeAttribute('hidden');
-   await loadStats(user,app.data,run);
+   await loadStats(user,appData,run);
   }catch(error){console.error('USP My Shop:',error);text('uspMyShopStatus','Could not open your shop: '+(error?.message||String(error)));}
  }
  async function loadStats(user,application,run){
