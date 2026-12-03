@@ -1,0 +1,52 @@
+name: Rewrite Test prompt credits in batches
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "test/scripts/replace-prompt-credits.py"
+      - ".github/workflows/rewrite-prompt-credits.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  rewrite-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Checkout Test repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure commit identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Replace only prompt credit headings in small commits
+        run: python3 test/scripts/replace-prompt-credits.py
+
+      - name: Push the sequence of batch commits to main
+        run: git push origin HEAD:main
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the updated site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Deploy the updated site
+        id: deployment
+        uses: actions/deploy-pages@v5
