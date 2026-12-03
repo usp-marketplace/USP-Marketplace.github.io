@@ -831,6 +831,16 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 #uspUniversityAdmin .usp-admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){#uspUniversityAdmin{padding:15px}}
 </style>
+
+<style id="usp-mobile-typography-only">
+/* Test-site-only mobile typography adjustment. Desktop styles remain untouched. */
+@media screen and (max-width: 480px) {
+  :where(h1,h2,h3,h4,h5,h6,p,li,a,button,input,textarea,select,label,small,strong,b,em,i,td,th,summary,figcaption,blockquote,legend,option,dt,dd,[class*="title"],[class*="heading"],[class*="label"],[class*="text"],[class*="name"],[class*="price"],[class*="stat"],[class*="description"],[class*="caption"],[class*="meta"]) {
+    font-size: .97em !important;
+  }
+  :where(input,textarea)::placeholder { font-size: .97em !important; }
+}
+</style>
 </head>
 <body>
 <div style="position:relative;z-index:1000;padding:7px 12px;text-align:center;background:#b91c1c;color:#fff;font:700 12px/1.4 system-ui;letter-spacing:.4px">TEST ENVIRONMENT — isolated test database; this is not the live production account system.</div>
