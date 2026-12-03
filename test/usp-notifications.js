@@ -29,7 +29,7 @@
     $('uspPushEnable').addEventListener('click',enablePush);
     document.addEventListener('click',e=>{if(!root.contains(e.target)){$('uspNotificationPanel').hidden=true;$('uspNotificationBell').setAttribute('aria-expanded','false');}});
   }
-  async function currentUser(){const {data,error}=await db.auth.getUser();if(error)throw error;return data.user;}
+  async function currentUser(){if(window.uspGuestDemoActive)return null;const {data,error}=await db.auth.getUser();if(error)throw error;return data.user;}
   async function loadPrefs(){
     const {data,error}=await db.from('usp_notification_settings').select('event_preferences,push_enabled').eq('user_id',userId).maybeSingle();
     if(error)throw error;
