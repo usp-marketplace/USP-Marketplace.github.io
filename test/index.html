@@ -800,6 +800,26 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 .usp-course-unlock{width:100%;border:0;border-radius:11px;padding:12px 14px;background:var(--line);color:var(--muted);font-weight:750;cursor:not-allowed}
 @media(max-width:600px){.usp-university-grid{grid-template-columns:1fr;gap:13px}.usp-university-card{min-height:0;padding:18px}}
 </style>
+
+<style id="uspUniversityProtectionStyles">
+#uspUniversityPage .usp-course-description{margin:0;color:var(--muted)}
+#uspUniversityPage .usp-course-purchase{display:grid;gap:10px}
+#uspUniversityPage .usp-course-purchase label,#uspUniversityAdmin label{font-size:13px;font-weight:750;color:var(--text)}
+#uspUniversityPage .usp-course-purchase input,#uspUniversityAdmin input{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text)}
+#uspUniversityPage .usp-course-purchase button{width:100%}
+#uspUniversityPage .usp-course-lessons{display:grid;gap:16px}
+#uspUniversityPage .usp-lesson{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#uspUniversityPage .usp-lesson h3{margin:0 0 10px;font-size:16px}
+#uspUniversityPage .usp-video-wrap{position:relative;overflow:hidden;border-radius:10px;background:#000}
+#uspUniversityPage .usp-video-wrap video{display:block;width:100%;max-height:560px;background:#000}
+#uspUniversityPage .usp-video-watermark{position:absolute;z-index:2;left:12px;top:12px;max-width:75%;padding:5px 9px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:800;line-height:1.35;text-shadow:0 1px 2px #000;pointer-events:none;user-select:none;overflow-wrap:anywhere}
+#uspUniversityPage .usp-course-admin{margin-top:24px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#uspUniversityAdmin form{display:grid;gap:12px}
+#uspUniversityAdmin article{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+#uspUniversityAdmin article img{display:block;max-width:min(360px,100%);max-height:280px;object-fit:contain;margin:10px 0}
+#uspUniversityAdmin .usp-admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){#uspUniversityAdmin{padding:15px}}
+</style>
 </head>
 <body>
 <div style="position:relative;z-index:1000;padding:7px 12px;text-align:center;background:#b91c1c;color:#fff;font:700 12px/1.4 system-ui;letter-spacing:.4px">TEST ENVIRONMENT — isolated test database; this is not the live production account system.</div>
@@ -2443,7 +2463,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    let universityPage=$('uspUniversityPage');
    if(!universityPage){
     universityPage=document.createElement('section');universityPage.id='uspUniversityPage';universityPage.className='wrap section';
-    universityPage.innerHTML='<div class="sectionhead"><h1>Explore All Our Premium Courses</h1><p>Explore our professional courses, designed to help you build practical skills and grow your digital expertise.</p></div><div class="usp-university-grid"><article class="usp-university-card" data-course-id="tiktok-course" data-course-price="15"><h2>TikTok Course</h2><div class="usp-course-player" data-playback="stream-only" aria-label="TikTok Course website video player"><video class="usp-course-video" controls controlsList="nodownload" disablePictureInPicture playsinline preload="none" hidden></video><div class="usp-course-preview" aria-label="Locked course preview"><strong>🔒 TikTok Course locked</strong><span class="usp-course-note">Purchase access to watch course videos in the USP website player. Downloads are not available.</span></div></div><div class="usp-course-price">15 USDT</div><button class="usp-course-unlock" type="button" disabled aria-disabled="true" title="Purchase activation will be enabled after the owner attaches the course videos">Unlock for 15 USDT — Coming soon</button><div class="usp-course-note">Website-only viewing. The owner will attach the course files later; access will unlock after payment integration is enabled.</div></article></div>';
+    universityPage.innerHTML='<div class="sectionhead"><h1>Explore All Our Premium Courses</h1><p>Explore our professional courses, designed to help you build practical skills and grow your digital expertise.</p></div><div class="usp-university-grid"><article class="usp-university-card" data-course-id="tiktok-course" data-course-price="15"><h2>TikTok Course</h2><p class="usp-course-description">A premium TikTok course. Preview the course details below; full lessons are locked until your USP Wallet purchase is verified and approved by USP Admin.</p><div class="usp-course-preview" aria-label="Locked course preview"><strong>🔒 Full lessons locked</strong><span class="usp-course-note">Only the course title, description and price are visible before purchase. Videos play inside the USP website after approval.</span></div><div class="usp-course-price">15 USDT</div><div class="usp-course-purchase" id="uspTikTokPurchase"><p class="muted">Checking your account and course access…</p></div><div class="usp-course-lessons" id="uspTikTokLessons"></div><div class="usp-course-note">Lifetime access is linked to the approved buyer account. Download controls are disabled; browser screenshots and screen recording cannot be fully prevented.</div></article></div><section class="usp-course-admin hidden" id="uspUniversityAdmin"><h2>University Course Admin</h2><p class="muted">Admin-only: upload lesson files in their final lesson order. Files are stored in the private course bucket.</p><form id="uspUniversityUploadForm"><label>Course videos (select in lesson order) <input id="uspUniversityVideoFiles" type="file" accept="video/mp4,video/webm,video/quicktime" multiple required></label><button class="btn" type="submit">Upload Lessons to Private Storage</button><p id="uspUniversityUploadStatus" class="muted" role="status"></p></form><h3>Pending purchase verification</h3><div id="uspUniversityPurchaseQueue" class="muted">Loading pending purchases…</div></section>';
     main.append(universityPage);
    }
    Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==universityPage));
@@ -3305,6 +3325,145 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  },true);
  const observer=new MutationObserver(ensureUniversityItem);observer.observe(document.documentElement,{childList:true,subtree:true});
  ensureUniversityItem();
+})();
+</script>
+
+<script id="uspUniversityCourseRuntime">
+(function(){
+ const cfg=window.USP_SUPABASE_CONFIG;
+ if(!cfg||!window.supabase)return;
+ const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const $=id=>document.getElementById(id);
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let activeUser=null,initializing=false;
+ async function current(){const {data,error}=await db.auth.getUser();if(error)throw error;activeUser=data.user||null;return activeUser;}
+ async function walletAvailable(userId){
+  const {data,error}=await db.from('usp_wallet_ledger').select('amount,status').eq('user_id',userId);
+  if(error)throw error;
+  return (data||[]).filter(x=>x.status==='available').reduce((n,x)=>n+Number(x.amount||0),0);
+ }
+ async function showPurchaseState(){
+  const panel=$('uspTikTokPurchase');if(!panel)return;
+  try{
+   const user=await current();
+   if(!user){panel.innerHTML='<p>Please log in to purchase this course and receive lifetime access.</p><button class="btn" type="button" id="uspCourseLogin">Login to Continue</button>';return;}
+   const {data:purchase,error}=await db.from('usp_university_purchases').select('id,status,created_at').eq('buyer_id',user.id).eq('course_slug','tiktok-course').order('created_at',{ascending:false}).limit(1).maybeSingle();
+   if(error)throw error;
+   if(purchase?.status==='approved'){panel.innerHTML='<p><strong>✓ Lifetime access approved for this account.</strong></p><button class="btn" type="button" id="uspLoadTikTokLessons">Open My Course</button>';return;}
+   if(purchase?.status==='pending'){panel.innerHTML='<p><strong>Payment submitted — Pending USP Admin verification.</strong></p><p class="muted">Your 15 USDT wallet payment and TXID/screenshot proof are awaiting review. Lessons stay locked until approval.</p>';return;}
+   const available=await walletAvailable(user.id);
+   panel.innerHTML='<p>Available USP Wallet balance: <strong>'+available.toFixed(2)+' USDT</strong></p><form id="uspTikTokPurchaseForm"><label>Blockchain TXID <input id="uspTikTokTxid" type="text" maxlength="200" autocomplete="off" required placeholder="Enter payment TXID"></label><label>Payment screenshot proof <input id="uspTikTokProof" type="file" accept="image/jpeg,image/png,image/webp" required></label><button class="btn" type="submit">Submit 15 USDT Purchase for Admin Approval</button><p class="muted">15 USDT will be deducted from your available USP Wallet balance. Upload your payment proof and TXID; access unlocks permanently after admin approval.</p></form>';
+  }catch(err){panel.textContent='Could not load course purchase: '+(err.message||String(err));}
+ }
+ async function loadLessons(){
+  const panel=$('uspTikTokLessons');if(!panel)return;
+  panel.textContent='Verifying lifetime access and loading lessons…';
+  try{
+   const {data:{session}}=await db.auth.getSession();if(!session)throw new Error('Please log in again.');
+   const response=await fetch(cfg.url+'/functions/v1/usp-university-course-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':cfg.anonKey},body:JSON.stringify({})});
+   const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Course access verification failed.');
+   panel.replaceChildren();
+   if(!payload.lessons?.length){panel.textContent='Your lifetime access is active. Course videos will appear here after the owner uploads the lesson files.';return;}
+   payload.lessons.forEach(lesson=>{
+    const card=document.createElement('article');card.className='usp-lesson';
+    const heading=document.createElement('h3');heading.textContent='Lesson '+lesson.order+': '+lesson.title;
+    const wrap=document.createElement('div');wrap.className='usp-video-wrap';
+    const video=document.createElement('video');video.controls=true;video.setAttribute('controlsList','nodownload noremoteplayback');video.disablePictureInPicture=true;video.disableRemotePlayback=true;video.playsInline=true;video.preload='metadata';video.src=lesson.signedUrl;
+    video.addEventListener('contextmenu',e=>e.preventDefault());
+    const mark=document.createElement('div');mark.className='usp-video-watermark';mark.textContent=[payload.watermark?.name,payload.watermark?.email].filter(Boolean).join(' · ')||'USP Course Member';
+    wrap.append(video,mark);card.append(heading,wrap);panel.append(card);
+   });
+  }catch(err){panel.textContent=err.message||'Could not load lessons.';}
+ }
+ async function loadAdminQueue(){
+  const area=$('uspUniversityAdmin');if(!area)return;
+  try{
+   const user=await current();if(!user)return;
+   const {data:admin}=await db.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+   if(!admin)return;area.classList.remove('hidden');
+   const list=$('uspUniversityPurchaseQueue');
+   const {data:rows,error}=await db.from('usp_university_purchases').select('id,buyer_id,amount,txid,payment_proof_path,status,created_at').eq('course_slug','tiktok-course').eq('status','pending').order('created_at',{ascending:true});
+   if(error)throw error;
+   list.replaceChildren();
+   if(!rows?.length){list.textContent='No pending course purchases.';return;}
+   for(const row of rows){
+    const card=document.createElement('article');
+    const profile=await db.from('profiles').select('full_name,username').eq('id',row.buyer_id).maybeSingle();
+    const proof=await db.storage.from('usp-university-payment-proofs').createSignedUrl(row.payment_proof_path,300);
+    const h=document.createElement('strong');h.textContent=(profile.data?.full_name||profile.data?.username||'Buyer')+' · '+row.amount+' USDT';
+    const detail=document.createElement('p');detail.textContent='TXID: '+row.txid+' · Submitted: '+new Date(row.created_at).toLocaleString()+' · Buyer ID: '+row.buyer_id;
+    card.append(h,detail);
+    if(proof.data?.signedUrl){const img=document.createElement('img');img.src=proof.data.signedUrl;img.alt='Buyer payment proof screenshot';card.append(img);}
+    const actions=document.createElement('div');actions.className='usp-admin-actions';
+    for(const [approve,label] of [[true,'Approve & Unlock Lifetime Access'],[false,'Reject & Refund 15 USDT']]){
+     const btn=document.createElement('button');btn.type='button';btn.className=approve?'btn':'btn secondary';btn.textContent=label;
+     btn.addEventListener('click',async()=>{
+      btn.disabled=true;
+      const result=await db.rpc('usp_admin_review_university_purchase',{p_purchase_id:row.id,p_approve:approve});
+      if(result.error){detail.textContent=result.error.message;btn.disabled=false;return;}
+      card.remove();if(!list.children.length)list.textContent='No pending course purchases.';
+     });actions.append(btn);
+    }
+    card.append(actions);list.append(card);
+   }
+  }catch(err){const list=$('uspUniversityPurchaseQueue');if(list)list.textContent='Admin queue error: '+(err.message||String(err));}
+ }
+ async function uploadLessons(e){
+  e.preventDefault();const status=$('uspUniversityUploadStatus'),input=$('uspUniversityVideoFiles'),files=[...(input?.files||[])];
+  if(!files.length)return;
+  const submit=e.submitter; if(submit)submit.disabled=true;status.textContent='Checking admin access…';
+  try{
+   const user=await current();if(!user)throw new Error('Admin sign-in required.');
+   const {data:admin}=await db.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(!admin)throw new Error('USP admin access required.');
+   const {data:existing,error:existingError}=await db.from('usp_university_lessons').select('lesson_order').eq('course_slug','tiktok-course').order('lesson_order',{ascending:false}).limit(1);
+   if(existingError)throw existingError;
+   let next=Number(existing?.[0]?.lesson_order||0)+1;
+   for(const file of files){
+    if(!/^video\/(mp4|webm|quicktime)$/.test(file.type))throw new Error('Unsupported video type: '+file.name);
+    if(file.size>2*1024*1024*1024)throw new Error('A video exceeds the 2 GB per-file limit: '+file.name);
+    const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const path='tiktok-course/'+String(next).padStart(3,'0')+'-'+crypto.randomUUID()+'-'+clean;
+    status.textContent='Uploading lesson '+next+' of '+files.length+'…';
+    const uploaded=await db.storage.from('usp-university-course').upload(path,file,{contentType:file.type,upsert:false});
+    if(uploaded.error)throw uploaded.error;
+    const title=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||('Lesson '+next);
+    const inserted=await db.from('usp_university_lessons').insert({course_slug:'tiktok-course',lesson_order:next,lesson_title:title,storage_path:path});
+    if(inserted.error){await db.storage.from('usp-university-course').remove([path]);throw inserted.error;}
+    next++;
+   }
+   status.textContent='Uploaded '+files.length+' lesson(s) in selected order to private storage.';
+   input.value='';await loadAdminQueue();
+  }catch(err){status.textContent=err.message||'Lesson upload failed.';}finally{if(submit)submit.disabled=false;}
+ }
+ document.addEventListener('submit',async e=>{
+  if(e.target.id!=='uspTikTokPurchaseForm')return;
+  e.preventDefault();const btn=e.target.querySelector('button[type=submit]'),panel=$('uspTikTokPurchase');
+  btn.disabled=true;panel.querySelector('p.muted')?.replaceChildren(document.createTextNode('Uploading proof and submitting purchase…'));
+  try{
+   const user=await current();if(!user)throw new Error('Please log in.');
+   const txid=$('uspTikTokTxid').value.trim(),file=$('uspTikTokProof').files?.[0];
+   if(!file)throw new Error('Upload your payment screenshot.');
+   if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>10*1024*1024)throw new Error('Screenshot must be JPG, PNG or WEBP and no larger than 10 MB.');
+   const path=user.id+'/tiktok-course/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const upload=await db.storage.from('usp-university-payment-proofs').upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;
+   const purchase=await db.rpc('usp_buy_university_course',{p_course_slug:'tiktok-course',p_txid:txid,p_payment_proof_path:path});
+   if(purchase.error){await db.storage.from('usp-university-payment-proofs').remove([path]);throw purchase.error;}
+   await showPurchaseState();
+  }catch(err){const p=panel.querySelector('p.muted');if(p)p.textContent=err.message||'Purchase submission failed.';else panel.insertAdjacentHTML('beforeend','<p class="muted">'+safe(err.message||'Purchase submission failed.')+'</p>');btn.disabled=false;}
+ });
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#uspCourseLogin')){const login=document.querySelector('#loginBtn,#uspLoginButton,[data-auth="login"]');if(login)login.click();else{const u=new URL(location.href);u.searchParams.set('auth','login');location.href=u.toString();}}
+  if(e.target.closest('#uspLoadTikTokLessons'))loadLessons();
+ });
+ document.addEventListener('submit',e=>{if(e.target.id==='uspUniversityUploadForm')uploadLessons(e);});
+ async function initialize(){
+  if(initializing||!$('uspUniversityPage'))return;initializing=true;
+  await showPurchaseState();await loadAdminQueue();initializing=false;
+ }
+ const observer=new MutationObserver(()=>{if($('uspUniversityPage')&&!$('uspUniversityPage').dataset.courseRuntime){$('uspUniversityPage').dataset.courseRuntime='1';initialize();}});
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ if($('uspUniversityPage')){ $('uspUniversityPage').dataset.courseRuntime='1';initialize(); }
+ db.auth.onAuthStateChange(()=>{if($('uspUniversityPage')){showPurchaseState();loadAdminQueue();}});
 })();
 </script>
 </body></html>
