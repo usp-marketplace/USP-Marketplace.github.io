@@ -7,7 +7,7 @@
   const $=id=>document.getElementById(id);
   const events=[
     ['new_message','New messages'],['new_order','New orders'],['order_update','Order updates'],
-    ['payment_approved','Payment approvals'],['deposit_approved','Deposit approvals'],
+    ['payment_submitted','Payment submitted for review'],['payment_approved','Payment approvals'],['payment_rejected','Payment rejections'],['deposit_approved','Deposit approvals'],
     ['withdrawal_approved','Withdrawal updates'],['seller_application_decision','Seller application decisions'],
     ['listing_approved','Listing approvals'],['listing_rejected','Listing rejections'],
     ['dispute_report_update','Dispute and report updates']
@@ -36,7 +36,7 @@
     const prefs=data?.event_preferences||{};
     $('uspNotificationPrefs').replaceChildren();
     events.forEach(([key,label])=>{const row=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.event=key;input.checked=prefs[key]!==false;row.append(input,document.createTextNode(label));$('uspNotificationPrefs').append(row);});
-    if(data?.push_enabled)$('uspPushStatus').textContent='Push subscription is registered for this account.';
+    if(data?.push_enabled)$('uspPushStatus').textContent='This device has a push subscription registered; delivery still depends on the secure server-side push sender being configured.';
   }
   async function savePrefs(){
     const event_preferences=Object.fromEntries(events.map(([key])=>[key,$('uspNotificationPrefs').querySelector('[data-event="'+key+'"]').checked]));
