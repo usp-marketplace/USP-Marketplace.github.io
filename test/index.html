@@ -1412,24 +1412,30 @@ window.uspForceAccountRoute=forceAccountRoute;
   const errorBox=document.getElementById('profilePhoneError');
   if(!countryInput||!phoneInput||!countryHidden||!options||!dialCode)return;
   try{
-   if(window.uspPhoneIti){window.uspPhoneIti.destroy();window.uspPhoneIti=null;}
+   try{if(window.uspPhoneIti){window.uspPhoneIti.destroy();}}catch(err){console.warn('Could not reset phone input enhancement:',err);}
+   window.uspPhoneIti=null;
    phoneInput.disabled=true;
    phoneInput.removeAttribute('readonly');
    phoneInput.style.pointerEvents='auto';
    phoneInput.style.position='relative';
    let phoneIti=null;
    if(window.intlTelInput){
-    phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,showFlags:false,allowDropdown:false,autoPlaceholder:'off',formatAsYouType:false,strictMode:false});
-    const generatedWrapper=phoneInput.closest('.iti');
-    if(generatedWrapper){
-     generatedWrapper.parentNode.insertBefore(phoneInput,generatedWrapper);
-     generatedWrapper.remove();
+    try{
+     phoneIti=window.intlTelInput(phoneInput,{initialCountry:'',nationalMode:true,showFlags:false,allowDropdown:false,autoPlaceholder:'off',formatAsYouType:false,strictMode:false});
+     const generatedWrapper=phoneInput.closest('.iti');
+     if(generatedWrapper){
+      generatedWrapper.parentNode.insertBefore(phoneInput,generatedWrapper);
+      generatedWrapper.remove();
+     }
+     window.uspPhoneIti=phoneIti;
+     window.uspPhoneParserPromise=import('https://esm.sh/libphonenumber-js@1.12.29/max')
+      .then(mod=>{window.uspPhoneParser=mod;return true;})
+      .catch(err=>{console.error('USP universal phone validation library unavailable:',err);return false;});
+     window.uspPhoneUtilsPromise=window.uspPhoneParserPromise;
+    }catch(err){
+     console.warn('Phone enhancement unavailable; keeping the local country picker active:',err);
+     phoneIti=null;window.uspPhoneIti=null;window.uspPhoneUtilsPromise=Promise.resolve(false);
     }
-    window.uspPhoneIti=phoneIti;
-    window.uspPhoneParserPromise=import('https://esm.sh/libphonenumber-js@1.12.29/max')
-     .then(mod=>{window.uspPhoneParser=mod;return true;})
-     .catch(err=>{console.error('USP universal phone validation library unavailable:',err);return false;});
-    window.uspPhoneUtilsPromise=window.uspPhoneParserPromise;
    }else{
     window.uspPhoneIti=null;
     window.uspPhoneUtilsPromise=Promise.resolve(false);
