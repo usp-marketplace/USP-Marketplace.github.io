@@ -3370,7 +3370,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
     const wrap=document.createElement('div');wrap.className='usp-video-wrap';
     const video=document.createElement('video');video.controls=true;video.setAttribute('controlsList','nodownload noremoteplayback');video.disablePictureInPicture=true;video.disableRemotePlayback=true;video.playsInline=true;video.preload='metadata';video.src=lesson.signedUrl;
     video.addEventListener('contextmenu',e=>e.preventDefault());
-    const mark=document.createElement('div');mark.className='usp-video-watermark';mark.textContent='Course from USP MARKETPLACE';
+    const mark=document.createElement('div');mark.className='usp-video-watermark';mark.textContent='A Course by USP Marketplace';
     wrap.append(video,mark);card.append(heading,wrap);panel.append(card);
    });
   }catch(err){panel.textContent=err.message||'Could not load lessons.';}
