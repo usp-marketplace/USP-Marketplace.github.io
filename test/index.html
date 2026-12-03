@@ -3364,9 +3364,10 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
    const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Course access verification failed.');
    panel.replaceChildren();
    if(!payload.lessons?.length){panel.textContent='Your lifetime access is active. Course videos will appear here after the owner uploads the lesson files.';return;}
+   const classLabel=n=>{const v=n%100;if(v>=11&&v<=13)return n+'th Class';switch(n%10){case 1:return n+'st Class';case 2:return n+'nd Class';case 3:return n+'rd Class';default:return n+'th Class';}};
    payload.lessons.forEach(lesson=>{
     const card=document.createElement('article');card.className='usp-lesson';
-    const heading=document.createElement('h3');heading.textContent='Lesson '+lesson.order+': '+lesson.title;
+    const heading=document.createElement('h3');heading.textContent=classLabel(Number(lesson.order))+' — '+lesson.title;
     const wrap=document.createElement('div');wrap.className='usp-video-wrap';
     const video=document.createElement('video');video.controls=true;video.setAttribute('controlsList','nodownload noremoteplayback');video.disablePictureInPicture=true;video.disableRemotePlayback=true;video.playsInline=true;video.preload='metadata';video.src=lesson.signedUrl;
     video.addEventListener('contextmenu',e=>e.preventDefault());
