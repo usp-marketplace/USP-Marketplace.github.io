@@ -785,11 +785,21 @@ body:has(#uspAccountMenu:not(.hidden)){overflow:hidden!important}
 .usp-my-shop-stat strong{font-size:clamp(20px,2.5vw,27px);font-weight:900;line-height:1.2;color:var(--text);overflow-wrap:anywhere}
 @media(max-width:760px){.usp-my-shop-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.usp-my-shop-stat{min-height:115px;padding:16px}}
 </style>
+
+<style>
+#uspUniversityPage .sectionhead{margin-bottom:26px}
+#uspUniversityPage .sectionhead h1{font-size:clamp(28px,4vw,42px);font-weight:850;letter-spacing:-.7px;margin:0 0 10px;color:var(--text)}
+#uspUniversityPage .sectionhead p{max-width:720px;color:var(--muted);font-size:16px;line-height:1.7;margin:0}
+.usp-university-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.usp-university-card{min-height:150px;display:flex;align-items:center;justify-content:center;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);text-align:center}
+.usp-university-card h2{margin:0;color:var(--text);font-size:clamp(19px,2.5vw,25px);font-weight:800}
+@media(max-width:600px){.usp-university-grid{grid-template-columns:1fr;gap:13px}.usp-university-card{min-height:120px}}
+</style>
 </head>
 <body>
 <div style="position:relative;z-index:1000;padding:7px 12px;text-align:center;background:#b91c1c;color:#fff;font:700 12px/1.4 system-ui;letter-spacing:.4px">TEST ENVIRONMENT — isolated test database; this is not the live production account system.</div>
 <header class="topbar"><div class="wrap nav">
-<button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
+<button class="menu" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
 <a class="brand" href="#" aria-label="USP Marketplace home"><img src="/usp-logo.svg" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
 <a class="usp-seller-header" id="uspSellerHeaderButton" href="#join">＋ Become a Seller</a>
 
@@ -2386,6 +2396,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  // Clear any inherited hidden state from their original dashboard containers.
  [profileCard,listingCard,myListCard,approval].forEach(card=>{if(card){card.classList.remove('hidden');card.removeAttribute('hidden');}});
  const pages={
+  university:['uspUniversityPage'],
   wallet:['uspWalletPage'],
   messages:['uspMessagesPage'],
   orders:['uspReceivedOrdersPage'],
@@ -2421,6 +2432,19 @@ window.uspForceAccountRoute=forceAccountRoute;
   return true;
  }
  function show(page,writeUrl){
+  if(page==='university'){
+   let universityPage=$('uspUniversityPage');
+   if(!universityPage){
+    universityPage=document.createElement('section');universityPage.id='uspUniversityPage';universityPage.className='wrap section';
+    universityPage.innerHTML='<div class="sectionhead"><h1>All paid courses are here.</h1><p>Explore our professional courses, designed to help you build practical skills and grow your digital expertise.</p></div><div class="usp-university-grid"><article class="usp-university-card"><h2>TikTok Course</h2></article><article class="usp-university-card"><h2>YouTube Course</h2></article><article class="usp-university-card"><h2>Facebook Course</h2></article><article class="usp-university-card"><h2>Copyright Work</h2></article></div>';
+    main.append(universityPage);
+   }
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==universityPage));
+   universityPage.classList.remove('hidden');universityPage.removeAttribute('hidden');universityPage.style.setProperty('display','block','important');
+   document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
+   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','university');history.pushState({uspPage:'university'},'',u);}
+   document.title='USP Marketplace · University · TEST';window.scrollTo({top:0,behavior:'instant'});return true;
+  }
   // Security has one renderer: this central SPA router. Keep direct URLs,
   // button clicks and browser history on this exact path.
   if(page==='security'){
@@ -3256,4 +3280,24 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/test/usp-your-orders.js?v=2"></script>
 <script src="/test/usp-wallet-network-display.js?v=2"></script>
 <script src="/test/usp-my-shop.js?v=5"></script>
+
+<script>
+(function(){
+ const menuId='uspAccountMenu';
+ function ensureUniversityItem(){
+  const topbar=document.querySelector('.topbar');if(!topbar)return;
+  let menu=document.getElementById(menuId);
+  if(!menu){menu=document.createElement('div');menu.id=menuId;menu.className='hidden';menu.innerHTML='<div class="usp-menu-section-title">EXPLORE USP</div>';topbar.append(menu);}
+  if(!menu.querySelector('[data-page="university"]')){const item=document.createElement('button');item.type='button';item.dataset.page='university';item.innerHTML='<span class="usp-account-icon">🎓</span><span class="usp-account-label">University</span><span class="usp-account-arrow">›</span>';const first=menu.querySelector('[data-page]');if(first)first.insertAdjacentElement('beforebegin',item);else menu.append(item);}
+ }
+ document.addEventListener('click',function(e){
+  const hamburger=e.target.closest('#uspHamburger');
+  if(hamburger){ensureUniversityItem();const menu=document.getElementById(menuId);menu?.classList.toggle('hidden');e.preventDefault();e.stopImmediatePropagation();return;}
+  const university=e.target.closest('#uspAccountMenu [data-page="university"]');
+  if(university){e.preventDefault();e.stopImmediatePropagation();document.getElementById(menuId)?.classList.add('hidden');if(typeof window.uspNavigate==='function')window.uspNavigate('university');else{const u=new URL(location.href);u.searchParams.set('page','university');location.href=u.toString();}}
+ },true);
+ const observer=new MutationObserver(ensureUniversityItem);observer.observe(document.documentElement,{childList:true,subtree:true});
+ ensureUniversityItem();
+})();
+</script>
 </body></html>
