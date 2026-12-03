@@ -281,8 +281,8 @@
       if (page === 'logout') return;
       // Security navigation belongs exclusively to the central SPA router.
       if (page === 'security') return;
-      // Seller routing is owned by usp-navigation-repair.js. Do not swallow this click.
-      if (page === 'sellerapply') return;
+      // Dedicated handlers own these routes. Do not swallow their menu clicks.
+      if (page === 'sellerapply' || page === 'my-shop') return;
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       $('uspAccountMenu')?.classList.add('hidden');
       if (page === 'marketplace') { window.uspNavigate?.('marketplace'); return; }
