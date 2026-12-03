@@ -3597,7 +3597,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   try{
    if(window.uspGuestDemoActive){panel.innerHTML='';panel.style.display='none';$('uspTikTokActivation')?.classList.remove('hidden');return;}
    const user=await current();
-   if(!user){panel.innerHTML='<p>Please log in to purchase this course and receive lifetime access.</p><button class="btn" type="button" id="uspCourseLogin">Login to Continue</button>';return;}
+   if(!user){panel.innerHTML='';panel.style.display='none';$('uspTikTokActivation')?.classList.remove('hidden');return;}
    const {data:purchase,error}=await db.from('usp_university_purchases').select('id,status,created_at').eq('buyer_id',user.id).eq('course_slug','tiktok-course').order('created_at',{ascending:false}).limit(1).maybeSingle();
    if(error)throw error;
    if(purchase?.status==='approved'){panel.innerHTML='<p><strong>✓ Lifetime access approved for this account.</strong></p><button class="btn" type="button" id="uspLoadTikTokLessons">Open My Course</button>';return;}
@@ -3731,7 +3731,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  });
  document.addEventListener('click',e=>{
   if(e.target.closest('#uspCoursePaymentStart')){const step=$('uspCoursePaymentStep');if(step){step.classList.remove('hidden');step.scrollIntoView({behavior:'smooth',block:'center'});}}
-  if(e.target.closest('#uspCourseLogin')){const login=document.querySelector('[data-auth="login"]');if(login)login.click();else{const u=new URL(location.href);u.searchParams.set('auth','login');location.href=u.toString();}}
+
   if(e.target.closest('#uspLoadTikTokLessons'))loadLessons();
  });
  document.addEventListener('submit',e=>{if(e.target.id==='uspUniversityUploadForm')uploadLessons(e);});
