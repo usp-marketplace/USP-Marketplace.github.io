@@ -5,11 +5,18 @@
  const cfg=window.USP_SUPABASE_CONFIG;
  const db=cfg?.url&&cfg?.anonKey&&window.supabase?window.supabase.createClient(cfg.url,cfg.anonKey):null;
  const subcats={
-  'AI TOOL':['AI Chatbot','AI Automation','AI Writing','AI Image'],
-  'AI VIDEOS':['AI Video','AI Avatar','AI Ads','AI Shorts'],
-  'IMAGE EDITING TOOL':['Logo Design','Photo Editing','Thumbnails','Banners'],
-  'VIDEO EDITING TOOL':['Video Editing','Shorts / Reels','Thumbnails','Color Grading'],
-  'YOUTUBE':['Channel Growth','Video SEO','Monetization Help','Channel Setup']
+  'AI TOOL':['Google Flow AI','Poe AI','OpenAI','Gemini','ChatGPT','Claude','Muse AI','Anti Gravity','Grok AI','DeepSeek','Microsoft Copilot','Perplexity AI','Midjourney','Runway','Sora','Character AI','Suno','NotebookLM','Meta AI','Something Else'],
+  'AI VIDEOS':[],
+  'FACEBOOK':['Facebook ID','Facebook Page','Facebook Criteria Page','Facebook Services','Facebook Monetize Account','Facebook Monetize ID'],
+  'IMAGE EDITING TOOL':['Canva','Adobe Photoshop','Adobe Lightroom','Picsart','Snapseed','GIMP','Photopea','Pixelmator Pro','Affinity Photo','Fotor','Pixlr','PhotoRoom','BeFunky','CorelDRAW','Paint.NET','Luminar Neo','Capture One','VSCO','Adobe Express','Something Else'],
+  'INSTAGRAM':['Instagram Account','Instagram Services','Instagram Monetize Account'],
+  'PANEL':['SMM Panel','Something Else'],
+  'TIKTOK':['TikTok Account','TikTok Monetize Account','TikTok Fresh UK/USA Account','TikTok Services'],
+  'X (TWITTER)':['X Account','X Monetize Account','X Services'],
+  'VIDEO EDITING TOOL':['CapCut','KineMaster','Filmora','VN Editor','InShot','DaVinci Resolve','Adobe Premiere Pro','Final Cut Pro','PowerDirector','LumaFusion'],
+  'VOICE GENERATION TOOL':['ElevenLabs','Murf AI','Speechify Studio','WellSaid Labs','Fliki','PlayHT','TTSMaker','Fish Audio','Hume Octave','NaturalReader'],
+  'VPN TOOLS':['Surfshark','NordVPN','Proton VPN','ExpressVPN','CyberGhost','Private Internet Access','IPVanish','Windscribe','Mullvad VPN','PrivadoVPN'],
+  'YOUTUBE':['YouTube Channel','YouTube Monetize Channel','YouTube Services']
  };
  const norm=v=>String(v||'').trim().toUpperCase().replace(/TWEETER/g,'TWITTER').replace(/PANNEL/g,'PANEL');
  let pending=null, activeSub='';
