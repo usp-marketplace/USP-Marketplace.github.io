@@ -40,11 +40,15 @@
     details.append(title,value,copy);target.append(qr,details,warning);return true;
   }
   function init(){
-    const select=document.getElementById(selectId);
-    if(select&&!select.dataset.uspDepositAddressBound){select.dataset.uspDepositAddressBound='1';select.addEventListener('change',render);}
-    render();
+    const select=document.getElementById(selectId),target=document.getElementById(cardId);
+    if(!select||!target)return;
+    if(!select.dataset.uspDepositAddressBound){select.dataset.uspDepositAddressBound='1';select.addEventListener('change',render);}
+    if(target.dataset.uspRenderedNetwork!==String(select.value||'').trim().toUpperCase())render();
   }
-  init();document.addEventListener('DOMContentLoaded',init);
-  new MutationObserver(init).observe(document.documentElement,{childList:true,subtree:true});
+  // The wallet markup is already present when this footer script runs. Do not
+  // observe the entire document: render() mutates the address card, which used
+  // to retrigger init() and create an endless MutationObserver/render loop.
+  init();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   window.uspRenderDepositNetworkAddress=render;
 })();
