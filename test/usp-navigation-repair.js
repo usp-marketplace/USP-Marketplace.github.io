@@ -40,6 +40,16 @@
   if(title)title.textContent=cat;
   if(subtitle)subtitle.textContent='Browse approved '+cat+' services on USP Marketplace.';
   const sourceCards=()=>Array.from(sourceGrid.querySelectorAll('[data-live-service="true"]'));
+  // The catalogue query is asynchronous. Do not show a false empty state before it completes.
+  if(!window.uspPublicServicesLoaded){
+   if(opts){opts.replaceChildren();const loading=document.createElement('p');loading.className='muted';loading.textContent='Loading sub-categories…';opts.append(loading);}
+   grid.replaceChildren();const loading=document.createElement('div');loading.className='muted';loading.style.cssText='grid-column:1/-1;padding:28px;text-align:center';loading.textContent='Loading approved services…';grid.append(loading);
+   const count=$('uspCategoryResultCount');if(count)count.textContent='Loading services…';
+   hideMarketplace();page.classList.remove('hidden');page.removeAttribute('hidden');page.style.setProperty('display','block','important');
+   if(write)setRoute('category',cat);
+   document.title='USP Marketplace · '+cat;window.scrollTo(0,0);
+   return;
+  }
   const categoryCards=()=>sourceCards().filter(card=>{
    const sourceCategory=norm(card.dataset.category||card.querySelector('[data-category]')?.dataset.category||'');
    return sourceCategory===cat;
@@ -100,6 +110,7 @@
   render();if(write)setRoute('category',cat);
   document.title='USP Marketplace · '+cat;window.scrollTo(0,0);
  }
+ window.uspRenderCategoryRoute=categoryRoute;
  function loginPrompt(message){
   const overlay=$('authOverlay');if(overlay)overlay.classList.remove('hidden');
   $('loginTab')?.click();
