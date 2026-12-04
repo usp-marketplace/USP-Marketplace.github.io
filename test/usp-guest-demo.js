@@ -140,28 +140,31 @@ async function nicheMasterPrompts(){
 }
 function render(p){if(p==='help')return helpFAQ();if(p==='niche-master-prompts'||p==='prompts')return nicheMasterPrompts();if(p==='dashboard')return dashboard();if(p==='categories')return guestCategories();if(p==='wallet'||p==='withdraw')return wallet(p==='withdraw');if(p==='orders')return orderPage(false);if(p==='your-orders')return orderPage(true);if(p==='messages')return messages();if(p==='my-shop')return shop();if(p==='listing')return listing();if(p==='profile')return profile();if(p==='security')return generic('Security','Guest security preview. No account authentication or security settings are accessed.','<div class="step"><h3>Security overview</h3><p>Google Authenticator, password changes and session controls are account-bound features. This public preview displays no private security data and makes no changes.</p><p class="muted">No login is available anywhere on the Test website during this phase.</p></div>');if(p==='changepassword')return generic('Change Password','Guest preview only.','<div class="step"><p>Password changes are unavailable in guest preview. No account is checked or modified.</p></div>');if(['about','terms','privacy','contact'].includes(p))return generic(({about:'About USP Marketplace',terms:'Terms & Conditions',privacy:'Privacy Policy',contact:'Contact USP'}[p]),'Public information page preview.','<div class="step"><p>This information page is available in Guest Demo Mode. No account sign-in is required.</p></div>');if(['sellerapply','selleridentity'].includes(p))return generic('Become a Service Provider','Seller application preview.','<div class="step"><h3>Application checklist</h3><p>Shop details · Identity verification · Admin review</p><p>Identity uploads and submission are disabled in guest mode.</p>'+act('Preview application','Application preview only')+'</div>');if(['support','help'].includes(p))return generic('USP Support','Support page preview.','<div class="step"><h3>How can we help?</h3><p>No ticket is submitted in guest mode.</p>'+act('Create demo support ticket','No ticket was created.')+'</div>');if(['admin','adminreports','adminwallet'].includes(p))return generic('Admin Preview','Restricted demo area.','<div class="step"><p>Admin approvals, payment reviews and private records require an authorized admin account. No admin data is displayed.</p></div>');return dashboard()}
 const guestMenuItems=[
- ['EXPLORE USP','Dashboard','dashboard'],
- ['EXPLORE USP','Marketplace','marketplace'],
- ['EXPLORE USP','University','university'],
- ['EXPLORE USP','Niche Master Prompts','niche-master-prompts'],
- ['EXPLORE USP','My Shop','my-shop'],
- ['EXPLORE USP','Your Order','your-orders'],
- ['EXPLORE USP','Receive Order','orders'],
- ['EXPLORE USP','Profile','profile'],
- ['EXPLORE USP','Become a Seller','sellerapply'],
- ['EXPLORE USP','My Wallet','wallet'],
- ['EXPLORE USP','Message','messages'],
- ['EXPLORE USP','New Listing','listing'],
- ['EXPLORE USP','Admin Preview','admin'],
- ['EXPLORE USP','Panel','panel'],
- ['EXPLORE USP','Security','security'],
- ['EXPLORE USP','Support','support'],
- ['EXPLORE USP','Help & FAQ','help'],
- ['EXPLORE USP','About USP','about'],
- ['EXPLORE USP','Terms & Conditions','terms'],
- ['EXPLORE USP','Privacy Policy','privacy'],
- ['EXPLORE USP','Contact','contact']
+ ['EXPLORE USP','Dashboard','dashboard','dashboard'],['EXPLORE USP','Marketplace','marketplace','store'],['EXPLORE USP','University','university','book'],['EXPLORE USP','Niche Master Prompts','niche-master-prompts','lightbulb'],['EXPLORE USP','My Shop','my-shop','shop'],['EXPLORE USP','Your Order','your-orders','shopping-bag'],['EXPLORE USP','Receive Order','orders','package'],['EXPLORE USP','Profile','profile','user'],['EXPLORE USP','Become a Seller','sellerapply','badge'],['EXPLORE USP','My Wallet','wallet','wallet'],['EXPLORE USP','Message','messages','message'],['EXPLORE USP','New Listing','listing','plus-square'],['EXPLORE USP','Admin Preview','admin','shield'],['EXPLORE USP','Panel','panel','panels'],['EXPLORE USP','Security','security','lock'],['EXPLORE USP','Support','support','life-buoy'],['EXPLORE USP','Help & FAQ','help','help-circle'],['EXPLORE USP','About USP','about','info'],['EXPLORE USP','Terms & Conditions','terms','file-text'],['EXPLORE USP','Privacy Policy','privacy','file-check'],['EXPLORE USP','Contact','contact','mail']
 ];
+const guestMenuIconSvg={
+ dashboard:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+ store:'<path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
+ book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 5.5V22M8 7h8M8 11h8"/>',
+ lightbulb:'<path d="M9 18h6M10 22h4"/><path d="M8.2 14.5A7 7 0 1 1 15.8 14.5c-.9.7-1.3 1.6-1.3 2.5h-5c0-.9-.4-1.8-1.3-2.5Z"/><path d="M12 2v1M4.9 4.9l.7.7M2 12h1M20.3 5.6l-.7.7M21 12h1"/>',
+ shop:'<path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/><path d="M3 9c0 2 3 3 4.5 0C9 12 12 12 12 9c0 3 3 3 4.5 0C18 12 21 11 21 9"/>',
+ 'shopping-bag':'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+ package:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ badge:'<circle cx="12" cy="9" r="6"/><path d="m8 14-1 8 5-3 5 3-1-8"/><path d="m9.5 9 1.7 1.7 3.5-3.5"/>',
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8h18M16 14h5"/><circle cx="16" cy="14" r=".7"/>',
+ message:'<path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.4A8.3 8.3 0 0 1 3 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5Z"/><path d="M8 12h8M8 8.5h5"/>',
+ 'plus-square':'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',
+ shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+ panels:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+ 'life-buoy':'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m5.6 5.6 4.3 4.3m4.2 4.2 4.3 4.3m0-12.8-4.3 4.3m-4.2 4.2-4.3 4.3"/>',
+ 'help-circle':'<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.4 1.6c-1.2 1.1-2 1.4-2 3M12 17.5h.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
+ 'file-text':'<path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8M8 17h8"/>',
+ 'file-check':'<path d="M6 3h8l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 14l2 2 5-5"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>'
+};
 function guestCategories(){
  const names=['AI TOOL','AI VIDEOS','FACEBOOK','IMAGE EDITING TOOL','INSTAGRAM','PANEL','TIKTOK','SOMETHING ELSE','X (TWITTER)','VIDEO EDITING TOOL','VOICE GENERATION TOOL','VPN TOOLS','YOUTUBE'];
  show('All Categories','Browse all 13 marketplace categories. Existing approved sub-category mappings remain unchanged.','<div class="categories" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">'+names.map(n=>'<button type="button" class="step" style="text-align:left;cursor:pointer" data-demo-category="'+esc(n)+'"><strong>'+esc(n)+'</strong><p class="muted">Browse category services →</p></button>').join('')+'</div>');
@@ -172,10 +175,10 @@ function guestMenuBuild(){
  if(toggle){const fresh=toggle.cloneNode(true);toggle.replaceWith(fresh);toggle=fresh;toggle.classList.remove('hidden');fresh.removeAttribute('hidden');fresh.setAttribute('aria-label','Open full guest menu');fresh.setAttribute('aria-controls','uspAccountMenu');fresh.setAttribute('aria-expanded','false');fresh.style.setProperty('display','inline-flex','important');fresh.style.setProperty('visibility','visible','important');}
  const menu=document.createElement('nav');menu.id='uspAccountMenu';menu.setAttribute('aria-label','All USP pages');menu.setAttribute('aria-hidden','true');
  menu.style.cssText='display:none;position:fixed!important;top:76px!important;left:12px!important;right:auto!important;z-index:2147483000!important;width:min(360px,calc(100vw - 24px))!important;max-height:calc(100vh - 96px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding:12px!important;background:var(--surface,#fff)!important;color:var(--text,#111)!important;border:1px solid var(--line,#ddd)!important;border-radius:16px!important;box-shadow:0 18px 60px rgba(0,0,0,.32)!important;pointer-events:auto!important';
- const css=document.createElement('style');css.id='uspGuestFullMenuCss';css.textContent='#uspAccountMenu .usp-menu-section-title{padding:10px 11px 4px;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.08em}#uspAccountMenu [data-guest-page]{display:block!important;width:100%!important;min-height:42px;text-align:left;margin:3px 0;padding:12px!important;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:700;font-size:14px;cursor:pointer}#uspAccountMenu [data-guest-page]:hover,#uspAccountMenu [data-guest-page]:focus-visible{background:var(--surface2)}#uspHamburger{display:inline-flex!important;visibility:visible!important}';
+ const css=document.createElement('style');css.id='uspGuestFullMenuCss';css.textContent='#uspAccountMenu .usp-menu-section-title{padding:10px 11px 4px;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:.08em}#uspAccountMenu [data-guest-page]{display:flex!important;align-items:center!important;gap:12px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:46px;text-align:left;margin:3px 0;padding:10px 12px!important;border:0;border-radius:10px;background:transparent;color:var(--text);font-weight:850!important;font-size:15px!important;line-height:1.3;white-space:normal!important;overflow-wrap:anywhere;cursor:pointer}#uspAccountMenu .usp-guest-menu-icon{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;color:var(--blue)}#uspAccountMenu .usp-guest-menu-icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#uspAccountMenu .usp-guest-menu-label{display:block;min-width:0;flex:1;font-weight:850!important}#uspAccountMenu [data-guest-page]:hover,#uspAccountMenu [data-guest-page]:focus-visible{background:var(--surface2)}#uspHamburger{display:inline-flex!important;visibility:visible!important}@media(max-width:520px){#uspAccountMenu [data-guest-page]{gap:10px!important;padding:9px 10px!important;font-size:14.5px!important;min-height:44px}#uspAccountMenu .usp-guest-menu-icon{flex-basis:22px;width:22px;height:22px}#uspAccountMenu .usp-guest-menu-icon svg{width:20px;height:20px}}';
  if(!$('uspGuestFullMenuCss'))document.head.append(css);
  const heading=document.createElement('div');heading.className='usp-menu-section-title';heading.textContent='EXPLORE USP';menu.append(heading);
- guestMenuItems.forEach(([,label,page],index)=>{if(index===13){const separator=document.createElement('div');separator.setAttribute('aria-hidden','true');separator.style.cssText='height:1px;background:var(--line,#d1d5db);margin:10px 4px';menu.append(separator);}const b=document.createElement('button');b.type='button';b.dataset.guestPage=page;if(page==='panel')b.dataset.uspPaidPanelMenu='true';b.textContent=label;menu.append(b);});
+ guestMenuItems.forEach(([,label,page,icon],index)=>{if(index===13){const separator=document.createElement('div');separator.setAttribute('aria-hidden','true');separator.style.cssText='height:1px;background:var(--line,#d1d5db);margin:10px 4px';menu.append(separator);}const b=document.createElement('button');b.type='button';b.dataset.guestPage=page;if(page==='panel')b.dataset.uspPaidPanelMenu='true';b.innerHTML='<span class="usp-guest-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true">'+(guestMenuIconSvg[icon]||guestMenuIconSvg.info)+'</svg></span><span class="usp-guest-menu-label"></span>';b.querySelector('.usp-guest-menu-label').textContent=label;menu.append(b);});
  // Public navigation has no guest-preview or sign-in footer.
  document.body.append(menu);
  const open=()=>{menu.style.setProperty('display','block','important');menu.setAttribute('aria-hidden','false');toggle?.setAttribute('aria-expanded','true');toggle?.setAttribute('aria-label','Close full guest menu');};
