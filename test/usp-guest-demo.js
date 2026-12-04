@@ -5,6 +5,33 @@ const orders=[['USP-DEMO-1042','AI Video Editing Service','In Progress','25.00']
 const chats=[['Creative Studio','Seller','Your sample video edit is ready for review.','10:42 AM',true],['USP Support Demo','Support','Welcome to the USP guest preview.','Yesterday',false],['Video Creator','Buyer','Thanks, I received the sample.','Monday',false]];
 let filter='all',toastTimer;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const categoryLabelAliases={'IMAGE EDITING':'IMAGE EDITING TOOL','VIDEO EDITING':'VIDEO EDITING TOOL','VOICE GEN':'VOICE GENERATION TOOL','VPN':'VPN TOOLS','X':'X (TWITTER)'};
+function normalizeCategoryLabels(scope=document){
+ const selector='#categoryGrid .category,#uspCategoryFilters .usp-filter-category,#serviceCategory option,#uspCategoryMenu a,#uspCategoryMenu button,.usp-category-menu a,.usp-category-menu button,[data-category-label],[data-category-name]';
+ scope.querySelectorAll?.(selector).forEach(el=>{
+  const raw=String(el.dataset.filter||el.dataset.catFilter||el.dataset.category||el.dataset.categoryName||'').trim().toUpperCase();
+  const canonical=categoryLabelAliases[raw];
+  if(canonical){
+   if(el.hasAttribute('data-filter'))el.dataset.filter=canonical;
+   if(el.hasAttribute('data-cat-filter'))el.dataset.catFilter=canonical;
+   if(el.hasAttribute('data-category'))el.dataset.category=canonical;
+   if(el.hasAttribute('data-category-name'))el.dataset.categoryName=canonical;
+   if(el.matches('a.category')&&el.href){try{const u=new URL(el.href,location.href);u.searchParams.set('category',canonical);el.href=u.toString();}catch(_){}}
+  }
+  if(el.matches('option')){
+   const label=categoryLabelAliases[el.textContent.trim().toUpperCase()];
+   if(label){el.textContent=label;el.value=label;}
+  }else{
+   const labelNode=el.querySelector('strong,.usp-filter-category-label,.usp-guest-menu-label,[data-category-label]')||(el.matches('[data-category-label]')?el:null);
+   if(labelNode){const label=categoryLabelAliases[labelNode.textContent.trim().toUpperCase()];if(label)labelNode.textContent=label;}
+  }
+ });
+}
+normalizeCategoryLabels();
+if(document.body&&!window.uspCategoryLabelObserver){
+ window.uspCategoryLabelObserver=new MutationObserver(()=>normalizeCategoryLabels());
+ window.uspCategoryLabelObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
 const main=()=>document.querySelector('main')||document.body;
 function hideAuthUi(){
  // Public Test pages expose no login dialog or login entry point.
