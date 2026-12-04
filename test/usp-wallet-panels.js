@@ -1,42 +1,39 @@
-/* USP Test-only wallet form accordion: Deposit and Cash Out are mutually exclusive. */
+/* USP Test-only wallet accordion: Deposit, Cash Out and both histories are mutually exclusive. */
 (()=>{'use strict';
- const page=document.getElementById('uspWalletPage');
- const cashForm=document.getElementById('uspCashoutForm');
- const depositForm=document.getElementById('uspDepositForm');
- if(!page||!cashForm||!depositForm)return;
- const cashPanel=cashForm.closest('.step'),depositPanel=depositForm.closest('.step');
- if(!cashPanel||!depositPanel)return;
- if(page.dataset.uspWalletPanelsReady==='1')return;
+ const page=document.getElementById('uspWalletPage'),cashForm=document.getElementById('uspCashoutForm'),depositForm=document.getElementById('uspDepositForm');
+ if(!page||!cashForm||!depositForm||page.dataset.uspWalletPanelsReady==='1')return;
+ const cashPanel=cashForm.closest('.step'),depositPanel=depositForm.closest('.step');if(!cashPanel||!depositPanel)return;
  page.dataset.uspWalletPanelsReady='1';
- const controls=document.createElement('div');
- controls.id='uspWalletFormToggles';
- controls.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px';
- const makeButton=(id,label)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.setAttribute('aria-expanded','false');b.style.cssText='flex:1 1 150px;min-height:46px;padding:12px 18px;border:1px solid #38bdf8;border-radius:12px;background:#0b1f3a;color:#7dd3fc;font-weight:800;cursor:pointer';return b;};
- const depositButton=makeButton('uspWalletDepositToggle','Deposit');
- const cashButton=makeButton('uspWalletCashoutToggle','Cash Out');
+ const historySection=document.getElementById('uspDepositHistoryToggle')?.closest('.step');
+ const depositHistoryButton=document.getElementById('uspDepositHistoryToggle'),withdrawHistoryButton=document.getElementById('uspWithdrawHistoryToggle');
+ const depositHistoryPanel=document.getElementById('uspDepositHistoryPanel'),withdrawHistoryPanel=document.getElementById('uspWithdrawHistoryPanel');
+ const controls=document.createElement('div');controls.id='uspWalletFormToggles';
+ controls.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px';
+ const makeButton=(id,label)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.setAttribute('aria-expanded','false');b.style.cssText='min-width:0;min-height:46px;padding:12px 14px;border:1px solid #38bdf8;border-radius:12px;background:#0b1f3a;color:#7dd3fc;font-weight:800;cursor:pointer';return b;};
+ const depositButton=makeButton('uspWalletDepositToggle','Deposit'),cashButton=makeButton('uspWalletCashoutToggle','Cash Out');
  controls.append(depositButton,cashButton);
+ [depositHistoryButton,withdrawHistoryButton].forEach(button=>{if(button){button.style.cssText='min-width:0;min-height:46px;padding:12px 14px;border:1px solid #38bdf8;border-radius:12px;background:#0b1f3a;color:#7dd3fc;font-weight:800;cursor:pointer';controls.append(button);}});
  page.insertBefore(controls,page.firstChild);
  let open='';
- const paint=next=>{
-  open=open===next?'':next;
-  depositPanel.classList.toggle('hidden',open!=='deposit');
-  cashPanel.classList.toggle('hidden',open!=='cashout');
-  depositPanel.style.display=open==='deposit'?'block':'none';
-  cashPanel.style.display=open==='cashout'?'block':'none';
-  depositButton.setAttribute('aria-expanded',String(open==='deposit'));
-  cashButton.setAttribute('aria-expanded',String(open==='cashout'));
-  depositButton.style.background=open==='deposit'?'#38bdf8':'#0b1f3a';
-  depositButton.style.color=open==='deposit'?'#082f49':'#7dd3fc';
-  cashButton.style.background=open==='cashout'?'#38bdf8':'#0b1f3a';
-  cashButton.style.color=open==='cashout'?'#082f49':'#7dd3fc';
+ const setOpen=next=>{
+  open=next||'';const dep=open==='deposit',cash=open==='cashout',depHistory=open==='depositHistory',withHistory=open==='withdrawHistory';
+  depositPanel.classList.toggle('hidden',!dep);depositPanel.style.display=dep?'block':'none';
+  cashPanel.classList.toggle('hidden',!cash);cashPanel.style.display=cash?'block':'none';
+  if(historySection){historySection.classList.toggle('hidden',!(depHistory||withHistory));historySection.style.display=(depHistory||withHistory)?'block':'none';}
+  if(depositHistoryPanel)depositHistoryPanel.classList.toggle('hidden',!depHistory);
+  if(withdrawHistoryPanel)withdrawHistoryPanel.classList.toggle('hidden',!withHistory);
+  [[depositButton,dep],[cashButton,cash],[depositHistoryButton,depHistory],[withdrawHistoryButton,withHistory]].forEach(([button,active])=>{
+   if(!button)return;button.setAttribute('aria-expanded',String(active));
+   if(button===depositHistoryButton)button.textContent=(active?'− ':'＋ ')+'Deposit History';
+   if(button===withdrawHistoryButton)button.textContent=(active?'− ':'＋ ')+'Withdraw History';
+   button.style.background=active?'#38bdf8':'#0b1f3a';button.style.color=active?'#082f49':'#7dd3fc';
+  });
+  page.dataset.uspWalletOpenSection=open;
  };
- depositButton.addEventListener('click',()=>paint('deposit'));
- cashButton.addEventListener('click',()=>paint('cashout'));
- const applyRoute=()=>{
-  const params=new URL(location.href).searchParams;
-  if(params.get('page')==='withdraw')paint('cashout');
-  else if(params.get('page')==='wallet')paint('');
- };
+ const toggle=section=>setOpen(open===section?'':section);
+ depositButton.addEventListener('click',()=>toggle('deposit'));cashButton.addEventListener('click',()=>toggle('cashout'));
+ window.uspSetWalletAccordion=setOpen;
+ const applyRoute=()=>{const route=new URL(location.href).searchParams.get('page');if(route==='withdraw')setOpen('cashout');else if(route==='wallet')setOpen('');};
  window.addEventListener('popstate',applyRoute);
- paint(new URL(location.href).searchParams.get('page')==='withdraw'?'cashout':'');
+ setOpen(new URL(location.href).searchParams.get('page')==='withdraw'?'cashout':(page.dataset.uspWalletRequestedSection||''));
 })();
