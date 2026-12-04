@@ -1,68 +1,87 @@
 #!/usr/bin/env python3
-"""Replace only the 174 standalone prompt credit headings in the Test JSON.
+"""Add the USP credit heading to only the 970 Prompt Book prompt texts.
 
-The file is intentionally edited in small Git commits to avoid sending its
-4.8 MB contents through the GitHub Contents API.
+The 1,144-record JSON is rewritten in small Git commits so its large blob is
+not sent through the GitHub Contents API. The 174 already-credited MASTER
+PROMPT texts and all metadata are checked and preserved.
 """
-# Batched rewrite is run by the Test-only Pages workflow.
-# Re-run after synchronizing main to avoid stale-checkout push rejection.
+import copy
 import json
 import subprocess
 from pathlib import Path
 
 TARGET = Path("test/niche-prompts-full.json")
-OLD = b"# UMMI Chaudhary\\n"
-NEW = b"# Powered by USP Marketplace\\n"
+HEADING = "# Powered by USP Marketplace"
 BATCH_SIZE = 25
+EXPECTED_TOTAL = 1144
+EXPECTED_EXISTING = 174
+EXPECTED_TO_ADD = 970
 
 
 def git(*args):
     subprocess.run(["git", *args], check=True)
 
 
+def encode(data):
+    return (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+
+
 def main():
-    original = TARGET.read_bytes()
-    expected_count = original.count(OLD)
-    if expected_count != 174:
-        raise SystemExit(f"Expected 174 prompt credit headings; found {expected_count}")
+    original_bytes = TARGET.read_bytes()
+    original = json.loads(original_bytes.decode("utf-8"))
+    prompts = original.get("prompts")
+    if not isinstance(prompts, list) or len(prompts) != EXPECTED_TOTAL:
+        raise SystemExit(f"Expected exactly {EXPECTED_TOTAL} prompt records")
 
-    expected = original.replace(OLD, NEW)
-    working = original
-    batches = (expected_count + BATCH_SIZE - 1) // BATCH_SIZE
+    existing = []
+    missing = []
+    for index, item in enumerate(prompts):
+        if not isinstance(item, dict) or not isinstance(item.get("prompt"), str):
+            raise SystemExit(f"Invalid prompt record at index {index}")
+        if item["prompt"].startswith(HEADING + "\n"):
+            existing.append(index)
+        else:
+            missing.append(index)
 
-    for batch_number in range(1, batches + 1):
-        count = min(BATCH_SIZE, working.count(OLD))
-        if count <= 0:
-            break
-        working = working.replace(OLD, NEW, count)
-        TARGET.write_bytes(working)
+    if len(existing) != EXPECTED_EXISTING:
+        raise SystemExit(f"Expected {EXPECTED_EXISTING} already-credited MASTER PROMPTs; found {len(existing)}")
+    if len(missing) != EXPECTED_TO_ADD:
+        raise SystemExit(f"Expected {EXPECTED_TO_ADD} uncredited Prompt Book prompts; found {len(missing)}")
+
+    expected = copy.deepcopy(original)
+    for index in missing:
+        expected["prompts"][index]["prompt"] = HEADING + "\n" + expected["prompts"][index]["prompt"]
+
+    # The 20 Unexpected Luxury Life topics live in a separate file and are
+    # intentionally never opened or modified by this script.
+    working = copy.deepcopy(original)
+    batches = (len(missing) + BATCH_SIZE - 1) // BATCH_SIZE
+    for batch_number in range(batches):
+        batch = missing[batch_number * BATCH_SIZE:(batch_number + 1) * BATCH_SIZE]
+        for index in batch:
+            working["prompts"][index]["prompt"] = HEADING + "\n" + working["prompts"][index]["prompt"]
+        TARGET.write_bytes(encode(working))
         git("add", str(TARGET))
-        git("commit", "-m", f"Replace prompt credit headings batch {batch_number}/{batches} ({count})")
+        git("commit", "-m", f"Add USP credit to Prompt Book batch {batch_number + 1}/{batches} ({len(batch)})")
 
-    if working != expected:
-        raise SystemExit("Final bytes differ from the exact expected heading-only replacement")
-
-    parsed = json.loads(working.decode("utf-8"))
-    prompts = parsed.get("prompts")
-    if not isinstance(prompts, list) or len(prompts) != 1144:
-        raise SystemExit("Prompt count changed or JSON structure is invalid")
-
-    replaced_prompts = sum(
-        isinstance(item, dict)
-        and isinstance(item.get("prompt"), str)
-        and item["prompt"].startswith("# Powered by USP Marketplace\n")
-        for item in prompts
+    final_bytes = TARGET.read_bytes()
+    final = json.loads(final_bytes.decode("utf-8"))
+    if final != expected:
+        raise SystemExit("Final JSON differs beyond the 970 requested prompt-text prefixes")
+    if final.get("meta") != original.get("meta"):
+        raise SystemExit("Prompt metadata changed")
+    if len(final.get("prompts", [])) != EXPECTED_TOTAL:
+        raise SystemExit("Prompt count changed")
+    credited = sum(
+        item["prompt"].startswith(HEADING + "\n")
+        for item in final["prompts"]
     )
-    if replaced_prompts != 174:
-        raise SystemExit(f"Expected 174 replaced prompt texts; found {replaced_prompts}")
-    if working.count(OLD) != 0 or working.count(b"UMMI Chaudhary") != 1:
-        raise SystemExit("Old heading or metadata integrity check failed")
-    if parsed.get("meta", {}).get("name_rule") != "Umair TikTok Wala / Umair -> UMMI Chaudhary (applied)":
-        raise SystemExit("Metadata name_rule was changed")
+    if credited != EXPECTED_TOTAL:
+        raise SystemExit(f"Expected all {EXPECTED_TOTAL} prompts to have one heading; found {credited}")
 
     print(
-        f"PASS: {replaced_prompts} prompt headings replaced in {batches} commits; "
-        f"{len(prompts)} prompts retained; metadata match preserved."
+        f"PASS: added heading to {len(missing)} Prompt Book prompts in {batches} small commits; "
+        f"preserved {len(existing)} existing MASTER PROMPTs, all metadata, and {EXPECTED_TOTAL} records."
     )
 
 
