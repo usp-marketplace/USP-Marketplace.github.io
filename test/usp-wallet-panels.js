@@ -8,12 +8,13 @@
  const depositHistoryButton=document.getElementById('uspDepositHistoryToggle'),withdrawHistoryButton=document.getElementById('uspWithdrawHistoryToggle');
  const depositHistoryPanel=document.getElementById('uspDepositHistoryPanel'),withdrawHistoryPanel=document.getElementById('uspWithdrawHistoryPanel');
  const controls=document.createElement('div');controls.id='uspWalletFormToggles';
- controls.style.cssText='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px';
+ controls.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:0 0 16px';
  const makeButton=(id,label)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.setAttribute('aria-expanded','false');b.style.cssText='min-width:0;min-height:46px;padding:12px 14px;border:1px solid #38bdf8;border-radius:12px;background:#0b1f3a;color:#7dd3fc;font-weight:800;cursor:pointer';return b;};
  const depositButton=makeButton('uspWalletDepositToggle','Deposit'),cashButton=makeButton('uspWalletCashoutToggle','Cash Out');
  controls.append(depositButton,cashButton);
  [depositHistoryButton,withdrawHistoryButton].forEach(button=>{if(button){button.style.cssText='min-width:0;min-height:46px;padding:12px 14px;border:1px solid #38bdf8;border-radius:12px;background:#0b1f3a;color:#7dd3fc;font-weight:800;cursor:pointer';controls.append(button);}});
- page.insertBefore(controls,page.firstChild);
+ const balances=page.querySelector('.dashboard-grid');
+ if(balances)balances.after(controls);else page.append(controls);
  let open='';
  const setOpen=next=>{
   open=next||'';const dep=open==='deposit',cash=open==='cashout',depHistory=open==='depositHistory',withHistory=open==='withdrawHistory';
