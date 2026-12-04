@@ -101,17 +101,18 @@ function profile(){
  show('Profile Settings','Guest profile preview. Country selector is a sample demonstration only; no account information is read or saved.','<div class="step"><div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div aria-label="Demo profile picture placeholder" style="width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:30px">👤</div><div><strong>Profile Picture</strong><p class="muted">Guest Preview image · demo only</p></div></div><div class="profile-fields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px"><label>Full Name<input class="auth-input" value="Guest Preview" readonly></label><label>Username<input class="auth-input" value="guest_preview" readonly></label><div style="position:relative"><label for="uspGuestCountrySearch">Country <small>(sample selector)</small></label><input id="uspGuestCountrySearch" class="auth-input" type="search" autocomplete="off" placeholder="Select or search your country" aria-haspopup="listbox" aria-expanded="false"><div id="uspGuestCountryOptions" role="listbox" aria-label="Sample countries" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:40;max-height:240px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px"></div><small id="uspGuestCountryHelp" class="muted">Search 200+ countries and territories. Sample only; selection is not saved.</small></div><label>Phone <input class="auth-input" value="Not connected · Demo" readonly></label><label>Email<input class="auth-input" value="guest@example.test" readonly></label><label>Date of Birth (DOB)<input class="auth-input" value="Not set · Demo" readonly></label><label>Gender<input class="auth-input" value="Not set · Demo" readonly></label><div><strong>Profile Health Score</strong><div style="height:10px;background:#facc15;border-radius:99px;overflow:hidden;margin:10px 0"><div style="height:100%;width:0%;background:#16a34a"></div></div><strong>0% · No account score</strong></div></div><p class="muted" style="margin-top:14px">Guest Demo Mode: these sample fields do not read, reveal, or modify any real account information.</p></div>');
  const input=document.getElementById('uspGuestCountrySearch'),list=document.getElementById('uspGuestCountryOptions'),help=document.getElementById('uspGuestCountryHelp');
  if(!input||!list)return;
- let countries=[];
- const close=()=>{list.style.display='none';input.setAttribute('aria-expanded','false');};
+ let countries=[],activeIndex=-1;
+ const close=()=>{list.style.display='none';input.setAttribute('aria-expanded','false');activeIndex=-1;};
  const render=(query='')=>{
-  const q=String(query||'').trim().toLowerCase();list.replaceChildren();
+  const q=String(query||'').trim().toLowerCase();list.replaceChildren();activeIndex=-1;
   const matches=countries.filter(c=>c.name.toLowerCase().includes(q)||c.iso2.toLowerCase().includes(q)||String(c.dialCode).includes(q)).slice(0,200);
-  matches.forEach(c=>{
-   const button=document.createElement('button');button.type='button';button.setAttribute('role','option');
+  matches.forEach((c,index)=>{
+   const button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.setAttribute('aria-selected','false');
    button.style.cssText='display:flex;width:100%;justify-content:space-between;gap:10px;padding:9px;border:0;border-radius:7px;background:transparent;color:var(--text);text-align:left;cursor:pointer';
    const name=document.createElement('span');name.textContent=c.name;
    const dial=document.createElement('span');dial.textContent='+'+c.dialCode;dial.style.color='var(--muted)';
    button.append(name,dial);
+   button.addEventListener('mouseenter',()=>{activeIndex=index;});
    button.addEventListener('click',()=>{input.value=c.name;help.textContent='Sample calling code: +'+c.dialCode+' · This demo selection is not saved.';close();});
    list.append(button);
   });
@@ -121,11 +122,23 @@ function profile(){
  input.addEventListener('focus',()=>render(input.value));
  input.addEventListener('click',()=>render(input.value));
  input.addEventListener('input',()=>render(input.value));
- input.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'){e.preventDefault();list.querySelector('[role="option"]')?.click();}});
+ input.addEventListener('keydown',e=>{
+  const options=Array.from(list.querySelectorAll('[role="option"]'));
+  if(e.key==='Escape'){close();return;}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();if(!options.length)return;
+   const delta=e.key==='ArrowDown'?1:-1;
+   activeIndex=activeIndex<0?(delta>0?0:options.length-1):(activeIndex+delta+options.length)%options.length;
+   options.forEach((option,index)=>{const active=index===activeIndex;option.setAttribute('aria-selected',String(active));option.style.background=active?'var(--surface2)':'transparent';});
+   options[activeIndex].scrollIntoView({block:'nearest'});return;
+  }
+  if(e.key==='Enter'){e.preventDefault();(options[activeIndex]||options[0])?.click();}
+ });
  document.addEventListener('click',e=>{if(!input.parentElement.contains(e.target))close();});
  fetch('/test/country-calling-codes.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('Country list unavailable');return r.json();}).then(data=>{
   countries=Array.isArray(data)?data.filter(c=>c.name&&c.iso2&&c.dialCode):[];
   help.textContent=countries.length+' countries and territories available · sample only; not saved.';
+  render(input.value);
  }).catch(()=>{help.textContent='Sample country list could not load. Refresh to try again.';});
 }
 function generic(title,desc,body){show(title,desc,body)}
