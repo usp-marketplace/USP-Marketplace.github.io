@@ -165,8 +165,8 @@ async function nicheMasterPrompts(){
  window.uspIsolateRouteView?.(page);document.title='USP Marketplace · Niche Master Prompts · TEST';window.scrollTo(0,0);
  const status=$('uspNicheStatus'),cards=$('uspNicheCards'),list=$('uspNicheNameList'),search=$('uspNicheNameSearch');
  try{
-  const [response,topicResponse,fridgeResponse]=await Promise.all([fetch('/test/niche-prompts-full.json',{cache:'force-cache'}),fetch('/test/niche-prompts-unexpected-luxury.json',{cache:'no-cache'}),fetch('/test/niche-prompts-fridge-restocking-asmr.json',{cache:'no-cache'})]);if(!response.ok)throw new Error('Prompt library file could not be loaded ('+response.status+').');if(!topicResponse.ok)throw new Error('New niche topics could not be loaded ('+topicResponse.status+').');if(!fridgeResponse.ok)throw new Error('Fridge Restocking ASMR prompts could not be loaded ('+fridgeResponse.status+').');
-  const [book,topicBook,fridgeBook]=await Promise.all([response.json(),topicResponse.json(),fridgeResponse.json()]);const prompts=[...(Array.isArray(fridgeBook.prompts)?fridgeBook.prompts:[]),...(Array.isArray(topicBook.prompts)?topicBook.prompts:[]),...(Array.isArray(book.prompts)?book.prompts.slice().reverse():[])];
+  const [response,topicResponse,fridgeResponse,titleFixResponse]=await Promise.all([fetch('/test/niche-prompts-full.json',{cache:'force-cache'}),fetch('/test/niche-prompts-unexpected-luxury.json',{cache:'no-cache'}),fetch('/test/niche-prompts-fridge-restocking-asmr.json',{cache:'no-cache'}),fetch('/test/niche-prompt-title-overrides.json',{cache:'no-store'})]);if(!response.ok)throw new Error('Prompt library file could not be loaded ('+response.status+').');if(!topicResponse.ok)throw new Error('New niche topics could not be loaded ('+topicResponse.status+').');if(!fridgeResponse.ok)throw new Error('Fridge Restocking ASMR prompts could not be loaded ('+fridgeResponse.status+').');if(!titleFixResponse.ok)throw new Error('Prompt title corrections could not be loaded ('+titleFixResponse.status+').');
+  const [book,topicBook,fridgeBook,titleFixBook]=await Promise.all([response.json(),topicResponse.json(),fridgeResponse.json(),titleFixResponse.json()]);const prompts=[...(Array.isArray(fridgeBook.prompts)?fridgeBook.prompts:[]),...(Array.isArray(topicBook.prompts)?topicBook.prompts:[]),...(Array.isArray(book.prompts)?book.prompts.slice().reverse():[])];const titleFixes=new Map((Array.isArray(titleFixBook.prompts)?titleFixBook.prompts:[]).map(x=>[String(x.id),String(x.title)]));prompts.forEach(item=>{const fixed=titleFixes.get(String(item.id));if(fixed)item.title=fixed;});
   if(!prompts.length)throw new Error('No prompts were found in the library.');
   const byId=new Map();
   prompts.forEach((item,index)=>{const id=String(item.id||'niche-'+index);byId.set(id,item);});
@@ -246,16 +246,15 @@ function guestMenuBuild(){
  window.uspGuestMenuActivate=page=>{
   window.uspGuestMenuClose();
   if(page==='categories'){guestCategories();return;}
+  // Load the canonical guest route for Your Orders so menu navigation uses
+  // exactly the same five-option, Last 24h-default view as a direct page load.
   if(page==='your-orders'){
-   window.uspOpenGuestDemoPage?.(page);
-   const period=document.getElementById('uspGuestYourOrdersPeriod')||document.getElementById('uspYourOrdersPeriod');
-   if(period){period.innerHTML='<option value="24h">Last 24h</option><option value="7d">Last 7 days</option><option value="1m">Last Month</option><option value="6m">Last 6 Months</option><option value="1y">Last Year</option>';period.value='24h';}
-   return;
+   location.assign('/test/?page=your-orders');return;
   }
-  // These seven destinations are rendered by the guest module itself. Bypass
-  // the legacy router, whose competing click handlers could swallow menu taps.
+  // Use the same canonical URL navigation as the working Marketplace menu
+  // item. This avoids stale/competing SPA handlers swallowing these routes.
   if(['dashboard','support','help','about','terms','privacy','contact'].includes(page)){
-   window.uspOpenGuestDemoPage?.(page);return;
+   location.assign('/test/?page='+encodeURIComponent(page));return;
   }
   if(['marketplace','university','panel','listing','sellerapply'].includes(page)&&typeof window.uspNavigate==='function'){
    window.uspNavigate(page);return;
