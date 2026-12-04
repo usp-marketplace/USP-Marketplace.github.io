@@ -40,41 +40,6 @@ async function wallet(withdrawMode=false){
  if(held)held.textContent='—';
  const cashForm=$('uspCashoutForm'),cash=cashForm?.closest('.step');
  const dep=$('uspDepositForm'),deposit=dep?.closest('.step');
- const historySection=page.querySelector('.wallet-history-section');
- const history=historySection?.closest('.step');
- const balances=page.querySelector('.dashboard-grid');
- let toggles=$('uspWalletActionToggles');
- if(!toggles){
-  toggles=document.createElement('div');toggles.id='uspWalletActionToggles';
-  toggles.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0';
-  const makeToggle=(section,label)=>{
-   const button=document.createElement('button');button.type='button';button.dataset.walletSection=section;
-   button.textContent=label;button.setAttribute('aria-expanded','false');
-   button.style.cssText='width:100%;min-height:54px;padding:14px 18px;border:1px solid rgba(56,189,248,.55);border-radius:14px;background:linear-gradient(135deg,#0b2d59 0%,#38bdf8 100%);color:#fff;font-size:16px;font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(11,45,89,.18)';
-   return button;
-  };
-  toggles.append(makeToggle('deposit','Deposit'),makeToggle('cashout','Cash Out'));
-  if(balances)balances.after(toggles);else page.insertBefore(toggles,page.firstChild);
- }
- const setOpen=mode=>{
-  const depositOpen=mode==='deposit',cashoutOpen=mode==='cashout';
-  if(cash){cash.classList.toggle('hidden',!cashoutOpen);cash.style.setProperty('display',cashoutOpen?'block':'none','important');}
-  if(deposit){deposit.classList.toggle('hidden',!depositOpen);deposit.style.setProperty('display',depositOpen?'block':'none','important');}
-  if(history){history.classList.toggle('hidden',!depositOpen);history.style.setProperty('display',depositOpen?'block':'none','important');}
-  toggles.querySelectorAll('[data-wallet-section]').forEach(button=>{
-   button.setAttribute('aria-expanded',String(button.dataset.walletSection===mode));
-  });
-  page.dataset.uspWalletOpenSection=mode||'';
- };
- if(!toggles.dataset.uspBound){
-  toggles.dataset.uspBound='1';
-  toggles.addEventListener('click',event=>{
-   const button=event.target.closest('[data-wallet-section]');
-   if(!button)return;
-   const current=page.dataset.uspWalletOpenSection||'';
-   setOpen(current===button.dataset.walletSection?'':button.dataset.walletSection);
-  });
- }
  if(cashForm){cashForm.querySelectorAll('input,select').forEach(n=>{n.disabled=false;n.removeAttribute('aria-disabled');});const submit=$('uspCashoutSubmit'),msg=$('uspCashoutMessage');if(submit){submit.disabled=true;submit.textContent='Withdrawal unavailable in Guest Preview';}if(msg)msg.textContent='Guest preview only — no withdrawal request can be submitted or sent to Supabase.';if(!cashForm.dataset.uspGuestGuard){cashForm.dataset.uspGuestGuard='1';cashForm.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();if(msg)msg.textContent='Guest preview only — no withdrawal request was submitted.';},true);}}
  if(dep){
   dep.querySelectorAll('label,input,button,p,select').forEach(n=>{n.style.removeProperty('display');n.removeAttribute('aria-hidden');});
@@ -87,8 +52,8 @@ async function wallet(withdrawMode=false){
   let note=$('uspGuestWalletNotice');if(!note){note=document.createElement('div');note.id='uspGuestWalletNotice';note.className='step';dep.before(note);}
   note.innerHTML='<strong>Guest Deposit Preview</strong><p>Network addresses, QR codes, required fields and form validation are available without login. This is a demo: submitting proof does not create a payment request, upload a file, or credit any wallet. Real deposits remain tied to an authenticated account and admin approval.</p>';
  }
- const historyBox=page.querySelector('.wallet-history-section');if(historyBox)historyBox.innerHTML='<div class="step"><strong>Wallet history</strong><p>No account transaction history is displayed in Guest Demo Mode.</p></div>';
- setOpen(withdrawMode?'cashout':'');
+ if(window.uspSetWalletAccordion)window.uspSetWalletAccordion(withdrawMode?'cashout':'');
+ else if(withdrawMode)page.dataset.uspWalletRequestedSection='cashout';
  document.title='USP Marketplace · My Wallet · TEST';window.scrollTo(0,0);
  if(withdrawMode)setTimeout(()=>cash?.scrollIntoView({behavior:'smooth',block:'start'}),80);
 }
