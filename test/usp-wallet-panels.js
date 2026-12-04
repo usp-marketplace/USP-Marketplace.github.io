@@ -33,6 +33,45 @@
  };
  const toggle=section=>setOpen(open===section?'':section);
  depositButton.addEventListener('click',()=>toggle('deposit'));cashButton.addEventListener('click',()=>toggle('cashout'));
+ // Guest preview uses clearly synthetic examples; private account history is never read here.
+ const demoRows={
+  deposit:[
+   {title:'Deposit · 25.00 USDT',date:'Today · 10:42',status:'Pending',detail:'TRC20 · Demo transaction'},
+   {title:'Deposit · 50.00 USDT',date:'Yesterday · 16:18',status:'Approved',detail:'BEP20 · Demo transaction'},
+   {title:'Deposit · 10.00 USDT',date:'2 days ago · 09:05',status:'Rejected',detail:'ERC20 · Demo transaction'}
+  ],
+  withdraw:[
+   {title:'Withdrawal · 20.00 USDT',date:'Today · 11:20',status:'Pending',detail:'TRC20 · Demo request'},
+   {title:'Withdrawal · 15.00 USDT',date:'Yesterday · 14:35',status:'Approved',detail:'POLYGON · Demo request'},
+   {title:'Withdrawal · 10.00 USDT',date:'3 days ago · 18:10',status:'Cancelled',detail:'BEP20 · Demo request'}
+  ]
+ };
+ const showDemoHistory=(panel,kind)=>{
+  if(!panel)return;panel.replaceChildren();
+  demoRows[kind].forEach(row=>{
+   const card=document.createElement('article');card.className='my-service-item';
+   const title=document.createElement('strong');title.textContent=row.title;
+   const date=document.createElement('small');date.textContent=row.date;
+   const badge=document.createElement('span');badge.textContent=row.status;
+   badge.style.cssText='display:inline-block;margin:6px 0;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800;';
+   const status=row.status.toLowerCase();
+   if(status==='pending')badge.style.cssText+='background:#fef3c7;color:#92400e;';
+   else if(status==='approved')badge.style.cssText+='background:#dcfce7;color:#166534;';
+   else badge.style.cssText+='background:#fee2e2;color:#991b1b;';
+   const detail=document.createElement('p');detail.className='muted';detail.textContent=row.detail;
+   card.append(title,date,badge,detail);panel.append(card);
+  });
+ };
+ // Capture the history-button action before older page handlers. This prevents competing
+ // accordion handlers from immediately re-hiding a panel after it has been opened.
+ document.addEventListener('click',event=>{
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  const button=target.closest('#uspDepositHistoryToggle,#uspWithdrawHistoryToggle');if(!button||!page.contains(button))return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  const isDeposit=button===depositHistoryButton,section=isDeposit?'depositHistory':'withdrawHistory';
+  const opening=open!==section;setOpen(opening?section:'');
+  if(opening&&window.uspGuestDemoActive)showDemoHistory(isDeposit?depositHistoryPanel:withdrawHistoryPanel,isDeposit?'deposit':'withdraw');
+ },true);
  window.uspSetWalletAccordion=setOpen;
  const applyRoute=()=>{const route=new URL(location.href).searchParams.get('page');if(route==='withdraw')setOpen('cashout');else if(route==='wallet')setOpen('');};
  window.addEventListener('popstate',applyRoute);
