@@ -2647,6 +2647,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  };
  const known=new Set(Object.keys(pages));
  function openProfilePage(writeUrl=false){
+  if(window.uspGuestDemoActive&&typeof window.uspOpenGuestDemoPage==='function')return window.uspOpenGuestDemoPage('profile')===true;
   const form=$('profileForm');
   const card=form?.closest('.step')||form;
   if(!form||!card||!main){console.error('USP profile form is not ready');return false;}
@@ -2663,6 +2664,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   window.uspIsolateRouteView?.(route);
   document.title='USP Marketplace · Profile Settings · TEST';
   window.scrollTo({top:0,behavior:'instant'});
+  window.uspPhoneInitPromise=initProfilePhoneFields('','').then(async()=>{await window.uspPhoneParserPromise?.catch(()=>false);await (window.updateProfileHealth&&window.updateProfileHealth());});
   window.updateProfileHealth?.();
   return true;
  }
@@ -2686,6 +2688,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   });
  }
  function show(page,writeUrl){
+  if(page==='profile'&&window.uspGuestDemoActive&&typeof window.uspOpenGuestDemoPage==='function')return window.uspOpenGuestDemoPage('profile')===true;
   if(page==='niche')page='niche-master-prompts';
   if(page==='create')page='listing';
   if(page==='niche-master-prompts'||page==='prompts'){
@@ -3323,7 +3326,8 @@ window.uspForceAccountRoute=forceAccountRoute;
   if(target.closest('#uspProfileButton')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    document.getElementById('uspAccountMenu')?.classList.add('hidden');
-   window.uspOpenProfile?.();
+   if(window.uspGuestDemoActive&&typeof window.uspOpenGuestDemoPage==='function')window.uspOpenGuestDemoPage('profile');
+   else window.uspOpenProfile?.();
    return;
   }
   if(target.closest('#uspSellerHeaderButton')){
