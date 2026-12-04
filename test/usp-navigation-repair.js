@@ -37,6 +37,10 @@
   const sourceGrid=$('serviceGrid');
   if(!page||!grid||!sourceGrid){console.error('USP category page or catalogue markup missing');return;}
   window.uspSelectedCategory=cat;activeSub='';
+  // Price filters are category-local: every newly opened category starts unfiltered.
+  const minInput=$('uspCategoryMin'),maxInput=$('uspCategoryMax');
+  if(minInput)minInput.value='';
+  if(maxInput)maxInput.value='';
   if(title)title.textContent=cat;
   if(subtitle)subtitle.textContent='Browse approved '+cat+' services on USP Marketplace.';
   const sourceCards=()=>Array.from(sourceGrid.querySelectorAll('[data-live-service="true"]'));
@@ -67,12 +71,20 @@
     const note=document.createElement('p');note.className='muted';note.textContent='Sub-categories will be added later.';opts.append(note);
    }
   }
+  let activePriceFilter=null;
   function render(){
    grid.replaceChildren();
    grid.style.setProperty('display','grid','important');
    grid.style.setProperty('visibility','visible','important');
    grid.style.setProperty('opacity','1','important');
-   const found=categoryCards().filter(card=>!activeSub||norm(card.dataset.subcategory||'')===norm(activeSub));
+   const found=categoryCards().filter(card=>{
+    if(activeSub&&norm(card.dataset.subcategory||'')!==norm(activeSub))return false;
+    if(!activePriceFilter)return true;
+    const price=Number(card.dataset.price||0);
+    return Number.isFinite(price)&&
+     (activePriceFilter.min===null||price>=activePriceFilter.min)&&
+     (activePriceFilter.max===null||price<=activePriceFilter.max);
+   });
    found.forEach(card=>{
     const clone=card.cloneNode(true);
     // Marketplace filter state belongs to the source grid, not the category copy.
@@ -88,22 +100,21 @@
    });
    const count=$('uspCategoryResultCount');if(count)count.textContent=found.length+' service'+(found.length===1?'':'s');
    if(!found.length){
-    const empty=document.createElement('div');empty.className='empty';empty.style.cssText='display:block!important;grid-column:1/-1;padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)';empty.textContent='No approved services in this category yet.';grid.append(empty);
+    const empty=document.createElement('div');empty.className='empty';empty.style.cssText='display:block!important;grid-column:1/-1;padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)';empty.textContent=activePriceFilter?'No services match this price range.':'No approved services in this category yet.';grid.append(empty);
    }
   }
   if(opts)opts.onclick=e=>{const b=e.target.closest('[data-subcategory]');if(!b)return;activeSub=b.dataset.subcategory;opts.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();};
   const apply=()=>{
+   const rawMin=String(minInput?.value??'').trim(),rawMax=String(maxInput?.value??'').trim();
+   const min=rawMin===''?null:Number(rawMin),max=rawMax===''?null:Number(rawMax);
+   activePriceFilter={min:Number.isFinite(min)?min:null,max:Number.isFinite(max)?max:null};
    render();
-   const min=Number($('uspCategoryMin')?.value||0),max=Number($('uspCategoryMax')?.value||0);let shown=0;
-   grid.querySelectorAll('[data-live-service="true"]').forEach(card=>{
-    const price=Number(card.dataset.price||0),hide=(min&&price<min)||(max&&price>max);
-    card.classList.toggle('hidden',!!hide);if(!hide)shown++;
-   });
-   const count=$('uspCategoryResultCount');if(count)count.textContent=shown+' service'+(shown===1?'':'s');
   };
   if($('uspCategoryPriceApply'))$('uspCategoryPriceApply').onclick=apply;
   if($('uspCategoryReset'))$('uspCategoryReset').onclick=()=>{
-   $('uspCategoryMin').value='';$('uspCategoryMax').value='';activeSub='';
+   if(minInput)minInput.value='';
+   if(maxInput)maxInput.value='';
+   activePriceFilter=null;activeSub='';
    opts?.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('active',i===0));render();
   };
   hideMarketplace();page.classList.remove('hidden');page.removeAttribute('hidden');page.style.setProperty('display','block','important');
