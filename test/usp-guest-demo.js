@@ -22,7 +22,7 @@ function normalizeCategoryLabels(scope=document){
    const label=categoryLabelAliases[el.textContent.trim().toUpperCase()];
    if(label){el.textContent=label;el.value=label;}
   }else{
-   const labelNode=el.querySelector('strong,.usp-filter-category-label,.usp-guest-menu-label,[data-category-label]')||(el.matches('[data-category-label]')?el:null);
+   const labelNode=el.querySelector('strong,span,.usp-filter-category-label,.usp-guest-menu-label,[data-category-label]')||(el.matches('[data-category-label]')?el:null);
    if(labelNode){const label=categoryLabelAliases[labelNode.textContent.trim().toUpperCase()];if(label)labelNode.textContent=label;}
   }
  });
