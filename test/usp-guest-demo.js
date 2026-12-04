@@ -218,7 +218,12 @@ function guestMenuBuild(){
  window.uspGuestMenuActivate=page=>{
   window.uspGuestMenuClose();
   if(page==='categories'){guestCategories();return;}
-  if(['marketplace','university','panel','listing','sellerapply','about','terms','privacy','contact'].includes(page)&&typeof window.uspNavigate==='function'){
+  // These seven destinations are rendered by the guest module itself. Bypass
+  // the legacy router, whose competing click handlers could swallow menu taps.
+  if(['dashboard','support','help','about','terms','privacy','contact'].includes(page)){
+   window.uspOpenGuestDemoPage?.(page);return;
+  }
+  if(['marketplace','university','panel','listing','sellerapply'].includes(page)&&typeof window.uspNavigate==='function'){
    window.uspNavigate(page);return;
   }
   if(page==='marketplace'){location.href='/test/?page=marketplace';return;}
@@ -244,7 +249,7 @@ function guestMenuBuild(){
  }
 
 }
-window.uspOpenGuestDemoPage=p=>{p=String(p||'dashboard').toLowerCase();if(p==='niche')p='niche-master-prompts';if(['listing','sellerapply','about','terms','privacy','contact','university','panel'].includes(p)&&typeof window.uspNavigate==='function'){window.uspNavigate(p);return}if(p==='logout'){location.href='/test/?page=marketplace';return}if(p==='logout-all'){generic('Session Security','Guest preview has no signed-in account sessions to revoke.','<div class="step"><p>No account session is active in Guest Demo Mode. Real session controls remain protected.</p></div>');return}if(p==='marketplace'){location.href='/test/?page=marketplace';return}if(p==='university'||p==='panel'){const r=$('uspGuestDemoPage');r?.classList.add('hidden');if(window.uspNavigate)window.uspNavigate(p);else location.href='/test/?page='+p;return}const u=new URL(location.href);u.searchParams.set('page',p);history.pushState({guestDemo:true},'',u);filter='all';render(p)};
+window.uspOpenGuestDemoPage=p=>{p=String(p||'dashboard').toLowerCase();if(p==='niche')p='niche-master-prompts';if(['listing','sellerapply','university','panel'].includes(p)&&typeof window.uspNavigate==='function'){window.uspNavigate(p);return}if(p==='logout'){location.href='/test/?page=marketplace';return}if(p==='logout-all'){generic('Session Security','Guest preview has no signed-in account sessions to revoke.','<div class="step"><p>No account session is active in Guest Demo Mode. Real session controls remain protected.</p></div>');return}if(p==='marketplace'){location.href='/test/?page=marketplace';return}if(p==='university'||p==='panel'){const r=$('uspGuestDemoPage');r?.classList.add('hidden');if(window.uspNavigate)window.uspNavigate(p);else location.href='/test/?page='+p;return}const u=new URL(location.href);u.searchParams.set('page',p);history.pushState({guestDemo:true},'',u);filter='all';render(p)};
 document.addEventListener('click',e=>{const t=e.target instanceof Element?e.target:null;if(!t)return;if(t.closest('#authOverlay,[data-auth]')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}if(t.closest('[data-demo-back]')){location.href='/test/?page=marketplace';return}const a=t.closest('[data-demo-action]');if(a){const p=a.dataset.demoAction;if(['marketplace','university','panel','my-shop','your-orders','orders','wallet','withdraw','messages','listing','profile','support'].includes(p))window.uspOpenGuestDemoPage(p);else toast(p);return}const cat=t.closest('[data-demo-category]');if(cat){const u=new URL('/test/',location.origin);u.searchParams.set('page','category');u.searchParams.set('category',cat.dataset.demoCategory);location.href=u.toString();return}const f=t.closest('[data-demo-filter]');if(f){filter=f.dataset.demoFilter;messages()}},true);
 window.addEventListener('popstate',()=>{const p=new URL(location.href).searchParams.get('page')||'marketplace';if(p==='marketplace'){$('uspGuestDemoPage')?.classList.add('hidden');return}render(p)});
 // The header Profile shortcut must work in Guest Demo Mode even when older account scripts attach handlers.
