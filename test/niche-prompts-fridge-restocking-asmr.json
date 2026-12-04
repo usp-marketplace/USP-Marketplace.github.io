@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "collection": "FRIDGE RESTOCKING ASMR",
+    "total": 8,
+    "kind": "video-generation-prompts",
+    "order": "clip 1–8 in sequence; collection merged newest first"
+  },
+  "prompts": [
+    {
+      "id": "usp-fridge-001",
+      "title": "Fridge Restock ASMR 1: Messy Half-Empty Fridge",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen with a white fridge with glass shelves and clear organizer containers. Hands only, no face shown. No face, no new kitchen. Start from a clean wide shot: a modern kitchen, the white fridge door opens to reveal a messy half-empty fridge — a few old bottles, one shelf bare, soft morning light. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. AUDIO (add in editing): soft fridge hum, gentle door opening sound. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face, no people besides the hands.",
+      "topic_only": false
+    },
+    {
+      "id": "usp-fridge-002",
+      "title": "Fridge Restock ASMR 2: Emptying the Shelves",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen, same white fridge with glass shelves and clear organizer containers. Hands only, no face shown. Continue: hands take everything out of the fridge one by one — old bottles and boxes lifted out and set on the counter — until the glass shelves stand empty. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. Keep the exact same kitchen and fridge as previous clip. AUDIO (add in editing): soft clinks of bottles, gentle thuds on the counter. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face.",
+      "topic_only": false
+    },
+    {
+      "id": "usp-fridge-003",
+      "title": "Fridge Restock ASMR 3: Wiping Shelves Clean",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen, same white fridge with glass shelves and clear organizer containers. Hands only, no face shown. Continue: hands wipe the empty glass shelves with a cloth, slow satisfying strokes, shelves turning spotless and sparkling in the light. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. Keep the exact same kitchen and fridge as previous clip. AUDIO (add in editing): soft wiping sounds, faint squeak of clean glass. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face.",
+      "topic_only": false
+    },
+    {
+      "id": "usp-fridge-004",
+      "title": "Fridge Restock ASMR 4: Drinks Restocked",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen, same white fridge with glass shelves and clear organizer containers. Hands only, no face shown. Continue: hands restock the top shelf with glass drink bottles, lining them up in a neat row — water, juice, milk — each bottle placed with a soft clink. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. Keep the exact same kitchen and fridge as previous clip. AUDIO (add in editing): crisp glass clinks as each bottle is set down. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face.",
+      "topic_only": false
+    },
+    {
+      "id": "usp-fridge-005",
+      "title": "Fridge Restock ASMR 5: Food Containers",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen, same white fridge with glass shelves and clear organizer containers. Hands only, no face shown. Continue: hands fill the middle shelf with clear containers of food — eggs in a clear tray, butter and cheese in small boxes — everything aligned and labelled by colour. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. Keep the exact same kitchen and fridge as previous clip. AUDIO (add in editing): soft snaps of container lids, gentle placement sounds. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face.",
+      "topic_only": false
+    },
+    {
+      "id": "usp-fridge-006",
+      "title": "Fridge Restock ASMR 6: Fruit and Vegetables",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen, same white fridge with glass shelves and clear organizer containers. Hands only, no face shown. Continue: hands arrange fresh fruit and vegetables in the bottom drawers — bright oranges, green cucumbers, red tomatoes — neat rows, colours popping against the white fridge. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. Keep the exact same kitchen and fridge as previous clip. AUDIO (add in editing): soft rustling, gentle thuds of fruit set down. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face.",
+      "topic_only": false
+    },
+    {
+      "id": "usp-fridge-007",
+      "title": "Fridge Restock ASMR 7: The Full Fridge",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen, same white fridge with glass shelves and clear organizer containers. Hands only, no face shown. Continue: slow satisfying pan across the now-full fridge — every shelf neat, bottles lined up, containers aligned, fruit drawers full — the complete restocked fridge in bright clean light. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. Keep the exact same kitchen and fridge as previous clip. AUDIO (add in editing): soft fridge hum, faint satisfying silence. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face.",
+      "topic_only": false
+    },
+    {
+      "id": "usp-fridge-008",
+      "title": "Fridge Restock ASMR 8: Door Closes, Fade to Black",
+      "category": "FRIDGE RESTOCKING ASMR",
+      "tool": "TAAFT",
+      "image_url": "",
+      "prompt": "# Powered by USP Marketplace\n\nThe same modern kitchen, same white fridge with glass shelves and clear organizer containers. Hands only, no face shown. Continue: a hand slowly closes the fridge door, the tidy kitchen behind it, warm light, slow fade to black in the final second. Style: cinematic, bright clean light, shallow depth of field, film grain, 4K, satisfying. Video length: 8 seconds. Keep the exact same kitchen and fridge as previous clip. AUDIO (add in editing): soft click of the door closing, gentle fridge hum fading out. No voice, no dialogue, no narration, no voice-over, no music. Negative: no text, no subtitles, no logos, no watermarks, no face.",
+      "topic_only": false
+    }
+  ]
+}
