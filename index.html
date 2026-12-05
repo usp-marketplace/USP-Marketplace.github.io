@@ -1817,7 +1817,7 @@ window.uspForceAccountRoute=forceAccountRoute;
        subtitle.textContent='Choose a new password for your USP account.';
        return;
      }
-     if(session)showSignedInSecure(session.user);
+     if(session)setTimeout(()=>showSignedInSecure(session.user),0);
    });
  }
  form.addEventListener('submit',async e=>{
@@ -1919,7 +1919,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    card.append(title,meta,msg,reply,state,save,note);target.appendChild(card);
   });
  }
- sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(currentUser)loadAdminInbox(currentUser);});
+ sb.auth.onAuthStateChange((_event,session)=>{const user=session?.user||null;currentUser=user;if(user)setTimeout(()=>loadAdminInbox(user),0);});
  if(!false)sb.auth.getSession().then(({data})=>{if(data.session)loadAdminInbox(data.session.user)});
 })();
 </script>
@@ -2508,7 +2508,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
  }
  window.uspRouteLoadWallet=loadWallet;
- sb.auth.onAuthStateChange((ev,session)=>{if(session?.user)setUser(session.user);});
+ sb.auth.onAuthStateChange((ev,session)=>{if(session?.user)setTimeout(()=>setUser(session.user),0);});
  sb.auth.getSession().then(({data})=>{if(data.session)setUser(data.session.user);});
 })();
 </script>
