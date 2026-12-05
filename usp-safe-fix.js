@@ -6,7 +6,8 @@
     console.error('USP core fix: Supabase client configuration unavailable.');
     return;
   }
-  const db = window.supabase.createClient(cfg.url, cfg.anonKey);
+  const db = window.uspGetSupabaseClient?.();
+  if(!db){console.error('USP core fix: shared Supabase client unavailable.');return;}
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const categories = [
