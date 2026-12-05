@@ -3,7 +3,7 @@
  'use strict';
  const $=id=>document.getElementById(id);
  const cfg=window.USP_SUPABASE_CONFIG;
- const db=cfg?.url&&cfg?.anonKey&&window.supabase?window.supabase.createClient(cfg.url,cfg.anonKey):null;
+ const db=cfg?.url&&cfg?.anonKey?window.uspGetSupabaseClient?.():null;
  const subcats={
   'AI TOOL':['Google Flow AI','Poe AI','OpenAI','Gemini','ChatGPT','Claude','Muse AI','Anti Gravity','Grok AI','DeepSeek','Microsoft Copilot','Perplexity AI','Midjourney','Runway','Sora','Character AI','Suno','NotebookLM','Meta AI'],
   'AI VIDEOS':[],

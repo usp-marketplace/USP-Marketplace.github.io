@@ -3,7 +3,7 @@
   'use strict';
   const cfg=window.USP_SUPABASE_CONFIG;
   if(!cfg?.url||!cfg?.anonKey||!window.supabase)return;
-  const db=window.uspSupabaseClient||window.supabase.createClient(cfg.url,cfg.anonKey);
+  const db=window.uspGetSupabaseClient?.();
   const $=id=>document.getElementById(id);
   const events=[
     ['new_message','New messages'],['new_order','New orders'],['order_update','Order updates'],

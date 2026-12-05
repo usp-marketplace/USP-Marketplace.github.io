@@ -1104,12 +1104,12 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
 (()=> {
  const input=document.getElementById('searchInput'),box=document.getElementById('uspSearchSuggestions'),grid=document.getElementById('serviceGrid');
  if(!input||!box||!grid)return;
- const cfg=window.USP_SUPABASE_CONFIG;let db=null,ratings={},timer=null,requestNo=0;
- if(cfg?.url&&cfg?.anonKey&&window.supabase)db=window.supabase.createClient(cfg.url,cfg.anonKey);
+ let ratings={},timer=null,requestNo=0;const getDb=()=>window.uspGetSupabaseClient?.()||null;
+ 
  function hide(){box.classList.add('hidden');box.replaceChildren();}
  function cardText(c){return (c.querySelector('h3')?.textContent+' '+(c.dataset.category||'')+' '+(c.querySelector('.servicebody p')?.textContent||'')).toLowerCase();}
  async function loadRatings(cards){
-  const ids=[...new Set(cards.map(c=>c.dataset.sellerId).filter(Boolean))];if(!db||!ids.length)return;
+  const db=getDb(),ids=[...new Set(cards.map(c=>c.dataset.sellerId).filter(Boolean))];if(!db||!ids.length)return;
   try{const {data,error}=await db.from('reviews').select('seller_id,rating').in('seller_id',ids).limit(3000);if(error||!data)return;
    ratings={};data.forEach(r=>{const x=ratings[r.seller_id]||(ratings[r.seller_id]={sum:0,count:0});x.sum+=Number(r.rating)||0;x.count++;});
    cards.forEach(c=>{const x=ratings[c.dataset.sellerId];c.dataset.rating=x?.count?String(x.sum/x.count):'0';c.dataset.reviewCount=String(x?.count||0);});
@@ -1207,6 +1207,24 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/supabase-config.js"></script>
 <script>
+/* One auth/storage owner for every root-page feature module. */
+(()=> {
+ if(window.uspGetSupabaseClient)return;
+ let client=null,clientKey='';
+ window.uspGetSupabaseClient=function(){
+  const cfg=window.USP_SUPABASE_CONFIG;
+  if(!cfg?.url||!cfg?.anonKey||!window.supabase?.createClient)return null;
+  const key=cfg.url+'|'+cfg.anonKey;
+  if(client&&clientKey===key)return client;
+  if(client&&clientKey!==key)throw new Error('USP Supabase configuration changed after client initialization.');
+  clientKey=key;
+  client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  window.uspSupabaseClient=client;
+  return client;
+ };
+})();
+</script>
+<script>
 (function(){
  const overlay=document.getElementById('authOverlay'), form=document.getElementById('authForm');
  const loginTab=document.getElementById('loginTab'), signupTab=document.getElementById('signupTab');
@@ -1225,7 +1243,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
  let mode='login';
  const configured=window.USP_SUPABASE_CONFIG && window.USP_SUPABASE_CONFIG.anonKey && !window.USP_SUPABASE_CONFIG.anonKey.includes('PASTE_');
  let client=null;
- if(configured && window.supabase) client=window.supabase.createClient(window.USP_SUPABASE_CONFIG.url,window.USP_SUPABASE_CONFIG.anonKey);
+ if(configured && window.supabase) client=window.uspGetSupabaseClient();
  // Share the authenticated application client with page modules to avoid competing auth sessions.
  if(client) window.uspSupabaseClient=client;
  function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');password.minLength=6;if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
@@ -1867,7 +1885,7 @@ window.uspForceAccountRoute=forceAccountRoute;
 (()=>{
  const cfg=window.USP_SUPABASE_CONFIG;
  if(!cfg?.url||!cfg?.anonKey||!window.supabase)return;
- const sb=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const sb=window.uspGetSupabaseClient();
  const fab=document.getElementById('uspSupportFab'),box=document.getElementById('uspSupportBox');
  const status=document.getElementById('uspSupportStatus'),form=document.getElementById('uspSupportForm');
  let currentUser=null;
@@ -1948,7 +1966,7 @@ window.uspForceAccountRoute=forceAccountRoute;
 (()=>{
  const cfg=window.USP_SUPABASE_CONFIG;
  if(!cfg||!window.supabase)return;
- const sb=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const sb=window.uspGetSupabaseClient();
  const el=id=>document.getElementById(id);
  let conversation=null,me=null,presenceChannel=null,onlinePeer=false;
  const safe=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2095,24 +2113,34 @@ window.uspForceAccountRoute=forceAccountRoute;
  if(supportForm){const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent='Open Support Chat';b.style.margin='8px 0';b.addEventListener('click',()=>openChat('support'));supportForm.after(b)}
  const grid=el('serviceGrid');
  if(grid){
-  const observer=new MutationObserver(async()=>{
-   if(false)return;
-   const {data:{user}}=await sb.auth.getUser();
-   grid.querySelectorAll('[data-live-service="true"]').forEach(card=>{
-    const seller=card.dataset.sellerId,service=card.dataset.serviceId;
-    if(!seller||!service||seller===user?.id)return;
-    if(!card.dataset.detailClickBound){
-     card.dataset.detailClickBound='true';card.style.cursor='pointer';
-     card.addEventListener('click',e=>{
-      if(e.target.closest('button,a,input,textarea,select'))return;
-      openServiceDetail(card,seller,service);
-     });
-    }
-    if(card.querySelector('[data-usp-chat]'))return;
-    const b=document.createElement('button');b.type='button';b.dataset.uspChat='offer';b.className='btn secondary';b.textContent='ASK OFFER';b.style.marginTop='10px';
-    b.addEventListener('click',e=>{e.stopPropagation();openServiceDetail(card,seller,service);});
-    card.querySelector('.servicebody')?.append(b);
-   });
+  const openIfBuyer=async(card,seller,service)=>{
+   try{const {data:{user}}=await sb.auth.getUser();if(user?.id===seller)return;}catch(_){}
+   openServiceDetail(card,seller,service);
+  };
+  const enhanceCard=card=>{
+   if(!(card instanceof Element)||!card.matches('[data-live-service="true"]'))return;
+   const seller=card.dataset.sellerId,service=card.dataset.serviceId;
+   if(!seller||!service)return;
+   if(!card.dataset.detailClickBound){
+    card.dataset.detailClickBound='true';card.style.cursor='pointer';
+    card.addEventListener('click',e=>{
+     if(e.target.closest('button,a,input,textarea,select'))return;
+     openIfBuyer(card,seller,service);
+    });
+   }
+   if(card.querySelector('[data-usp-chat]'))return;
+   const b=document.createElement('button');b.type='button';b.dataset.uspChat='offer';b.className='btn secondary';b.textContent='ASK OFFER';b.style.marginTop='10px';
+   b.addEventListener('click',e=>{e.stopPropagation();openIfBuyer(card,seller,service);});
+   card.querySelector('.servicebody')?.append(b);
+  };
+  // One initial pass; later mutations process only newly inserted service cards.
+  grid.querySelectorAll('[data-live-service="true"]').forEach(enhanceCard);
+  const observer=new MutationObserver(records=>{
+   records.forEach(record=>record.addedNodes.forEach(node=>{
+    if(node.nodeType!==1)return;
+    enhanceCard(node);
+    node.querySelectorAll?.('[data-live-service="true"]').forEach(enhanceCard);
+   }));
   });
   observer.observe(grid,{childList:true,subtree:true});
  }
@@ -2139,7 +2167,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  window.uspRouteModuleStarted=true;
  const cfg=window.USP_SUPABASE_CONFIG;
  if(!cfg||!window.supabase){window.uspRouteModuleError=!cfg?'Supabase configuration is missing.':'Supabase JavaScript library did not load.';return;}
- const sb=window.supabase.createClient(cfg.url,cfg.anonKey),$=id=>document.getElementById(id);
+ const sb=window.uspGetSupabaseClient(),$=id=>document.getElementById(id);
  let currentUser=null;
  const fmt=n=>Number(n||0).toFixed(6)+' USDT';
  const safeHtml=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -2519,7 +2547,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  const securityCfg=window.USP_SUPABASE_CONFIG;
  // A Supabase client initialization problem must never abort page/router creation.
  let securityClient=null;
- try{if(securityCfg?.url&&securityCfg?.anonKey&&window.supabase?.createClient)securityClient=window.supabase.createClient(securityCfg.url,securityCfg.anonKey);}
+ try{if(securityCfg?.url&&securityCfg?.anonKey&&window.supabase?.createClient)securityClient=window.uspGetSupabaseClient();}
  catch(clientInitError){console.error('USP security auth client initialization failed:',clientInitError);}
  const main=document.querySelector('main');
  if(!main)return;
@@ -3398,7 +3426,7 @@ const requested=item.dataset.page;
 </script>
 <script>(function(){
 var cfg=window.USP_SUPABASE_CONFIG;if(!cfg||!window.supabase)return;
-var db=window.supabase.createClient(cfg.url,cfg.anonKey),files={front:null,back:null,selfie:null};
+var db=window.uspGetSupabaseClient(),files={front:null,back:null,selfie:null};
 function el(id){return document.getElementById(id);}
 function words(v){return (String(v||'').trim().match(/\S+/g)||[]).length;}
 function descriptionProblem(v){
@@ -3684,13 +3712,13 @@ el('uspSellerAppForm').addEventListener('submit',async function(e){
 window.uspLoadAdminSellerApplications=async function(){var target=el('uspAdminSellerApps');if(!target)return;try{var u=await userNow(),admin=await db.from('usp_admins').select('user_id').eq('user_id',u.id).maybeSingle();if(admin.error)throw admin.error;if(!admin.data){target.textContent='Not authorized.';return;}var res=await db.from('seller_applications').select('*').order('submitted_at');if(res.error)throw res.error;target.replaceChildren();if(!res.data.length){target.textContent='No seller applications.';return;}for(var i=0;i<res.data.length;i++){var a=res.data[i],card=document.createElement('div');card.className='step';var h=document.createElement('h3');h.textContent=a.shop_name+' — '+a.status.toUpperCase();var p=document.createElement('p');p.textContent=a.first_name+' '+a.last_name+' · Father/Husband: '+(a.father_husband_name||'—')+' · '+a.continent+' / '+a.country+' / '+a.province_state+' / '+a.district+' / '+a.tehsil+' · '+(a.postal_code||'')+' · '+(a.address_line1||'')+' '+(a.address_line2||'')+' · '+a.phone_number+' · '+a.identity_type;var d=document.createElement('p');d.textContent=a.shop_description;card.append(h,p,d);var pics=[['Shop image','usp-listing-images',a.shop_image_path],['Front','usp-identity-documents',a.identity_front_path],['Back','usp-identity-documents',a.identity_back_path],['Selfie','usp-identity-documents',a.identity_selfie_path]];for(var j=0;j<pics.length;j++){var signed=await db.storage.from(pics[j][1]).createSignedUrl(pics[j][2],300);var cap=document.createElement('p');cap.textContent=pics[j][0];card.append(cap);if(signed.data&&signed.data.signedUrl){var img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=pics[j][0];img.style.cssText='width:160px;height:140px;object-fit:contain;margin:5px';card.append(img);}}if(a.status==='pending'){var attemptInfo=document.createElement('p');attemptInfo.textContent='Attempts used: '+Number(a.attempts_used||0)+'/3 · Remaining after rejection: '+Math.max(0,2-Number(a.attempts_used||0));var reason=document.createElement('textarea');reason.className='auth-input';reason.rows=3;reason.placeholder='Write the exact reason for rejection. This message will be shown to the seller.';var ok=document.createElement('button');ok.className='btn';ok.type='button';ok.textContent='Approve Seller';var no=document.createElement('button');no.className='btn secondary';no.type='button';no.textContent='Reject';var status=document.createElement('p');var review=async function(state){if(state==='rejected'&&!reason.value.trim()){status.textContent='Enter rejection reason.';return;}ok.disabled=true;no.disabled=true;var rr=await db.rpc('review_seller_application',{p_user_id:a.user_id,p_status:state,p_rejection_reason:reason.value.trim()});if(rr.error){status.textContent=rr.error.message;ok.disabled=false;no.disabled=false;}else{h.textContent=a.shop_name+' — '+state.toUpperCase();status.textContent=state==='rejected'?'Application rejected. The seller has used '+(Number(a.attempts_used||0)+1)+' of 3 attempts.': 'Application approved.';ok.remove();no.remove();}};ok.onclick=function(){review('approved');};no.onclick=function(){review('rejected');};card.append(attemptInfo,reason,ok,no,status);}else if(a.rejection_reason){var why=document.createElement('p');why.textContent='Rejection reason sent to seller: '+a.rejection_reason;var banInfo=document.createElement('p');banInfo.textContent='Seller attempts: '+Number(a.attempts_used||0)+'/3 used · '+Math.max(0,3-Number(a.attempts_used||0))+' left'+(a.permanently_banned?' · PERMANENTLY BANNED':'');card.append(why,banInfo);if(a.status==='rejected'){var release=document.createElement('button');release.className='btn secondary';release.type='button';release.textContent='Release Identity for Reapplication';var releaseStatus=document.createElement('p');release.onclick=async function(){if(!confirm('Release this rejected identity document so it can be used for a new seller application?'))return;release.disabled=true;var rel=await db.rpc('release_rejected_seller_identity',{p_user_id:a.user_id});if(rel.error){releaseStatus.textContent=rel.error.message;release.disabled=false;}else{releaseStatus.textContent='Identity restriction released by Admin.';release.remove();}};card.append(release,releaseStatus);}}target.append(card);}}catch(err){target.textContent='Admin review error: '+err.message;}};
 document.addEventListener('click',function(e){var link=e.target.closest('#uspBecomeSellerLink');if(link){e.preventDefault();window.uspNavigate('sellerapply');}},true);
 })();</script>
-<script src="/usp-safe-fix.js?v=236"></script>
-<script src="/usp-navigation-repair.js?v=235"></script>
+<script src="/usp-safe-fix.js?v=237"></script>
+<script src="/usp-navigation-repair.js?v=236"></script>
 <script src="/usp-runtime-diagnostics.js?v=2"></script>
-<script src="/usp-your-orders.js?v=2"></script>
+<script src="/usp-your-orders.js?v=3"></script>
 <script src="/usp-wallet-network-display.js?v=4"></script>
 <script src="/usp-wallet-panels.js?v=3"></script>
-<script src="/usp-my-shop.js?v=5"></script>
+<script src="/usp-my-shop.js?v=6"></script>
 
 <script>
 (function(){
@@ -3719,7 +3747,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 (function(){
  const cfg=window.USP_SUPABASE_CONFIG;
  if(!cfg||!window.supabase)return;
- const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const db=window.uspGetSupabaseClient();
  const $=id=>document.getElementById(id);
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let activeUser=null,initializing=false,courseViewerId=null;
@@ -3889,7 +3917,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script id="uspPanelPaidAccessRuntime">
 (function(){
  const cfg=window.USP_SUPABASE_CONFIG;if(!cfg||!window.supabase)return;
- const db=window.supabase.createClient(cfg.url,cfg.anonKey),$=id=>document.getElementById(id);
+ const db=window.uspGetSupabaseClient(),$=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function refresh(){
   const box=$('uspPanelPurchase');if(!box)return;
@@ -3962,8 +3990,8 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  db.auth.onAuthStateChange(()=>{setTimeout(()=>{if($('uspPanelPage'))refresh();},0);});
 })();
 </script>
-<script src="/usp-notifications.js?v=3"></script>
-<script src="/usp-phase-b-professional.js?v=5"></script>
+<script src="/usp-notifications.js?v=4"></script>
+<script src="/usp-phase-b-professional.js?v=6"></script>
 <script src="/niche-master-prompts.js?v=1"></script>
 <script src="/usp-live-menu.js?v=1"></script>
 </body></html>

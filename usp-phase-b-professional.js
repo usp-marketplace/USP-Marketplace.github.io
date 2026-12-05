@@ -66,6 +66,7 @@ function leadingIcon(el,name){
  const label=text.slice(first.length).replace(/^[\uFE0F\uFE0E]\s*/,'');
  setIcon(el,emojiIcons[first]||name,label);
 }
+function all(root,selector){const nodes=Array.from(all(root,selector)||[]);if(root.matches?.(selector))nodes.unshift(root);return nodes;}
 function refreshIcons(root=document){
  const hamburger=root.querySelector?.('#uspHamburger');if(hamburger&&hamburger.dataset.uspIconized!=='true')setIcon(hamburger,'menu');
  const theme=root.querySelector?.('#themeToggle');if(theme){const dark=document.documentElement.dataset.theme==='dark';if(theme.dataset.uspIconized!=='true'||!theme.querySelector('svg'))setIcon(theme,dark?'sun':'moon');}
@@ -74,23 +75,23 @@ function refreshIcons(root=document){
  const notification=root.querySelector?.('#uspNotificationBell');if(notification&&notification.dataset.uspIconized!=='true'){Array.from(notification.childNodes).forEach(n=>{if(n.nodeType===3)n.remove();});notification.insertBefore(icon('bell'),notification.firstChild);notification.insertBefore(document.createTextNode(' Notifications '),notification.querySelector('#uspNotificationCount'));notification.dataset.uspIconized='true';}
  const map=root.querySelector?.('#uspOpenLocationMap');if(map&&map.dataset.uspIconized!=='true')setIcon(map,'pin',' Select Location on Map');
  const close=root.querySelector?.('#uspCloseLocationMap');if(close&&close.dataset.uspIconized!=='true')setIcon(close,'x');
- root.querySelectorAll?.('.caticon').forEach(el=>{if(el.dataset.uspIconized==='true')return;const cat=el.closest('[data-filter]')?.dataset.filter||'';setIcon(el,categoryIcons[cat]||'sparkles');});
- root.querySelectorAll?.('.hero-art .float').forEach(el=>leadingIcon(el));
- root.querySelectorAll?.('.usp-camera-btn').forEach(el=>leadingIcon(el,'camera'));
- root.querySelectorAll?.('.usp-eye').forEach(el=>{const name=/hide/i.test(el.getAttribute('aria-label')||'')?'eyeoff':'eye';if(el.dataset.uspIconized!=='true'||!el.querySelector('svg'))setIcon(el,name);});
- root.querySelectorAll?.('.usp-panel-feature-icon').forEach((el,i)=>{if(el.dataset.uspIconized==='true')return;setIcon(el,['zap','tag','refresh','headphones'][i%4]);});
- root.querySelectorAll?.('.usp-tick').forEach(el=>{if(el.dataset.uspIconized!=='true')setIcon(el,'check');});
- root.querySelectorAll?.('.servicevisual').forEach(el=>{if(el.querySelector('img')||el.dataset.uspIconized==='true')return;leadingIcon(el);});
- root.querySelectorAll?.('.usp-account-icon').forEach(el=>{if(el.dataset.uspIconized==='true')return;const first=Array.from((el.textContent||'').trim())[0];if(emojiIcons[first])leadingIcon(el);});
- root.querySelectorAll?.('.usp-course-preview strong,.usp-lesson strong,#uspTikTokActivation h2,#uspPanelLocked h2').forEach(el=>{if(el.dataset.uspIconized==='true')return;const t=(el.textContent||'').trim();if(t.startsWith('🔒'))leadingIcon(el,'lock');});
- root.querySelectorAll?.('[aria-label="Profile picture placeholder"]').forEach(el=>{if(el.dataset.uspIconized!=='true')setIcon(el,'user');});
- root.querySelectorAll?.('#uspAppIdentityStatus,#uspAuthenticatorStatus').forEach(el=>{if(el.dataset.uspIconized==='true')return;const t=(el.textContent||'').trim();if(t.startsWith('✓'))leadingIcon(el,'check');});
- root.querySelectorAll?.('[style*="background:#16a34a"]').forEach(el=>{if(el.dataset.uspIconized!=='true'&&(el.textContent||'').trim()==='✓')setIcon(el,'check');});
+ all(root,'.caticon').forEach(el=>{if(el.dataset.uspIconized==='true')return;const cat=el.closest('[data-filter]')?.dataset.filter||'';setIcon(el,categoryIcons[cat]||'sparkles');});
+ all(root,'.hero-art .float').forEach(el=>leadingIcon(el));
+ all(root,'.usp-camera-btn').forEach(el=>leadingIcon(el,'camera'));
+ all(root,'.usp-eye').forEach(el=>{const name=/hide/i.test(el.getAttribute('aria-label')||'')?'eyeoff':'eye';if(el.dataset.uspIconized!=='true'||!el.querySelector('svg'))setIcon(el,name);});
+ all(root,'.usp-panel-feature-icon').forEach((el,i)=>{if(el.dataset.uspIconized==='true')return;setIcon(el,['zap','tag','refresh','headphones'][i%4]);});
+ all(root,'.usp-tick').forEach(el=>{if(el.dataset.uspIconized!=='true')setIcon(el,'check');});
+ all(root,'.servicevisual').forEach(el=>{if(el.querySelector('img')||el.dataset.uspIconized==='true')return;leadingIcon(el);});
+ all(root,'.usp-account-icon').forEach(el=>{if(el.dataset.uspIconized==='true')return;const first=Array.from((el.textContent||'').trim())[0];if(emojiIcons[first])leadingIcon(el);});
+ all(root,'.usp-course-preview strong,.usp-lesson strong,#uspTikTokActivation h2,#uspPanelLocked h2').forEach(el=>{if(el.dataset.uspIconized==='true')return;const t=(el.textContent||'').trim();if(t.startsWith('🔒'))leadingIcon(el,'lock');});
+ all(root,'[aria-label="Profile picture placeholder"]').forEach(el=>{if(el.dataset.uspIconized!=='true')setIcon(el,'user');});
+ all(root,'#uspAppIdentityStatus,#uspAuthenticatorStatus').forEach(el=>{if(el.dataset.uspIconized==='true')return;const t=(el.textContent||'').trim();if(t.startsWith('✓'))leadingIcon(el,'check');});
+ all(root,'[style*="background:#16a34a"]').forEach(el=>{if(el.dataset.uspIconized!=='true'&&(el.textContent||'').trim()==='✓')setIcon(el,'check');});
 }
 const rootMain=document.querySelector('main')||document.body;
 const loadingTimers=new WeakMap();
 function scanLoading(root=document){
- root.querySelectorAll?.('main *').forEach(el=>{
+ all(root,'main *').forEach(el=>{
   const value=(el.textContent||'').trim();
   if(!/\bloading\b/i.test(value)||value.length>180){
    if(el.classList.contains('usp-loading-message')){clearTimeout(loadingTimers.get(el));loadingTimers.delete(el);el.classList.remove('usp-loading-message');el.removeAttribute('aria-busy');}
@@ -121,8 +122,24 @@ function showGlobalError(){
 }
 window.addEventListener('error',()=>showGlobalError());
 window.addEventListener('unhandledrejection',()=>showGlobalError());
-const observer=new MutationObserver(()=>{refreshIcons(document);scanLoading(document);});
- observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
- refreshIcons(document);scanLoading(document);
+// Initial whole-page pass once. Subsequent DOM work is limited to inserted subtrees.
+refreshIcons(document);scanLoading(document);
+const pendingRoots=new Set();
+let scanScheduled=false;
+function flushAddedSubtrees(){
+ scanScheduled=false;
+ const roots=Array.from(pendingRoots);pendingRoots.clear();
+ const topLevel=roots.filter(node=>!roots.some(other=>other!==node&&other.contains?.(node)));
+ topLevel.forEach(root=>{if(root.isConnected){refreshIcons(root);scanLoading(root);}});
+ if(pendingRoots.size&&!scanScheduled){scanScheduled=true;requestAnimationFrame(flushAddedSubtrees);}
+}
+const observer=new MutationObserver(records=>{
+ records.forEach(record=>record.addedNodes.forEach(node=>{
+  const root=node.nodeType===1?node:node.parentElement;
+  if(root)pendingRoots.add(root);
+ }));
+ if(pendingRoots.size&&!scanScheduled){scanScheduled=true;requestAnimationFrame(flushAddedSubtrees);}
+});
+observer.observe(document.documentElement,{subtree:true,childList:true});
  console.info('USP Marketplace interface enhancements active.');
 })();
