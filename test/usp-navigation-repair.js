@@ -100,7 +100,7 @@
    });
    const count=$('uspCategoryResultCount');if(count)count.textContent=found.length+' service'+(found.length===1?'':'s');
    if(!found.length){
-    const empty=document.createElement('div');empty.className='empty';empty.style.cssText='display:block!important;grid-column:1/-1;padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)';empty.textContent=activePriceFilter?'No services match this price range.':'No approved services in this category yet.';grid.append(empty);
+    const empty=document.createElement('div');empty.className='empty';empty.style.cssText='display:block!important;grid-column:1/-1;padding:28px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)';empty.textContent=activePriceFilter?'No services match this price range.':'No services yet in this category. Approved listings will appear here when available.';grid.append(empty);
    }
   }
   if(opts)opts.onclick=e=>{const b=e.target.closest('[data-subcategory]');if(!b)return;activeSub=b.dataset.subcategory;opts.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();};
