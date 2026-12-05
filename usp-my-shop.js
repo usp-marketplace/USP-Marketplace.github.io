@@ -5,7 +5,7 @@
  const cfg=window.USP_SUPABASE_CONFIG;
  if(!cfg?.url||!cfg?.anonKey||!window.supabase){console.error('USP My Shop: Supabase is not configured.');return;}
  // Reuse the primary signed-in client so every page reads the same auth session.
- const db=window.uspSupabaseClient||window.supabase.createClient(cfg.url,cfg.anonKey);
+ const db=window.uspGetSupabaseClient?.();
  let sequence=0;
  const sellerApplicationCache=new Map();
 
