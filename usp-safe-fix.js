@@ -224,7 +224,7 @@
   if (!nativeLoaders.messages) window.uspRouteLoadMessages = loadMessages;
   if (!nativeLoaders.orders) window.uspRouteLoadOrders = loadOrders;
   if (!nativeLoaders.wallet) window.uspRouteLoadWallet = loadWallet;
-  window.uspTestCoreReady = true;
+
   const initialPage = new URLSearchParams(location.search).get('page');
   if (!false && ['profile','listing','messages','orders','wallet','sellerapply'].includes(initialPage)) {
     db.auth.getUser().then(({data,error}) => {
@@ -355,7 +355,7 @@
       url.searchParams.set('page','marketplace');
       url.searchParams.delete('category');
       history.replaceState({uspPage:'marketplace'},'',url);
-      document.title='USP Marketplace · TEST — UMMI SERVICE PROVIDER';
+      document.title='USP Marketplace — UMMI SERVICE PROVIDER';
       window.scrollTo({top:0,behavior:'instant'});
       setTimeout(() => $('categories')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
       return;
