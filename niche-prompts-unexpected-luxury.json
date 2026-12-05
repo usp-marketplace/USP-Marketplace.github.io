@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "collection": "UNEXPECTED LUXURY LIFE / HUMBLE-LOOKING MAN → ELITE WORLD",
+    "total": 1,
+    "kind": "topics",
+    "order": "newest first"
+  },
+  "prompts": [
+    {
+      "id": "usp-ulm-020",
+      "title": "Cruise Staff Mistook Him for a Worker — He Takes the Captain's Suite on His Own Ship — Powered by USP Marketplace",
+      "category": "UNEXPECTED LUXURY LIFE / HUMBLE-LOOKING MAN → ELITE WORLD",
+      "tool": "",
+      "image_url": "https://usp-marketplace.github.io/assets/niche/usp-ulm-020-cruise.webp",
+      "prompt": "Cruise Staff Mistook Him for a Worker — He Takes the Captain's Suite on His Own Ship — Powered by USP Marketplace",
+      "topic_only": true
+    }
+  ]
+}

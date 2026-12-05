@@ -1,0 +1,13 @@
+/* USP TEST SAFE CORE PATCH — styling only */
+#uspSafeMenuPanel{position:absolute;z-index:5000;top:70px;left:14px;display:flex;flex-direction:column;gap:5px;min-width:220px;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+#uspSafeMenuPanel.hidden{display:none}
+#uspSafeMenuPanel button{border:0;background:transparent;color:var(--text);text-align:left;padding:11px;border-radius:9px;cursor:pointer}
+#uspSafeMenuPanel button:hover{background:var(--surface2)}
+.usp-safe-footer-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.usp-safe-footer-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:650}
+.usp-safe-footer-links a:hover{color:var(--blue);text-decoration:underline}
+#uspSafePage .my-service-item,#uspConversationList .my-service-item,#uspReceivedOrdersList .my-service-item,#uspWalletHistory .my-service-item{padding:14px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+#uspSafePage .my-service-item p{margin:7px 0}
+#uspProfilePage .profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#uspProfilePage .profile-field-full{grid-column:1/-1}
+@media(max-width:640px){#uspProfilePage .profile-fields{grid-template-columns:1fr}.usp-safe-footer-links{gap:12px}}
