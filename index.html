@@ -1879,7 +1879,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  });
  async function refreshSupport(){
   const mine=document.getElementById('uspMyTickets');
-  if(false){currentUser=null;mine.textContent='Please sign in to continue: sample support only. No account lookup or private tickets are loaded.';return;}
+  
   const {data:{user}}=await sb.auth.getUser();currentUser=user;
   if(!user){mine.textContent='Please log in first, then open Support again.';return;}
   const {data,error}=await sb.from('usp_support_tickets').select('id,category,subject,message,status,admin_reply,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10);
@@ -2324,7 +2324,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  } }
  async function loadDepositHistory(){
   const panel=$('uspDepositHistoryPanel');
-  if(false){panel.textContent='No account transaction history is displayed in Please sign in to continue.';return;}
+  
   panel.textContent='Loading all deposits…';
   try{
    const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in to view deposit history.');
@@ -2344,7 +2344,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  }
  async function loadWithdrawHistory(){
   const panel=$('uspWithdrawHistoryPanel');
-  if(false){panel.textContent='No account transaction history is displayed in Please sign in to continue.';return;}
+  
   panel.textContent='Loading all withdrawals…';
   try{
    const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error('Please sign in to view withdrawal history.');
@@ -2585,7 +2585,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   window.uspRouterStep='account-pages-create';
   const aboutPage=makePage('uspAboutPage','About USP Marketplace');
-  aboutPage.innerHTML=`<div class="sectionhead"><div><h2>About USP Marketplace</h2><p>Connecting skills with opportunities, worldwide.</p></div></div><div class="step"><h3>What is USP Marketplace?</h3><p>USP (Ummi Service Provider) is a marketplace designed to bring buyers and independent service providers together in one place. Buyers can discover services, compare listings and contact providers. Sellers can create a shop presence and offer their digital skills and services.</p><h3>For buyers</h3><p>Browse categories, review service details, discuss requirements with a seller and place an order when you are ready. Keep order discussions and delivery records inside USP so there is a clear history if support is needed.</p><h3>For sellers</h3><p>Create a service listing with its title, description, price, delivery time and required images. Every new listing is submitted as <strong>Pending Admin Approval</strong>. It is not published as approved until the USP admin reviews and approves it.</p><h3>How it works</h3><ol><li>Browse services or create an account.</li><li>Review the service details and agree the requirements.</li><li>Use the marketplace order and messaging flow to coordinate work.</li><li>The seller delivers the work and the buyer confirms it, or raises a dispute for review.</li></ol><p>Features and payment availability may vary while the marketplace is being tested.</p></div>`;
+  aboutPage.innerHTML=`<div class="sectionhead"><div><h2>About USP Marketplace</h2><p>Connecting skills with opportunities, worldwide.</p></div></div><div class="step"><h3>What is USP Marketplace?</h3><p>USP (Ummi Service Provider) is a marketplace designed to bring buyers and independent service providers together in one place. Buyers can discover services, compare listings and contact providers. Sellers can create a shop presence and offer their digital skills and services.</p><h3>For buyers</h3><p>Browse categories, review service details, discuss requirements with a seller and place an order when you are ready. Keep order discussions and delivery records inside USP so there is a clear history if support is needed.</p><h3>For sellers</h3><p>Create a service listing with its title, description, price, delivery time and required images. Every new listing is submitted as <strong>Pending Admin Approval</strong>. It is not published as approved until the USP admin reviews and approves it.</p><h3>How it works</h3><ol><li>Browse services or create an account.</li><li>Review the service details and agree the requirements.</li><li>Use the marketplace order and messaging flow to coordinate work.</li><li>The seller delivers the work and the buyer confirms it, or raises a dispute for review.</li></ol></div>`;
   const termsPage=makePage('uspTermsPage','Terms of Service');
   termsPage.innerHTML=`<div class="sectionhead"><div><h2>Terms of Service</h2><p>Rules for using USP Marketplace.</p></div></div><div class="step"><p>By using USP Marketplace, you agree to use the platform lawfully, provide accurate information and treat other members respectfully.</p><h3>1. Accounts</h3><ul><li>Keep your login credentials secure and do not impersonate another person.</li><li>You are responsible for activity carried out through your account.</li><li>USP may restrict accounts involved in fraud, abuse, scams, harassment or attempts to bypass marketplace protections.</li></ul><h3>2. Service listings and admin approval</h3><ul><li>Listings must contain accurate titles, descriptions, prices, delivery times and relevant images.</li><li><strong>Every new or edited listing requiring review is Pending Admin Approval until an administrator approves it.</strong> Submission does not mean approval or publication.</li><li>USP may reject, request changes to, pause or remove listings that are misleading, prohibited or violate marketplace rules.</li></ul><h3>3. Deposits and wallet proof</h3><ul><li>Where wallet deposits are enabled, the supported network and deposit address shown by USP must be followed exactly.</li><li><strong>A deposit submission must include the transaction ID (TXID) and a screenshot of the transaction proof.</strong> Incomplete proof may remain pending or be rejected.</li><li>Deposits remain Pending until verified and approved by USP administration. Do not treat a submitted deposit as available wallet balance before approval.</li><li>Never send funds to an address or network that is not displayed in your authenticated USP wallet.</li></ul><h3>4. Orders, payments and delivery</h3><ul><li>Review the final order amount, applicable platform fees, delivery time and requirements before accepting an order.</li><li>Wallet deductions, seller proceeds, holds and withdrawal fees are applied according to the amounts and rules shown in the wallet/order flow at the time of the transaction.</li><li>Sellers must deliver the agreed work on time and buyers must provide clear requirements and respond reasonably.</li><li>Keep order-related communication and delivery evidence within USP wherever possible.</li></ul><h3>5. Disputes and refunds</h3><ul><li>If work is not delivered, is materially different from the agreed requirements or another order issue occurs, use the dispute/support process promptly and provide evidence.</li><li>USP may review order messages, delivery evidence and transaction records before deciding an appropriate resolution.</li><li>Funds may be held while a dispute is under review. Refunds and seller payouts follow the applicable marketplace rules and the final admin decision.</li></ul><h3>6. Prohibited conduct</h3><p>Fraud, fake proof, stolen or unauthorized content, harassment, manipulation of reviews, attempts to move protected transactions off-platform, and misuse of another member's personal information are not allowed.</p><h3>7. Changes</h3><p>USP may update these terms as features evolve. Continued use after an update means you accept the revised terms. Contact Support Chat if you have questions.</p></div>`;
   const privacyPage=makePage('uspPrivacyPage','Privacy Policy');
@@ -3732,7 +3732,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  async function showPurchaseState(){
   const panel=$('uspTikTokPurchase');if(!panel)return;
   try{
-   if(false){panel.innerHTML='';panel.style.display='none';$('uspTikTokActivation')?.classList.remove('hidden');return;}
+   
    const user=await current();
    if(!user){panel.innerHTML='';panel.style.display='none';$('uspTikTokActivation')?.classList.remove('hidden');return;}
    const {data:purchase,error}=await db.from('usp_university_purchases').select('id,status,created_at').eq('buyer_id',user.id).eq('course_slug','tiktok-course').order('created_at',{ascending:false}).limit(1).maybeSingle();
