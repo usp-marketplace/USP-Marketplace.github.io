@@ -1651,7 +1651,7 @@ window.uspForceAccountRoute=forceAccountRoute;
      if(rawPhone&&(!window.uspValidateProfilePhone?.()||!window.uspGetProfilePhoneE164?.()))throw new Error('Please enter a valid phone number with the correct number of digits for the selected country.');
      if(phoneErrorBox)phoneErrorBox.textContent='';
      const payload={id:user.id,full_name:document.getElementById('profileFullName').value.trim(),username:document.getElementById('profileUsername').value.trim()||null,country:document.getElementById('profileCountry').value.trim()||null,date_of_birth:document.getElementById('profileDob').value||null,gender:document.getElementById('profileGender').value||null};
-     const {error}=await waitWithTimeout(client.from('profiles').upsert(payload,{onConflict:'id'}),'Profile save');
+     const {error}=await waitWithTimeout(client.from('profiles').update({full_name:payload.full_name,username:payload.username,country:payload.country,date_of_birth:payload.date_of_birth,gender:payload.gender}).eq('id',user.id),'Profile save');
      if(error)throw error;
      const fullPhone=rawPhone?(window.uspGetProfilePhoneE164?.()||''):'';
      const {error:phoneError}=await waitWithTimeout(client.auth.updateUser({data:{...(user.user_metadata||{}),phone_number:fullPhone}}),'Phone details save');
