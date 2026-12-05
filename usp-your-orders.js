@@ -6,7 +6,7 @@
     console.error('USP Your Orders: Supabase configuration is unavailable.');
     return;
   }
-  const db = window.uspSupabaseClient || window.supabase.createClient(cfg.url, cfg.anonKey);
+  const db = window.uspGetSupabaseClient?.();
   const $ = id => document.getElementById(id);
   let requestNo = 0;
 
