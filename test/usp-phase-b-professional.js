@@ -26,7 +26,7 @@ const paths={
  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
  eyeoff:'<path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/>',
  bag:'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
- mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',\n bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
  scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.2 8.2 12 12M8.2 15.8 20 4"/>',
  phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
  palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.7-4.3 1.8 1.8 0 0 1 1.3-3.1H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z"/><path d="M7.5 10h.01M10 7h.01M15 7.5h.01M17 10h.01"/>',
@@ -57,7 +57,7 @@ function setIcon(el,name,label){
  el.dataset.uspIconized='true';
 }
 const categoryIcons={'AI TOOL':'sparkles','AI VIDEOS':'bot','FACEBOOK':'user','IMAGE EDITING TOOL':'image','INSTAGRAM':'camera','PANEL':'chart','TIKTOK':'music','Other':'plus','X (TWITTER)':'message','VIDEO EDITING TOOL':'video','VOICE GENERATION TOOL':'mic','VPN TOOLS':'lock','YOUTUBE':'video'};
-const emojiIcons={'🎬':'video','✦':'sparkles','🌐':'globe','📈':'chart','✨':'sparkles','🤖':'bot','🖼':'image','📸':'camera','📊':'chart','♪':'music','➕':'plus','🎙':'mic','🔒':'lock','💰':'dollar','📍':'pin','✕':'x','✓':'check','📷':'camera','🤳':'user','☀':'sun','☾':'moon','★':'star','👁':'eye','🙈':'eyeoff','🛍':'bag','✉':'mail','✂':'scissors','▶':'video','📱':'phone','🎨':'palette','💻':'monitor','✍':'pencil','👤':'user','🛡':'shield','💳':'card','⚡':'zap','🏷':'tag','🔄':'refresh','🎧':'headphones','🎓':'cap','♟':'user'};
+const emojiIcons={'🎬':'video','✦':'sparkles','🔔':'bell','🏪':'briefcase','🌐':'globe','📈':'chart','✨':'sparkles','🤖':'bot','🖼':'image','📸':'camera','📊':'chart','♪':'music','➕':'plus','🎙':'mic','🔒':'lock','💰':'dollar','📍':'pin','✕':'x','✓':'check','📷':'camera','🤳':'user','☀':'sun','☾':'moon','★':'star','👁':'eye','🙈':'eyeoff','🛍':'bag','✉':'mail','✂':'scissors','▶':'video','📱':'phone','🎨':'palette','💻':'monitor','✍':'pencil','👤':'user','🛡':'shield','💳':'card','⚡':'zap','🏷':'tag','🔄':'refresh','🎧':'headphones','🎓':'cap','♟':'user'};
 function leadingIcon(el,name){
  if(!el||el.dataset.uspIconized==='true')return;
  const text=(el.textContent||'').trim();const first=Array.from(text)[0];
@@ -70,6 +70,7 @@ function refreshIcons(root=document){
  const theme=root.querySelector?.('#themeToggle');if(theme){const dark=document.documentElement.dataset.theme==='dark';if(theme.dataset.uspIconized!=='true'||!theme.querySelector('svg'))setIcon(theme,dark?'sun':'moon');}
  const profile=root.querySelector?.('.usp-profile-icon');if(profile&&profile.dataset.uspIconized!=='true')setIcon(profile,'user');
  const support=root.querySelector?.('#uspSupportFab');if(support&&support.dataset.uspIconized!=='true')setIcon(support,'mail',' USP Support');
+ const notification=root.querySelector?.('#uspNotificationBell');if(notification&&notification.dataset.uspIconized!=='true'){Array.from(notification.childNodes).forEach(n=>{if(n.nodeType===3)n.remove();});notification.insertBefore(icon('bell'),notification.firstChild);notification.insertBefore(document.createTextNode(' Notifications '),notification.querySelector('#uspNotificationCount'));notification.dataset.uspIconized='true';}
  const map=root.querySelector?.('#uspOpenLocationMap');if(map&&map.dataset.uspIconized!=='true')setIcon(map,'pin',' Select Location on Map');
  const close=root.querySelector?.('#uspCloseLocationMap');if(close&&close.dataset.uspIconized!=='true')setIcon(close,'x');
  root.querySelectorAll?.('.caticon').forEach(el=>{if(el.dataset.uspIconized==='true')return;const cat=el.closest('[data-filter]')?.dataset.filter||'';setIcon(el,categoryIcons[cat]||'sparkles');});
