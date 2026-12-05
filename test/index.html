@@ -3321,6 +3321,10 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   const item=target.closest('#uspAccountMenu [data-page]');
   if(item){
+   // Guest menu items also carry data-page so the legacy menu builder does not
+   // append duplicate University/Panel entries. Let the guest menu's later
+   // window-capture handler own those clicks instead of routing them here.
+   if(window.uspGuestDemoActive&&item.hasAttribute('data-guest-page'))return;
    const requested=item.dataset.page;
    if(requested==='logout')return; // Let the authenticated sign-out handler run.
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
