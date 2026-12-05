@@ -66,7 +66,7 @@ function leadingIcon(el,name){
  const label=text.slice(first.length).replace(/^[\uFE0F\uFE0E]\s*/,'');
  setIcon(el,emojiIcons[first]||name,label);
 }
-function all(root,selector){const nodes=Array.from(all(root,selector)||[]);if(root.matches?.(selector))nodes.unshift(root);return nodes;}
+function all(root,selector){const nodes=Array.from(root.querySelectorAll?.(selector)||[]);if(root.matches?.(selector))nodes.unshift(root);return nodes;}
 function refreshIcons(root=document){
  const hamburger=root.querySelector?.('#uspHamburger');if(hamburger&&hamburger.dataset.uspIconized!=='true')setIcon(hamburger,'menu');
  const theme=root.querySelector?.('#themeToggle');if(theme){const dark=document.documentElement.dataset.theme==='dark';if(theme.dataset.uspIconized!=='true'||!theme.querySelector('svg'))setIcon(theme,dark?'sun':'moon');}
