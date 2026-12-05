@@ -10,7 +10,7 @@
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const categories = [
-    'AI TOOL','AI VIDEOS','FACEBOOK','IMAGE EDITING TOOL','INSTAGRAM','PANEL','TIKTOK','SOMETHING ELSE',
+    'AI TOOL','AI VIDEOS','FACEBOOK','IMAGE EDITING TOOL','INSTAGRAM','PANEL','TIKTOK','Other',
     'X (TWITTER)','VIDEO EDITING TOOL','VOICE GENERATION TOOL','VPN TOOLS','YOUTUBE'
   ];
   const subcategories = {
