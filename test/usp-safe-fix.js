@@ -21,6 +21,7 @@
     'INSTAGRAM':['Instagram Account','Instagram Services','Instagram Monetize Account'],
     'PANEL':['SMM Panel'],
     'TIKTOK':['TikTok Account','TikTok Monetize Account','TikTok Services','TikTok Shop'],
+    'OTHER':['Graphic Design','Content Writing','Web Development','Digital Marketing','Ads Management','Page Management','Other Services'],
     'X (TWITTER)':['X Account','X Monetize Account','X Services'],
     'VIDEO EDITING TOOL':['Adobe After Effects','Adobe Premiere Pro','CapCut','DaVinci Resolve','Final Cut Pro','Filmora','InShot','Kinemaster','Runway','Veed.io'],
     'VOICE GENERATION TOOL':['ElevenLabs','Murf AI','Speechify Studio','WellSaid Labs','Fliki','PlayHT','TTSMaker','Fish Audio','Hume Octave','NaturalReader'],
