@@ -3883,7 +3883,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  const observer=new MutationObserver(()=>{if($('uspUniversityPage')&&!$('uspUniversityPage').dataset.courseRuntime){$('uspUniversityPage').dataset.courseRuntime='1';initialize();}});
  observer.observe(document.documentElement,{childList:true,subtree:true});
  if($('uspUniversityPage')){ $('uspUniversityPage').dataset.courseRuntime='1';initialize(); }
- db.auth.onAuthStateChange((_event,session)=>{if($('uspUniversityPage')){if(courseViewerId&&session?.user?.id!==courseViewerId){$('uspTikTokLessons')?.replaceChildren();courseViewerId=null;}showPurchaseState();loadAdminQueue();}});
+ db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{if($('uspUniversityPage')){if(courseViewerId&&session?.user?.id!==courseViewerId){$('uspTikTokLessons')?.replaceChildren();courseViewerId=null;}showPurchaseState();loadAdminQueue();}},0);});
 })();
 </script>
 <script id="uspPanelPaidAccessRuntime">
@@ -3959,7 +3959,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   catch(err){alert(err.message||String(err));b.disabled=false;}
  });
  window.uspPanelRefresh=refresh;
- db.auth.onAuthStateChange(()=>{if($('uspPanelPage'))refresh();});
+ db.auth.onAuthStateChange(()=>{setTimeout(()=>{if($('uspPanelPage'))refresh();},0);});
 })();
 </script>
 <script src="/usp-notifications.js?v=3"></script>
