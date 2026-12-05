@@ -56,8 +56,8 @@ function setIcon(el,name,label){
  if(label)el.append(document.createTextNode(label));
  el.dataset.uspIconized='true';
 }
-const categoryIcons={'AI TOOL':'sparkles','AI VIDEOS':'bot','FACEBOOK':'users','IMAGE EDITING TOOL':'image','INSTAGRAM':'camera','PANEL':'chart','TIKTOK':'music','Other':'plus','X (TWITTER)':'message','VIDEO EDITING TOOL':'video','VOICE GENERATION TOOL':'mic','VPN TOOLS':'lock','YOUTUBE':'video'};
-const emojiIcons={'🎬':'video','✦':'sparkles','🌐':'globe','📈':'chart','✨':'sparkles','🤖':'bot','🖼':'image','📸':'camera','📊':'chart','♪':'music','➕':'plus','🎙':'mic','🔒':'lock','💰':'dollar','📍':'pin','✕':'x','✓':'check','📷':'camera','🤳':'user','☀':'sun','☾':'moon','★':'star','👁':'eye','🙈':'eyeoff','🛍':'bag','✉':'mail','✂':'scissors','📱':'phone','🎨':'palette','💻':'monitor','✍':'pencil','👤':'user','🛡':'shield','💳':'card','⚡':'zap','🏷':'tag','🔄':'refresh','🎧':'headphones','🎓':'cap','♟':'user'};
+const categoryIcons={'AI TOOL':'sparkles','AI VIDEOS':'bot','FACEBOOK':'user','IMAGE EDITING TOOL':'image','INSTAGRAM':'camera','PANEL':'chart','TIKTOK':'music','Other':'plus','X (TWITTER)':'message','VIDEO EDITING TOOL':'video','VOICE GENERATION TOOL':'mic','VPN TOOLS':'lock','YOUTUBE':'video'};
+const emojiIcons={'🎬':'video','✦':'sparkles','🌐':'globe','📈':'chart','✨':'sparkles','🤖':'bot','🖼':'image','📸':'camera','📊':'chart','♪':'music','➕':'plus','🎙':'mic','🔒':'lock','💰':'dollar','📍':'pin','✕':'x','✓':'check','📷':'camera','🤳':'user','☀':'sun','☾':'moon','★':'star','👁':'eye','🙈':'eyeoff','🛍':'bag','✉':'mail','✂':'scissors','▶':'video','📱':'phone','🎨':'palette','💻':'monitor','✍':'pencil','👤':'user','🛡':'shield','💳':'card','⚡':'zap','🏷':'tag','🔄':'refresh','🎧':'headphones','🎓':'cap','♟':'user'};
 function leadingIcon(el,name){
  if(!el||el.dataset.uspIconized==='true')return;
  const text=(el.textContent||'').trim();const first=Array.from(text)[0];
@@ -80,7 +80,7 @@ function refreshIcons(root=document){
  root.querySelectorAll?.('.usp-tick').forEach(el=>{if(el.dataset.uspIconized!=='true')setIcon(el,'check');});
  root.querySelectorAll?.('.servicevisual').forEach(el=>{if(el.querySelector('img')||el.dataset.uspIconized==='true')return;leadingIcon(el);});
  root.querySelectorAll?.('.usp-account-icon').forEach(el=>{if(el.dataset.uspIconized==='true')return;const first=Array.from((el.textContent||'').trim())[0];if(emojiIcons[first])leadingIcon(el);});
- root.querySelectorAll?.('.usp-course-preview strong,.usp-lesson strong,#uspPanelLocked h2').forEach(el=>{if(el.dataset.uspIconized==='true')return;const t=(el.textContent||'').trim();if(t.startsWith('🔒'))leadingIcon(el,'lock');});
+ root.querySelectorAll?.('.usp-course-preview strong,.usp-lesson strong,#uspPanelLocked h2,#uspCourseActivation h2').forEach(el=>{if(el.dataset.uspIconized==='true')return;const t=(el.textContent||'').trim();if(t.startsWith('🔒'))leadingIcon(el,'lock');});
  root.querySelectorAll?.('[aria-label="Demo profile picture placeholder"]').forEach(el=>{if(el.dataset.uspIconized!=='true')setIcon(el,'user');});
  root.querySelectorAll?.('#uspAppIdentityStatus,#uspAuthenticatorStatus').forEach(el=>{if(el.dataset.uspIconized==='true')return;const t=(el.textContent||'').trim();if(t.startsWith('✓'))leadingIcon(el,'check');});
  root.querySelectorAll?.('[style*="background:#16a34a"]').forEach(el=>{if(el.dataset.uspIconized!=='true'&&(el.textContent||'').trim()==='✓')setIcon(el,'check');});
@@ -119,10 +119,12 @@ const rootMain=document.querySelector('main')||document.body;
 const loadingTimers=new WeakMap();
 function scanLoading(root=document){
  root.querySelectorAll?.('main *').forEach(el=>{
-  if(el.children.length)return;
   const value=(el.textContent||'').trim();
-  if(!/\bloading\b/i.test(value)||value.length>180)return;
-  if(loadingTimers.has(el))return;
+  if(!/\bloading\b/i.test(value)||value.length>180){
+   if(el.classList.contains('usp-loading-message')){clearTimeout(loadingTimers.get(el));loadingTimers.delete(el);el.classList.remove('usp-loading-message');el.removeAttribute('aria-busy');}
+   return;
+  }
+  if(el.children.length||loadingTimers.has(el))return;
   el.classList.add('usp-loading-message');el.setAttribute('aria-live','polite');el.setAttribute('aria-busy','true');
   const timer=setTimeout(()=>{
    if(!el.isConnected)return;
@@ -131,6 +133,7 @@ function scanLoading(root=document){
     el.classList.remove('usp-loading-message');el.removeAttribute('aria-busy');el.setAttribute('role','alert');
     el.textContent='This section could not be loaded. Please refresh the page and try again.';
    }else{el.classList.remove('usp-loading-message');el.removeAttribute('aria-busy');}
+   loadingTimers.delete(el);
   },25000);
   loadingTimers.set(el,timer);
  });
