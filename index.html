@@ -1323,6 +1323,46 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
  if(configured && window.supabase) client=window.uspGetSupabaseClient();
  // Share the authenticated application client with page modules to avoid competing auth sessions.
  if(client) window.uspSupabaseClient=client;
+  function describeSignupError(err){
+   const code=String(err?.code||err?.error_code||'').toLowerCase();
+   const detail=String(err?.message||err?.msg||err||'').trim();
+   if(code==='email_address_not_authorized'||/email address not authorized/i.test(detail)){
+    return "Supabase's default email service only sends to authorized team addresses. USP needs custom SMTP configured before it can send confirmation emails to new users.";
+   }
+   if(code==='over_email_send_rate_limit'||Number(err?.status)===429||/email rate limit exceeded/i.test(detail)){
+    return "Supabase has reached its email sending limit. Please try again later; production signup requires custom SMTP and an appropriate Auth email rate limit.";
+   }
+   if(/error sending confirmation email/i.test(detail)){
+    return "Supabase could not send the confirmation email. The redirect URL is being supplied by USP; please check Supabase Auth SMTP, email delivery and rate-limit settings.";
+   }
+   return detail||'Account creation failed. Please try again.';
+  }
+  // Bind Google sign-in in the authentication dialog's own startup path.
+  const googleButton=document.getElementById('uspGoogleAuth');
+  if(googleButton&&!googleButton.dataset.uspAuthHandler){
+   googleButton.dataset.uspAuthHandler='1';
+   googleButton.addEventListener('click',async event=>{
+    event.preventDefault();
+    if(!client){message.textContent='Google sign-in is unavailable because the Supabase client did not initialize. Please refresh and try again.';return;}
+    const originalLabel=googleButton.textContent;
+    googleButton.disabled=true;
+    googleButton.textContent='Connecting to Google…';
+    message.textContent='Connecting to Google…';
+    try{
+     const {data,error}=await client.auth.signInWithOAuth({
+      provider:'google',
+      options:{redirectTo:new URL('/',window.location.origin).href}
+     });
+     if(error)throw error;
+     if(!data?.url)throw new Error('Supabase did not return a Google authorization URL. Google may not be enabled or its OAuth credentials may be incomplete in Supabase Auth.');
+     message.textContent='Redirecting to Google…';
+    }catch(err){
+     message.textContent='Google sign-in could not start: '+String(err?.message||err?.error_description||err||'Unknown error');
+     googleButton.disabled=false;
+     googleButton.textContent=originalLabel;
+    }
+   });
+  }
  function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');password.minLength=6;if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
  function forceAccountRoute(page,writeUrl=true){
   // Security is rendered only by the central SPA router, including direct ?page=security loads.
@@ -1936,7 +1976,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    try{
     if(mode==='signup'){
       const fullName=nameInput.value.trim(), accountType='buyer';
-      const {data,error}=await client.auth.signUp({email,password:pass,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{full_name:fullName,account_type:accountType}}});
+      const {data,error}=await client.auth.signUp({email,password:pass,options:{emailRedirectTo:new URL('/',window.location.origin).href,data:{full_name:fullName,account_type:accountType}}});
       if(error) throw error;
       message.textContent=data.session?'Account created. You are signed in.':'Account created. Please check your email to confirm your account.';
       if(data.session)showSignedInSecure(data.session.user);
@@ -1946,7 +1986,7 @@ window.uspForceAccountRoute=forceAccountRoute;
       message.textContent='You are signed in. Welcome back!';
       await showSignedInSecure(data.user);window.uspCloseAuthDialog?.();
     }
-   }catch(err){message.textContent=err.message||'Something went wrong. Please try again.';}
+   }catch(err){message.textContent=mode==='signup'?describeSignupError(err):(err?.message||'Something went wrong. Please try again.');}
    finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create account':'Log in';}
  });
   // A direct auth URL must open the same dialog as clicking the header controls.
@@ -2591,7 +2631,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    msg.textContent='Withdrawal '+data.withdrawal_id+' is PROCESSING. Net payout: '+fmt(data.net_amount)+'.';$('uspCashoutForm').reset();await loadWallet();
   }catch(err){msg.textContent=err.message||'Cash-out request failed.';}finally{btn.disabled=false;}
  });
- $('uspGoogleAuth').addEventListener('click',async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)$('authMessage').textContent=error.message;});
+ // Google OAuth is bound directly by the authentication dialog initializer above.
  async function setUser(user){
   currentUser=user;if(!user)return;
   if(!new URLSearchParams(location.search).has('page')||new URLSearchParams(location.search).get('page')==='dashboard')window.uspNavigate?.('marketplace');
