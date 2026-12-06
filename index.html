@@ -1839,7 +1839,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.add('hidden');});
  if(client){
    loadPublicServices();
-   client.auth.getSession().then(({data})=>{if(data.session)showSignedInSecure(data.session.user);});
+   client.auth.getSession().then(({data})=>{if(data.session){await showSignedInSecure(data.session.user);window.uspCloseAuthDialog?.();}});
    client.auth.onAuthStateChange((event,session)=>{
      if(event==='PASSWORD_RECOVERY'){
        overlay.classList.remove('hidden');
@@ -1872,7 +1872,7 @@ window.uspForceAccountRoute=forceAccountRoute;
       const {data,error}=await client.auth.signInWithPassword({email,password:pass});
       if(error) throw error;
       message.textContent='You are signed in. Welcome back!';
-      await showSignedInSecure(data.user);
+      await showSignedInSecure(data.user);window.uspCloseAuthDialog?.();
     }
    }catch(err){message.textContent=err.message||'Something went wrong. Please try again.';}
    finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create account':'Log in';}
@@ -4079,5 +4079,5 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/usp-phase-b-professional.js?v=7"></script>
 <script src="/niche-master-prompts.js?v=4"></script>
 <script src="/usp-live-menu.js?v=1"></script>
-<script src="/usp-fix-round.js?v=3"></script>
+<script src="/usp-fix-round.js?v=4"></script>
 </body></html>
