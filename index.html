@@ -847,12 +847,12 @@ body:not(.usp-account-view) .usp-dashboard-only{display:none!important}
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
-<button class="menu hidden" id="uspHamburger" type="button" aria-label="Open account menu">☰</button>
+<button class="menu" id="uspHamburger" type="button" aria-label="Open account menu" aria-expanded="false">☰</button>
 <a class="brand" href="/" aria-label="USP Marketplace home"><img src="/logo.png" alt="USP Marketplace" style="display:block;width:155px;max-width:36vw;height:auto;object-fit:contain"></a>
 <a class="usp-seller-header" id="uspSellerHeaderButton" href="#join">＋ Become a Seller</a>
 
 <div class="navactions"><button class="theme" id="themeToggle" aria-label="Toggle color theme">☾</button><a class="btn secondary" href="#login" data-auth="login">Log in</a><a class="btn" href="#signup" data-auth="signup">Join USP</a><button class="btn secondary hidden" id="uspProfileButton" type="button"><span class="usp-profile-icon" aria-hidden="true">♟</span><span>Profile</span></button></div>
-</div></header>
+</div><div id="uspAccountMenu" class="hidden" aria-label="USP navigation menu"></div></header>
 <main>
 
 
@@ -1021,10 +1021,24 @@ updateThemeButton();
 toggle.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=next;localStorage.setItem('usp-theme',next);updateThemeButton();});
 document.getElementById('year').textContent=new Date().getFullYear();
 const publicMenuToggle=null,publicNavLinks=null;
-/* Public navigation is now consolidated into the single hamburger menu. */
+/* One menu control for guests and signed-in users; content is populated by usp-live-menu.js. */
 document.addEventListener('click',e=>{
  const accountMenu=document.getElementById('uspAccountMenu'),accountToggle=document.getElementById('uspHamburger');
- if(accountMenu&&!accountMenu.classList.contains('hidden')&&!accountMenu.contains(e.target)&&!accountToggle?.contains(e.target))accountMenu.classList.add('hidden');
+ if(e.target.closest('#uspHamburger')&&accountMenu){
+  const opening=accountMenu.classList.contains('hidden');
+  accountMenu.classList.toggle('hidden',!opening);
+  accountToggle.setAttribute('aria-expanded',String(opening));return;
+ }
+ const menuItem=e.target.closest('#uspAccountMenu [data-page]');
+ if(menuItem&&accountMenu){
+  const page=menuItem.dataset.page;if(page==='niche-master-prompts')return;
+  accountMenu.classList.add('hidden');accountToggle?.setAttribute('aria-expanded','false');
+  if(page==='marketplace'&&menuItem.dataset.section){window.uspNavigate?.('marketplace');setTimeout(()=>document.getElementById(menuItem.dataset.section)?.scrollIntoView({behavior:'smooth'}),120);return;}
+  window.uspNavigate?.(page);return;
+ }
+ if(accountMenu&&!accountMenu.classList.contains('hidden')&&!accountMenu.contains(e.target)&&!accountToggle?.contains(e.target)){
+  accountMenu.classList.add('hidden');accountToggle?.setAttribute('aria-expanded','false');
+ }
 });
 const input=document.getElementById('searchInput'), count=document.getElementById('resultCount');
 function filterServices(term){
@@ -1743,8 +1757,9 @@ window.uspForceAccountRoute=forceAccountRoute;
    if(error){console.warn('Could not load public services:',error.message);return;}
    grid.querySelectorAll('[data-live-service="true"]').forEach(el=>el.remove());
    const categoryNames=["AI TOOL","AI VIDEOS","FACEBOOK","IMAGE EDITING TOOL","INSTAGRAM","PANEL","TIKTOK","Other","X (TWITTER)","VIDEO EDITING TOOL","VOICE GENERATION TOOL","VPN TOOLS","YOUTUBE"];
+   const normalizeCategory=value=>{const raw=String(value||'Other').trim(),upper=raw.toUpperCase();return upper==='OTHER'?'Other':(['TWEETER','TWITTER'].includes(upper)?'X (TWITTER)':upper==='PANNEL'?'PANEL':upper==='VOICE EDITING TOOL'?'VOICE GENERATION TOOL':upper==='YOUTUBE SERVICES'?'YOUTUBE':upper==='AI TOOLS'?'AI TOOL':upper==='AI VIDEO'?'AI VIDEOS':raw);};
    const categoryCounts=Object.fromEntries(categoryNames.map(name=>[name,0]));
-   data.forEach(item=>{const raw=String(item.category||'').trim(),key=categoryNames.find(name=>name===((raw.toUpperCase()==='OTHER')?'Other':(raw.toUpperCase()==='TWEETER'||raw.toUpperCase()==='TWITTER')?'X (TWITTER)':raw.toUpperCase()==='PANNEL'?'PANEL':raw.toUpperCase()==='VOICE EDITING TOOL'?'VOICE GENERATION TOOL':raw));if(key)categoryCounts[key]++;});
+   data.forEach(item=>{const key=normalizeCategory(item.category);if(Object.prototype.hasOwnProperty.call(categoryCounts,key))categoryCounts[key]++;});
    document.querySelectorAll('#uspCategoryFilters .usp-filter-category').forEach(button=>{
     const key=button.dataset.catFilter;
     const amount=key==='all'?data.length:(categoryCounts[key]||0);
@@ -1752,7 +1767,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    });
    const iconMap={'Video Editing':'🎬','CapCut Editing':'✂️','AI Video Creation':'🤖','TikTok Services':'♪','YouTube Services':'▶️','Facebook Services':'f','Social Media':'📱','Social Media Management':'📊','Monetization Support':'💰','Graphic Design':'🎨','Web Development':'💻','Digital Marketing':'📈','Writing':'✍️'};
    data.forEach(item=>{
-    const article=document.createElement('article');article.className='service';article.dataset.category=(String(item.category||'Other').toUpperCase()==='OTHER'?'Other':['TWEETER','TWITTER'].includes(String(item.category||'Other').toUpperCase())?'X (TWITTER)':String(item.category||'Other').toUpperCase()==='PANNEL'?'PANEL':String(item.category||'Other').toUpperCase()==='VOICE EDITING TOOL'?'VOICE GENERATION TOOL':item.category||'Other');article.dataset.subcategory=item.subcategory||'';article.dataset.liveService='true';article.dataset.serviceId=item.id;article.dataset.sellerId=item.seller_id||'';article.dataset.price=String(item.price||0);article.dataset.deliveryMinutes=String(item.delivery_time_minutes||((item.delivery_days||0)*1440));article.dataset.imagePaths=JSON.stringify(item.image_paths||[]);
+    const article=document.createElement('article');article.className='service';article.dataset.category=normalizeCategory(item.category);article.dataset.subcategory=item.subcategory||'';article.dataset.liveService='true';article.dataset.serviceId=item.id;article.dataset.sellerId=item.seller_id||'';article.dataset.price=String(item.price||0);article.dataset.deliveryMinutes=String(item.delivery_time_minutes||((item.delivery_days||0)*1440));article.dataset.imagePaths=JSON.stringify(item.image_paths||[]);
     const visual=document.createElement('div');visual.className='servicevisual';if(item.image_paths?.length){const {data:img}=client.storage.from('usp-listing-images').getPublicUrl(item.image_paths[0]);const image=document.createElement('img');image.src=img.publicUrl;image.alt=item.title;image.style.cssText='width:100%;height:135px;object-fit:cover';visual.style.padding='0';visual.append(image);}else{visual.textContent=iconMap[item.category]||'✨';}
     const body=document.createElement('div');body.className='servicebody';
     const seller=document.createElement('div');seller.className='seller';seller.textContent='USP Seller · '+(item.category||'Other')+(item.subcategory?' · '+item.subcategory:'');
@@ -2650,7 +2665,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   selleridentity:['uspSellerIdentityPage'],
   listing:['uspListingPage'],
   admin:['uspAdminReports','uspSupportAdmin'],
-  marketplace:['categories','services','join'],how:['how'],
+  marketplace:['categories','services','join','uspTrustSection'],how:['how'],
   category:['uspCategoryPage'],about:['uspAboutPage'],terms:['uspTermsPage'],privacy:['uspPrivacyPage'],contact:['uspContactPage']
  };
  const known=new Set(Object.keys(pages));
@@ -3992,6 +4007,6 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 </script>
 <script src="/usp-notifications.js?v=4"></script>
 <script src="/usp-phase-b-professional.js?v=7"></script>
-<script src="/niche-master-prompts.js?v=2"></script>
+<script src="/niche-master-prompts.js?v=3"></script>
 <script src="/usp-live-menu.js?v=1"></script>
 </body></html>
