@@ -123,9 +123,9 @@
  }
  window.uspRenderCategoryRoute=categoryRoute;
  function loginPrompt(message){
-  const overlay=$('authOverlay');if(overlay)overlay.classList.remove('hidden');
-  $('loginTab')?.click();
-  if($('authMessage'))$('authMessage').textContent=message;
+  let notice=$('uspGuestAccessNotice');
+  if(!notice){notice=document.createElement('div');notice.id='uspGuestAccessNotice';notice.setAttribute('role','status');notice.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;width:min(560px,calc(100vw - 28px));padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-weight:650;text-align:center';document.body.append(notice);}
+  notice.textContent=message+' Use Log in or Join USP in the header when you are ready.';
  }
  async function currentUser(){
   if(false||!db)return null;
