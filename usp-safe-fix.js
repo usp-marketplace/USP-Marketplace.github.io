@@ -76,9 +76,15 @@
     target.textContent = 'Loading conversations…';
     try {
       const auth = await withTimeout(db.auth.getUser(), 'Account session check');
-      if (auth.error) throw auth.error;
+      if (auth.error) {
+        if (auth.error?.name === 'AuthSessionMissingError' || /auth session missing/i.test(auth.error?.message || '')) {
+          target.textContent = 'Sign in to view your messages. Use Log in or Join USP in the header.';
+          return;
+        }
+        throw auth.error;
+      }
       const user = auth.data?.user;
-      if (!user) { target.textContent = 'Please log in to view your messages.'; return; }
+      if (!user) { target.textContent = 'Sign in to view your messages. Use Log in or Join USP in the header.'; return; }
       const result = await withTimeout(
         db.from('usp_conversations').select('id,kind,subject,updated_at,buyer_id,seller_id,service_id,order_id')
           .or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false}).limit(200),
@@ -129,6 +135,10 @@
         target.append(button);
       });
     } catch (error) {
+      if (error?.name === 'AuthSessionMissingError' || /auth session missing/i.test(error?.message || '')) {
+        target.textContent = 'Sign in to view your messages. Use Log in or Join USP in the header.';
+        return;
+      }
       target.textContent = 'Messages unavailable: '+(error?.message || String(error));
       console.error('USP messages loader:',error);
     }
