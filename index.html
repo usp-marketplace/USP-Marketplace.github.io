@@ -1372,7 +1372,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    document.querySelectorAll('[data-auth]').forEach(el=>el.classList.add('hidden'));
    loadDashboard(user);
    const requestedPage=new URL(location.href).searchParams.get('page');
-   if(requestedPage&&requestedPage!=='marketplace'&&requestedPage!=='dashboard')setTimeout(()=>forceAccountRoute(requestedPage,false),0);
+   if(requestedPage&&requestedPage!=='marketplace')setTimeout(()=>{if(requestedPage==='dashboard')window.uspNavigate?.('dashboard');else forceAccountRoute(requestedPage,false);},0);
    let logout=document.getElementById('uspLogout');
    if(!logout){logout=document.createElement('button');logout.id='uspLogout';logout.type='button';logout.className='btn secondary';logout.textContent='Log out';actions.appendChild(logout);logout.addEventListener('click',async()=>{if(client){const {error}=await client.auth.signOut();if(error){alert(error.message);return;}}window.location.reload();});}
  }
@@ -2666,6 +2666,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   selleridentity:['uspSellerIdentityPage'],
   listing:['uspListingPage'],
   admin:['uspAdminReports','uspSupportAdmin'],
+  dashboard:['accountDashboard'],help:['uspHelpFaqPage'],
   marketplace:['categories','services','join','uspTrustSection'],how:['how'],
   category:['uspCategoryPage'],about:['uspAboutPage'],terms:['uspTermsPage'],privacy:['uspPrivacyPage'],contact:['uspContactPage']
  };
@@ -2714,7 +2715,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  function show(page,writeUrl){
   if(page==='profile'&&false&&typeof undefined==='function'){undefined('profile');return true;}
   if(page==='niche')page='niche-master-prompts';
-  if(page==='create')page='listing';
+  if(page==='create'||page==='new-listing')page='listing';
   if(page==='niche-master-prompts'||page==='prompts'){
    if(typeof window.uspRenderNicheMasterPrompts==='function')window.uspRenderNicheMasterPrompts();
    else window.addEventListener('usp-niche-renderer-ready',()=>window.uspRenderNicheMasterPrompts?.(),{once:true});
@@ -2734,6 +2735,29 @@ window.uspForceAccountRoute=forceAccountRoute;
    document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','university');history.pushState({uspPage:'university'},'',u);}
    document.title='USP Marketplace · University';window.scrollTo({top:0,behavior:'instant'});return true;
+  }
+  if(page==='help'){
+   let helpPage=$('uspHelpFaqPage');
+   if(!helpPage){
+    helpPage=document.createElement('section');helpPage.id='uspHelpFaqPage';helpPage.className='wrap section';
+    helpPage.innerHTML=`<div class="sectionhead"><div><h1>Help &amp; FAQ</h1><p>Find answers about using USP Marketplace. If you need personal assistance, contact USP Support.</p></div></div>
+    <div class="step"><h2>Getting started</h2><h3>How do I create an account?</h3><p>Choose Create account, enter your details and confirm your email address. Then log in to access your account.</p>
+    <h3>How do I buy a service?</h3><p>Browse approved services, open a listing, review its description and price, then use Ask Offer to contact the seller.</p>
+    <h3>How do I become a seller?</h3><p>Open Become a Seller from the account menu and complete the seller application. Once approved, you can publish listings.</p></div>
+    <div class="step"><h2>Wallet &amp; payments</h2><h3>Which payment networks are supported?</h3><p>USP Wallet supports USDT deposits and cash-outs on TRC20, ERC20, BEP20 and Polygon, subject to the options shown in your wallet.</p>
+    <h3>When is a deposit available?</h3><p>Deposits remain pending until reviewed and approved by USP. Approved deposits are subject to the displayed wallet hold period.</p>
+    <h3>Where can I see my orders?</h3><p>Use Your Orders to track purchases and Received Orders to manage orders for your services.</p></div>
+    <div class="step"><h2>Account &amp; support</h2><h3>How do I change my password?</h3><p>Open Profile Settings and choose Change Password or use Forgot Password on the login screen.</p>
+    <h3>How do I contact USP?</h3><p>Open the USP Support button to submit a support request. You can review your submitted requests in the same panel after signing in.</p>
+    <button class="btn" type="button" data-usp-open-support>Contact USP Support</button></div>`;
+    main.append(helpPage);
+   }
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==helpPage));
+   helpPage.classList.remove('hidden');helpPage.removeAttribute('hidden');helpPage.style.setProperty('display','block','important');
+   window.uspIsolateRouteView?.(helpPage);document.querySelector('.hero')?.classList.add('hidden');
+   ['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
+   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','help');history.pushState({uspPage:'help'},'',u);}
+   document.title='USP Marketplace · Help & FAQ';window.scrollTo({top:0,behavior:'instant'});return true;
   }
   if(page==='panel'){
    let panelPage=$('uspPanelPage');
@@ -3127,7 +3151,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    if(typeof window.uspRenderNicheMasterPrompts==='function'){window.uspRenderNicheMasterPrompts();return true;}
    console.error('USP Niche Master Prompts renderer is not ready.');return false;
   }
-  const aliases={dashboard:'marketplace',adminreports:'admin',adminwallet:'wallet',create:'listing'};
+  const aliases={faq:'help','help-faq':'help','new-listing':'listing',adminreports:'admin',adminwallet:'wallet',create:'listing'};
   const page=aliases[requestedPage]||requestedPage;
   if(!known.has(page)){console.warn('USP unknown route:',requestedPage);return false;}
   const url=new URL(location.href);
@@ -3171,7 +3195,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   const main=document.querySelector('main');if(!main)return false;
   const routeIds={
-   university:['uspUniversityPage'],panel:['uspPanelPage'],
+   dashboard:['accountDashboard'],help:['uspHelpFaqPage'],university:['uspUniversityPage'],panel:['uspPanelPage'],
    marketplace:['categories','services','join'],how:['how'],
    category:['uspCategoryPage'],wallet:['uspWalletPage'],withdraw:['uspWalletPage'],messages:['uspMessagesPage'],
    orders:['uspReceivedOrdersPage'],'your-orders':['uspYourOrdersPage'],profile:['uspProfilePage'],listing:['uspListingPage'],
@@ -3417,7 +3441,7 @@ const requested=item.dataset.page;
   const params=new URL(location.href).searchParams;
   window.uspSelectedCategory=params.get('category')||window.uspSelectedCategory||'';
   const requested=params.get('page')||'marketplace';
-  const page=requested==='dashboard'?'marketplace':requested;
+  const page=requested;
   try{show(page,false);}catch(routeError){
    console.error('USP history navigation failed:',page,routeError);
    const allowed=new Set(pages[page]||pages.marketplace);
@@ -4031,4 +4055,5 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/usp-phase-b-professional.js?v=7"></script>
 <script src="/niche-master-prompts.js?v=3"></script>
 <script src="/usp-live-menu.js?v=1"></script>
+<script src="/usp-fix-round.js?v=1"></script>
 </body></html>
