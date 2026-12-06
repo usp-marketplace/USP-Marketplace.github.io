@@ -2392,7 +2392,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   try{
    const session=await timed(sb.auth.getSession(),'Account session check');
    const user=session?.data?.session?.user;
-   if(!user){target.textContent='Please log in again to view your conversations.';return;}
+   if(!user){target.textContent='Sign in to view your messages. Use Log in or Join USP in the header.';return;}
    uspCurrentMessageUser=user;target.textContent='Loading all conversations…';
    const conversations=await uspFetchAllMessagesRows(()=>sb.from('usp_conversations').select('id,kind,subject,updated_at,buyer_id,seller_id,service_id,order_id').or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false}),'Conversations query');
    const ids=conversations.map(c=>c.id);
