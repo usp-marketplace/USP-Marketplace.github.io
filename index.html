@@ -2338,8 +2338,18 @@ window.uspForceAccountRoute=forceAccountRoute;
  }
  let uspMessageFilter=(()=>{try{return sessionStorage.getItem('uspMessageFilter')||'all';}catch(_){return 'all';}})(),uspConversationCache=[],uspCurrentMessageUser=null,uspTotalUnread=0;
  function uspSyncMessageFilterButtons(){document.querySelectorAll('#uspMessageFilters [data-message-filter]').forEach(b=>{const active=b.dataset.messageFilter===uspMessageFilter;b.classList.toggle('secondary',!active);b.setAttribute('aria-pressed',String(active));});}
+ function uspUpdateMessageFilterCounts(){
+  const counts={all:uspConversationCache.length,unread:uspConversationCache.filter(c=>(c._unread||0)>0).length,seller:uspConversationCache.filter(c=>c._hasSellerMessage).length,buyer:uspConversationCache.filter(c=>c._hasBuyerMessage).length};
+  document.querySelectorAll('#uspMessageFilters [data-message-filter]').forEach(button=>{
+   const key=button.dataset.messageFilter;if(!(key in counts))return;
+   let count=button.querySelector('[data-message-filter-count]');
+   if(!count){count=document.createElement('span');count.dataset.messageFilterCount='';count.style.cssText='margin-left:6px;font-size:.85em;opacity:.78';button.append(count);}
+   count.textContent='('+counts[key]+')';
+  });
+ }
  function uspRenderConversationFilter(){
   const target=$('uspConversationList');if(!target)return;
+  uspUpdateMessageFilterCounts();
   const data=uspConversationCache.filter(c=>{
    if(uspMessageFilter==='unread')return (c._unread||0)>0;
    if(uspMessageFilter==='seller')return c._hasSellerMessage;
@@ -2387,13 +2397,9 @@ window.uspForceAccountRoute=forceAccountRoute;
    const conversations=await uspFetchAllMessagesRows(()=>sb.from('usp_conversations').select('id,kind,subject,updated_at,buyer_id,seller_id,service_id,order_id').or('buyer_id.eq.'+user.id+',seller_id.eq.'+user.id).order('updated_at',{ascending:false}),'Conversations query');
    const ids=conversations.map(c=>c.id);
    const messages=ids.length?await uspFetchAllMessagesRows(()=>sb.from('usp_messages').select('conversation_id,sender_id,body,created_at,read_at,attachment_path').in('conversation_id',ids).order('created_at',{ascending:false}),'Messages query'):[];
-   const latestByConversation={},unreadCounts={},senderKinds={};
+   const latestByConversation={},unreadCounts={};
    messages.forEach(m=>{
     if(!latestByConversation[m.conversation_id])latestByConversation[m.conversation_id]=m;
-    const conv=conversations.find(c=>c.id===m.conversation_id);
-    if(!conv)return;
-    if(m.sender_id===conv.seller_id)senderKinds[m.conversation_id+'_seller']=true;
-    if(m.sender_id===conv.buyer_id)senderKinds[m.conversation_id+'_buyer']=true;
     if(m.sender_id!==user.id&&!m.read_at)unreadCounts[m.conversation_id]=(unreadCounts[m.conversation_id]||0)+1;
    });
    conversations.sort((a,b)=>new Date(latestByConversation[b.id]?.created_at||b.updated_at||0)-new Date(latestByConversation[a.id]?.created_at||a.updated_at||0));
@@ -2410,7 +2416,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    uspConversationCache=conversations.map(c=>{
     const otherId=c.buyer_id===user.id?c.seller_id:c.buyer_id,person=profiles[otherId];
     const unread=unreadCounts[c.id]||0;uspTotalUnread+=unread;
-    return {...c,_latest:latestByConversation[c.id],_unread:unread,_personName:person?.full_name||person?.username||(c.kind==='support'?'USP Support':'USP Member'),_serviceTitle:services[c.service_id]?.title,_hasSellerMessage:!!senderKinds[c.id+'_seller'],_hasBuyerMessage:!!senderKinds[c.id+'_buyer']};
+    return {...c,_latest:latestByConversation[c.id],_unread:unread,_personName:person?.full_name||person?.username||(c.kind==='support'?'USP Support':'USP Member'),_serviceTitle:services[c.service_id]?.title,_hasSellerMessage:c.kind==='buyer_seller'&&c.seller_id===user.id,_hasBuyerMessage:c.kind==='buyer_seller'&&c.buyer_id===user.id};
    });
    uspRenderConversationFilter();
    const menuMessage=document.querySelector('#uspAccountMenu [data-page="messages"]');
