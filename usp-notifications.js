@@ -1,4 +1,4 @@
-/* USP Marketplace in-app notifications and preferences. */
+/* USP Marketplace in-app notification bell, feed and preferences. */
 (() => {
   'use strict';
   const cfg=window.USP_SUPABASE_CONFIG;
