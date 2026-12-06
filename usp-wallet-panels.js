@@ -43,6 +43,7 @@
   const opening=open!==section;setOpen(opening?section:'');
   
  },true);
+ ['uspCashoutQr','uspDepositProof'].forEach(id=>{const input=document.getElementById(id),status=document.getElementById(id+'Name');if(input&&status)input.addEventListener('change',()=>{status.textContent=input.files&&input.files[0]?input.files[0].name:'No file chosen';});});
  window.uspSetWalletAccordion=setOpen;
  const applyRoute=()=>{const route=new URL(location.href).searchParams.get('page');if(route==='withdraw')setOpen('cashout');else if(route==='wallet')setOpen('');};
  window.addEventListener('popstate',applyRoute);

@@ -19,10 +19,8 @@
 @media(max-width:520px){
  .hero h1{font-size:clamp(34px,8.8vw,40px)!important;line-height:1.18!important;letter-spacing:-.55px!important;word-spacing:normal!important;font-weight:800!important;overflow-wrap:normal!important}
 }
-@media(max-width:720px){
- body:has(#uspAccountMenu:not(.hidden)) .hero .searchbox,
- body:has(#uspAccountMenu:not(.hidden)) .hero #uspSearchSuggestions{display:none!important}
-}
+body:has(#uspAccountMenu:not(.hidden)) .hero .searchbox,
+body:has(#uspAccountMenu:not(.hidden)) .hero #uspSearchSuggestions{display:none!important}
 .iti{width:100%}.iti input.iti__tel-input{width:100%;min-width:0}.iti__country-list{z-index:10020;max-width:min(340px,90vw)}
 
 /* Seller application compact fields and adaptive labels */
@@ -904,6 +902,11 @@ input[type="file"]:not(#profileAvatar)::file-selector-button:hover{background:#f
 .usp-identity-upload{display:grid;gap:7px;margin:7px 0 13px;padding:10px;border:1px solid #7186a5;border-radius:11px;background:#102137}
 .usp-identity-file-name{display:block;color:#fff!important;font-size:15px!important;font-weight:700!important;line-height:1.45;overflow-wrap:anywhere;opacity:1!important}
 #uspSellerIdentityPage .usp-camera-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:0 0 12px;padding:9px 14px;border:1px solid #b7c9e5;background:#eef4ff;color:#14233b;font-weight:800}
+</style><style id="usp-wallet-file-visibility">
+.usp-wallet-file-upload{display:grid;gap:7px;margin:6px 0 13px;padding:10px;border:1px solid #7186a5;border-radius:11px;background:#102137}
+.usp-wallet-file-upload input[type=file]{display:block!important;visibility:visible!important;opacity:1!important;width:100%;min-height:48px;padding:7px 9px;border:1px solid #7186a5;border-radius:9px;background:#14243a!important;color:#fff!important;font:600 15px/1.45 Arial,sans-serif!important}
+.usp-wallet-file-upload input[type=file]::file-selector-button{display:inline-block;margin:0 12px 0 0;padding:10px 15px;border:1px solid #b7c9e5;border-radius:8px;background:#f1f6ff;color:#14233b;font:700 14px/1.2 Arial,sans-serif;cursor:pointer}
+.usp-wallet-file-name{display:block;color:#fff!important;font-size:15px!important;font-weight:700!important;line-height:1.45;overflow-wrap:anywhere;opacity:1!important}
 </style></head>
 <body>
 <header class="topbar"><div class="wrap nav">
@@ -1001,7 +1004,7 @@ input[type="file"]:not(#profileAvatar)::file-selector-button:hover{background:#f
   <form id="uspCashoutForm" class="profile-form">
    <label for="uspCashoutNetwork">Blockchain Network</label><select id="uspCashoutNetwork" class="auth-input"><option>TRC20</option><option>ERC20</option><option>BEP20</option><option>POLYGON</option></select>
    <label for="uspCashoutAddress">USDT Wallet Address</label><input id="uspCashoutAddress" class="auth-input" required placeholder="Paste your USDT address">
-   <label for="uspCashoutQr">Wallet QR Code (optional reference)</label><input id="uspCashoutQr" class="auth-input" type="file" accept="image/*">
+   <label for="uspCashoutQr">Wallet QR Code (optional reference)</label><div class="usp-wallet-file-upload"><input id="uspCashoutQr" class="auth-input" type="file" accept="image/*"><span id="uspCashoutQrName" class="usp-wallet-file-name" role="status" aria-live="polite">No file chosen</span></div>
    <label for="uspCashoutAmount">Withdrawal Amount (USDT, before fee)</label><input id="uspCashoutAmount" class="auth-input" type="number" min="10" step="0.000001" required>
    <p id="uspCashoutPreview" class="muted">You will receive 99% of the requested amount.</p>
    <button class="btn" type="submit" id="uspCashoutSubmit">Request Cash Out</button><p id="uspCashoutMessage" class="auth-message"></p>
@@ -1016,7 +1019,7 @@ input[type="file"]:not(#profileAvatar)::file-selector-button:hover{background:#f
    <div id="uspDepositNetworkAddressCard" class="usp-wallet-network-card" aria-live="polite" style="display:none"></div>
    <label for="uspDepositAmount">Amount (USDT)</label><input id="uspDepositAmount" class="auth-input" type="number" min="1" step="0.000001" inputmode="decimal" placeholder="Minimum 1 USDT" required>
    <label for="uspDepositTxid">Transaction Hash / TXID</label><input id="uspDepositTxid" class="auth-input" type="text" autocomplete="off" placeholder="Enter blockchain transaction hash" required>
-   <label for="uspDepositProof">Payment Screenshot</label><input id="uspDepositProof" class="auth-input" type="file" accept="image/jpeg,image/png,image/webp" required>
+   <label for="uspDepositProof">Payment Screenshot</label><div class="usp-wallet-file-upload"><input id="uspDepositProof" class="auth-input" type="file" accept="image/jpeg,image/png,image/webp" required><span id="uspDepositProofName" class="usp-wallet-file-name" role="status" aria-live="polite">No file chosen</span></div>
    <button class="btn" type="submit" id="uspDepositSubmit" style="background:#38bdf8;color:#082f49;border:0;font-weight:800">Deposit</button><p id="uspDepositMessage" class="auth-message" role="status" aria-live="polite"></p>
   </form>
  </div>
