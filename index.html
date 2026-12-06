@@ -1966,8 +1966,24 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   currentUser=user;
   mine.textContent='Loading your support requests…';
+  // Recheck immediately before the protected query. A missing/expired guest session
+  // is a signed-out state, not a support-request loading failure.
+  const {data:latestSessionData,error:latestSessionError}=await sb.auth.getSession();
+  if(latestSessionError||!latestSessionData?.session){
+   currentUser=null;
+   mine.textContent='Sign in to view your requests.';
+   return;
+  }
   const {data,error}=await sb.from('usp_support_tickets').select('id,category,subject,message,status,admin_reply,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10);
-  if(error){mine.textContent='Could not load requests: '+error.message;return;}
+  if(error){
+   const {data:rechecked}=await sb.auth.getSession();
+   if(!rechecked?.session||/auth session missing/i.test(error.message||'')){
+    currentUser=null;
+    mine.textContent='Sign in to view your requests.';
+    return;
+   }
+   mine.textContent='Could not load requests: '+error.message;return;
+  }
   mine.innerHTML=data?.length?data.map(t=>'<article style="padding:10px 0;border-top:1px solid var(--line)"><b>'+safe(t.subject)+'</b><div>'+safe(t.category)+' · '+safe(t.status)+'</div><p>'+safe(t.message)+'</p>'+(t.admin_reply?'<p><b>USP reply:</b> '+safe(t.admin_reply)+'</p>':'')+'</article>').join(''):'No support requests yet.';
  }
  form.addEventListener('submit',async e=>{
@@ -3887,7 +3903,23 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  const $=id=>document.getElementById(id);
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let activeUser=null,initializing=false,courseViewerId=null;
- async function current(){const {data,error}=await db.auth.getUser();if(error)throw error;activeUser=data.user||null;return activeUser;}
+ async function current(){
+  // getUser() throws AuthSessionMissingError for a normal guest. Resolve the
+  // session first so absence is handled as signed-out rather than as a failure.
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError){
+   if(/auth session missing/i.test(sessionError.message||'')){activeUser=null;return null;}
+   throw sessionError;
+  }
+  if(!sessionData?.session){activeUser=null;return null;}
+  const {data,error}=await db.auth.getUser();
+  if(error){
+   if(/auth session missing/i.test(error.message||'')){activeUser=null;return null;}
+   throw error;
+  }
+  activeUser=data?.user||null;
+  return activeUser;
+ }
  async function walletAvailable(userId){
   const {data,error}=await db.from('usp_wallet_ledger').select('amount,status').eq('user_id',userId);
   if(error)throw error;
@@ -3914,9 +3946,24 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   const panel=$('uspTikTokLessons');if(!panel)return;
   panel.textContent='Verifying lifetime access and loading lessons…';
   try{
-   const {data:{session}}=await db.auth.getSession();
-   const {data:{user:viewer}}=await db.auth.getUser();
-   if(!session||!viewer||viewer.id!==session.user.id)throw new Error('Please log in again.');
+   const {data:sessionData,error:sessionError}=await db.auth.getSession();
+   if(sessionError&&/auth session missing/i.test(sessionError.message||'')){
+    panel.textContent='Sign in to access your purchased course. Course lessons remain locked.';
+    return;
+   }
+   if(sessionError)throw sessionError;
+   const session=sessionData?.session||null;
+   if(!session){
+    panel.textContent='Sign in to access your purchased course. Course lessons remain locked.';
+    return;
+   }
+   const {data:{user:viewer},error:userError}=await db.auth.getUser();
+   if(userError&&/auth session missing/i.test(userError.message||'')){
+    panel.textContent='Sign in to access your purchased course. Course lessons remain locked.';
+    return;
+   }
+   if(userError)throw userError;
+   if(!viewer||viewer.id!==session.user.id)throw new Error('Please log in again.');
    const response=await fetch(cfg.url+'/functions/v1/usp-university-course-access',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':cfg.anonKey},body:JSON.stringify({})});
    const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Course access verification failed.');
    const {data:{user:currentViewer}}=await db.auth.getUser();
