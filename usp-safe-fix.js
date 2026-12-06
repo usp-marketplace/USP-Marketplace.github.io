@@ -77,7 +77,8 @@
     try {
       const auth = await withTimeout(db.auth.getUser(), 'Account session check');
       if (auth.error) {
-        if (auth.error?.name === 'AuthSessionMissingError' || /auth session missing/i.test(auth.error?.message || '')) {
+        const authErrorText = String(auth.error?.message || auth.error || '');
+        if (auth.error?.name === 'AuthSessionMissingError' || /auth session missing/i.test(authErrorText)) {
           target.textContent = 'Sign in to view your messages. Use Log in or Join USP in the header.';
           return;
         }
@@ -135,7 +136,8 @@
         target.append(button);
       });
     } catch (error) {
-      if (error?.name === 'AuthSessionMissingError' || /auth session missing/i.test(error?.message || '')) {
+      const errorText = String(error?.message || error || '');
+      if (error?.name === 'AuthSessionMissingError' || /auth session missing/i.test(errorText)) {
         target.textContent = 'Sign in to view your messages. Use Log in or Join USP in the header.';
         return;
       }
