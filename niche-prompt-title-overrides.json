@@ -14,7 +14,19 @@
     },
     {
       "id": "pb-006",
-      "image_url": "https://www.amdocs.com/sites/default/files/styles/coh_medium_landscape/public/2024-11/fast-track-mainframe.jpg?itok=b7dzwFwE"
+      "image_url": "/niche-preview-pb-006.svg"
+    },
+    {
+      "id": "pb-007",
+      "image_url": "/niche-preview-pb-007.svg"
+    },
+    {
+      "id": "pb-008",
+      "image_url": "/niche-preview-pb-008.svg"
+    },
+    {
+      "id": "pb-013",
+      "image_url": "/niche-preview-pb-013.svg"
     }
   ]
 }
