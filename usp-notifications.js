@@ -70,6 +70,7 @@
     if(channel)await db.removeChannel(channel);
     channel=db.channel('usp-notifications-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'usp_notifications',filter:'user_id=eq.'+userId},payload=>{
       const n=payload.new;
+      if(document.visibilityState==='visible'&&'Notification'in window&&Notification.permission==='granted')new Notification(n.title,{body:n.body,icon:'/usp-logo.svg'});
       refresh();
     }).subscribe();
   }
