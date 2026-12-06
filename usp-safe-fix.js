@@ -226,18 +226,9 @@
   if (!nativeLoaders.orders) window.uspRouteLoadOrders = loadOrders;
   if (!nativeLoaders.wallet) window.uspRouteLoadWallet = loadWallet;
 
+  // Guest routes remain readable without forcing the login dialog open.
+  // Authentication UI is opened only by the explicit Log in / Join USP controls.
   const initialPage = new URLSearchParams(location.search).get('page');
-  if (!false && ['profile','listing','messages','orders','wallet','sellerapply'].includes(initialPage)) {
-    db.auth.getUser().then(({data,error}) => {
-      if (error || !data?.user) {
-        $('authOverlay')?.classList.remove('hidden');
-        $('loginTab')?.click();
-      }
-    }).catch(() => {
-      $('authOverlay')?.classList.remove('hidden');
-      $('loginTab')?.click();
-    });
-  }
   // The main SPA router runs before this file is loaded. Re-run the initial
   // page loader here even when the native loader already exists, otherwise
   // direct ?page=messages / ?page=orders URLs remain on their initial spinner.
@@ -258,13 +249,18 @@
       try {
         const auth = await db.auth.getUser();
         if (auth.error || !auth.data?.user) {
-          $('authOverlay')?.classList.remove('hidden');
-          $('loginTab')?.click();
+          if(page==='admin'){window.uspNavigate?.('admin');return;}
+          const routeIds={profile:'uspProfilePage',listing:'uspListingPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',wallet:'uspWalletPage',sellerapply:'uspSellerApplicationPage'};
+          if(page==='sellerapply'){const seller=$('uspSellerApplicationPage');if(seller){seller.classList.remove('hidden');seller.textContent='Please log in to continue with your seller application. Use Log in or Join USP in the header.';}return;}
+          const routed=window.uspNavigate?.(page);
+          const route=$(routeIds[page]);
+          if(route){let note=route.querySelector('[data-usp-guest-access-note]');if(!note){note=document.createElement('p');note.dataset.uspGuestAccessNote='1';note.className='muted';route.prepend(note);}note.textContent='Please log in to use this account feature. The login dialog opens only when you choose Log in or Join USP.';}
           return;
         }
       } catch (_) {
-        $('authOverlay')?.classList.remove('hidden');
-        $('loginTab')?.click();
+        const routeIds={profile:'uspProfilePage',listing:'uspListingPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage',wallet:'uspWalletPage'};
+        window.uspNavigate?.(page);
+        const route=$(routeIds[page]);if(route){let note=route.querySelector('[data-usp-guest-access-note]');if(!note){note=document.createElement('p');note.dataset.uspGuestAccessNote='1';note.className='muted';route.prepend(note);}note.textContent='Please log in to use this account feature. Use Log in or Join USP in the header.';}
         return;
       }
     }
