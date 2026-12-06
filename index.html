@@ -851,6 +851,36 @@ body:not(.usp-account-view) .usp-dashboard-only{display:none!important}
 }
 </style>
 <link rel="stylesheet" href="/usp-phase-b-professional.css?v=1">
+<style id="usp-dashboard-panel-polish">
+/* Dashboard-only presentation; route targets and click handling remain unchanged. */
+#uspDashboardPage{padding-top:clamp(26px,4vw,48px);padding-bottom:56px}
+#uspDashboardPage .usp-dashboard-hero{position:relative;overflow:hidden;margin:0 0 26px;padding:clamp(25px,4vw,42px);border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at 88% 12%,rgba(72,119,255,.18),transparent 34%),linear-gradient(135deg,var(--surface),var(--surface2));box-shadow:0 12px 34px rgba(15,23,42,.07)}
+#uspDashboardPage .usp-dashboard-eyebrow{font-size:11px;font-weight:850;letter-spacing:1.8px;color:var(--blue);margin-bottom:12px}
+#uspDashboardPage .usp-dashboard-hero h1{font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-1.4px;margin:0 0 10px;color:var(--text)}
+#uspDashboardPage .usp-dashboard-hero p{margin:0;color:var(--muted);font-size:clamp(14px,1.6vw,17px);line-height:1.65}
+#uspDashboardPage .usp-dashboard-rule{width:72px;height:3px;margin-top:23px;border-radius:9px;background:linear-gradient(90deg,var(--blue),#60a5fa)}
+#uspDashboardPage .usp-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#uspDashboardPage .usp-dashboard-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:21px 20px 24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 5px 18px rgba(15,23,42,.055);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;appearance:none;font:inherit}
+#uspDashboardPage .usp-dashboard-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--blue) 55%,var(--line));box-shadow:0 14px 30px rgba(15,23,42,.11)}
+#uspDashboardPage .usp-dashboard-card:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 65%,transparent);outline-offset:3px}
+#uspDashboardPage .usp-dashboard-card-top{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+#uspDashboardPage .usp-dashboard-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid color-mix(in srgb,var(--blue) 20%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--blue) 10%,var(--surface));color:var(--blue)}
+#uspDashboardPage .usp-dashboard-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#uspDashboardPage .usp-dashboard-category{font-size:10px;line-height:1.35;font-weight:850;letter-spacing:1.05px;color:var(--blue)}
+#uspDashboardPage .usp-dashboard-card h3{font-size:18px;line-height:1.3;letter-spacing:-.25px;margin:0 0 7px;color:var(--text)}
+#uspDashboardPage .usp-dashboard-card p{font-size:13px;line-height:1.6;margin:0;color:var(--muted);max-width:30ch}
+#uspDashboardPage .usp-dashboard-arrow{position:absolute;right:18px;bottom:17px;font-size:17px;font-weight:700;color:var(--blue);opacity:.75}
+[data-theme="dark"] #uspDashboardPage .usp-dashboard-hero{box-shadow:0 14px 34px rgba(0,0,0,.22)}
+[data-theme="dark"] #uspDashboardPage .usp-dashboard-card{box-shadow:0 8px 22px rgba(0,0,0,.18)}
+/* Panel payment screenshot control only: dark, high-contrast native file picker and filename. */
+#uspPanelPaymentForm .usp-panel-upload-box{display:flex;flex-direction:column;align-items:flex-start;gap:11px;width:100%;box-sizing:border-box;margin-top:9px;padding:15px;border:1px solid #526783;border-radius:13px;background:#111e32;color:#fff}
+#uspPanelPaymentForm #uspPanelProof{display:block;width:100%;max-width:100%;min-height:43px;box-sizing:border-box;padding:7px;border:1px solid #526783;border-radius:9px;background:#192941;color:#fff;font-size:15px;font-weight:650;line-height:1.5}
+#uspPanelPaymentForm #uspPanelProof::file-selector-button{margin:0 13px 0 0;padding:9px 15px;border:1px solid #8ba8d5;border-radius:7px;background:#eaf1ff;color:#14233b;font:700 14px/1.2 inherit;cursor:pointer}
+#uspPanelPaymentForm #uspPanelProof::file-selector-button:hover{background:#fff}
+#uspPanelPaymentForm .usp-panel-file-name{display:block;width:100%;min-height:24px;overflow-wrap:anywhere;color:#fff;font-size:16px;font-weight:750;line-height:1.5;letter-spacing:.1px;opacity:1}
+@media(max-width:1050px){#uspDashboardPage .usp-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#uspDashboardPage .usp-dashboard-grid{grid-template-columns:1fr}#uspDashboardPage .usp-dashboard-card{min-height:164px}#uspDashboardPage .usp-dashboard-hero{border-radius:18px}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="wrap nav">
@@ -2807,16 +2837,45 @@ window.uspForceAccountRoute=forceAccountRoute;
    let dashboardPage=$('uspDashboardPage');
    if(!dashboardPage){
     dashboardPage=document.createElement('section');dashboardPage.id='uspDashboardPage';dashboardPage.className='wrap section';
-    dashboardPage.innerHTML=`<div class="sectionhead"><div><h1>Welcome Back to USP</h1><p>Your marketplace workspace. Choose where you want to continue.</p></div></div>
-    <div class="dashboard-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
-    <button type="button" class="step" data-dashboard-route="marketplace" style="text-align:left;cursor:pointer"><span class="stepnum">EXPLORE</span><h3>Marketplace</h3><p class="muted">Browse services and discover providers.</p></button>
-    <button type="button" class="step" data-dashboard-route="messages" style="text-align:left;cursor:pointer"><span class="stepnum">COMMUNICATION</span><h3>Messages</h3><p class="muted">Continue buyer and seller conversations.</p></button>
-    <button type="button" class="step" data-dashboard-route="new-listing" style="text-align:left;cursor:pointer"><span class="stepnum">SELLER TOOLS</span><h3>New Listing</h3><p class="muted">Create a service listing for review.</p></button>
-    <button type="button" class="step" data-dashboard-route="wallet" style="text-align:left;cursor:pointer"><span class="stepnum">PAYMENTS</span><h3>My Wallet</h3><p class="muted">Review your balance, deposits and cash-outs.</p></button>
-    <button type="button" class="step" data-dashboard-route="profile" style="text-align:left;cursor:pointer"><span class="stepnum">ACCOUNT</span><h3>Profile Settings</h3><p class="muted">Update your personal details and security.</p></button>
-    <button type="button" class="step" data-dashboard-route="your-orders" style="text-align:left;cursor:pointer"><span class="stepnum">BUYER ORDERS</span><h3>Your Orders</h3><p class="muted">Track services you have purchased.</p></button>
-    <button type="button" class="step" data-dashboard-route="orders" style="text-align:left;cursor:pointer"><span class="stepnum">SELLER ORDERS</span><h3>Received Orders</h3><p class="muted">Manage orders placed for your services.</p></button>
-    <button type="button" class="step" data-dashboard-route="help" style="text-align:left;cursor:pointer"><span class="stepnum">ASSISTANCE</span><h3>Help &amp; FAQ</h3><p class="muted">Find answers or contact USP Support.</p></button>
+    dashboardPage.innerHTML=`<header class="usp-dashboard-hero">
+      <div class="usp-dashboard-eyebrow">USP MARKETPLACE</div>
+      <h1>Welcome Back to USP</h1>
+      <p>Your marketplace workspace. Choose where you want to continue.</p>
+      <div class="usp-dashboard-rule" aria-hidden="true"></div>
+    </header>
+    <div class="usp-dashboard-grid">
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="marketplace" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5z"/><path d="M9 21v-7h6v7M3 10.5h18"/></svg></span><span class="usp-dashboard-category">EXPLORE</span></span>
+        <h3>Marketplace</h3><p>Browse services and discover providers.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="messages" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8.5 8 8.7 8.7 0 0 1-3.7-.8L3 20l1.5-4.2A7.8 7.8 0 0 1 4 11.5a8 8 0 0 1 8-8 8 8 0 0 1 8 8Z"/><path d="M8 11h8M8 14h5"/></svg></span><span class="usp-dashboard-category">COMMUNICATION</span></span>
+        <h3>Messages</h3><p>Continue buyer and seller conversations.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="new-listing" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H17a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h4m4 4v-4m-2 2h4"/></svg></span><span class="usp-dashboard-category">SELLER TOOLS</span></span>
+        <h3>New Listing</h3><p>Create a service listing for review.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="wallet" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 9h18m-5 5h2m-12-9V4a1 1 0 0 1 1-1h11"/></svg></span><span class="usp-dashboard-category">PAYMENTS</span></span>
+        <h3>My Wallet</h3><p>Review your balance, deposits and cash-outs.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="profile" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span><span class="usp-dashboard-category">ACCOUNT</span></span>
+        <h3>Profile Settings</h3><p>Update your personal details and security.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="your-orders" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v17H5z"/><path d="M8 8h8M8 12h8m-8 4h5M9 4V2h6v2"/></svg></span><span class="usp-dashboard-category">BUYER ORDERS</span></span>
+        <h3>Your Orders</h3><p>Track services you have purchased.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="orders" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-13 5h18m-11 0v2h4v-2"/></svg></span><span class="usp-dashboard-category">SELLER ORDERS</span></span>
+        <h3>Received Orders</h3><p>Manage orders placed for your services.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
+      <button type="button" class="usp-dashboard-card" data-dashboard-route="help" style="text-align:left;cursor:pointer">
+        <span class="usp-dashboard-card-top"><span class="usp-dashboard-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1.1-1.8 1.4-1.8 3.2M12 17.5h.01"/></svg></span><span class="usp-dashboard-category">ASSISTANCE</span></span>
+        <h3>Help &amp; FAQ</h3><p>Find answers or contact USP Support.</p><span class="usp-dashboard-arrow" aria-hidden="true">↗</span>
+      </button>
     </div>`;
     main.append(dashboardPage);
    }
@@ -4123,7 +4182,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
    if(admin?.user_id){$('uspPanelAdmin')?.classList.remove('hidden');loadQueue();}
   }catch(e){box.innerHTML='<p role="alert">Could not load Panel access: '+esc(e.message)+'</p>';}
  }
- function formHtml(){return '<p>Pay 5 USDT from your available USP Wallet balance and submit the payment TXID with screenshot proof. Access stays locked until an admin verifies the payment.</p><form id="uspPanelPaymentForm"><label for="uspPanelTxid">Payment TXID</label><input id="uspPanelTxid" required minlength="8" maxlength="200" autocomplete="off" placeholder="Enter TXID"><label for="uspPanelProof" style="display:block;margin-top:12px">Payment screenshot</label><input id="uspPanelProof" type="file" accept="image/jpeg,image/png,image/webp" required><button class="btn" type="submit" style="margin-top:14px">Submit 5 USDT Payment for Approval</button><p id="uspPanelPaymentStatus" class="muted" role="status"></p></form>';}
+ function formHtml(){return '<p>Pay 5 USDT from your available USP Wallet balance and submit the payment TXID with screenshot proof. Access stays locked until an admin verifies the payment.</p><form id="uspPanelPaymentForm"><label for="uspPanelTxid">Payment TXID</label><input id="uspPanelTxid" required minlength="8" maxlength="200" autocomplete="off" placeholder="Enter TXID"><label for="uspPanelProof" style="display:block;margin-top:12px">Payment screenshot</label><div class="usp-panel-upload-box"><input id="uspPanelProof" type="file" accept="image/jpeg,image/png,image/webp" required><span id="uspPanelProofName" class="usp-panel-file-name" role="status" aria-live="polite">No file chosen</span></div><button class="btn" type="submit" style="margin-top:14px">Submit 5 USDT Payment for Approval</button><p id="uspPanelPaymentStatus" class="muted" role="status"></p></form>';}
  async function submit(e){
   const form=e.target.closest('#uspPanelPaymentForm');if(!form)return;e.preventDefault();
   const status=$('uspPanelPaymentStatus'),txid=$('uspPanelTxid')?.value.trim(),file=$('uspPanelProof')?.files?.[0];
@@ -4162,6 +4221,11 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   if(heading)heading.textContent=selected==='All'?'All platforms':selected+' services';
   if(title)title.textContent='No services are available yet';
   if(description)description.textContent=selected==='All'?'The owner has not published any Panel services yet. Please check back later.':'No '+selected+' services have been published yet. The owner will add the approved service details later.';
+ });
+ document.addEventListener('change',e=>{
+  if(e.target?.id!=='uspPanelProof')return;
+  const name=$('uspPanelProofName');
+  if(name)name.textContent=e.target.files?.[0]?.name||'No file chosen';
  });
  document.addEventListener('submit',submit);
  document.addEventListener('click',async e=>{
