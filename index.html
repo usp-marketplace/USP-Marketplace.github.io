@@ -3904,7 +3904,8 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let activeUser=null,initializing=false,courseViewerId=null;
  async function current(){
-  // getUser() throws AuthSessionMissingError for a normal guest. Resolve the
+  // Guest sessions are normal signed-out state; never treat their absence as a purchase error.
+ // getUser() throws AuthSessionMissingError for a normal guest. Resolve the
   // session first so absence is handled as signed-out rather than as a failure.
   const {data:sessionData,error:sessionError}=await db.auth.getSession();
   if(sessionError){
