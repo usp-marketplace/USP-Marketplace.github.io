@@ -62,7 +62,7 @@ function bindMessageFilters(){
 function bindAuthClose(){
  const overlay=$('authOverlay');if(!overlay||overlay.dataset.uspFixClose==='1')return;
  overlay.dataset.uspFixClose='1';
- const close=()=>{overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true');};
+ const close=()=>{overlay.classList.add('hidden');};
  const x=$('authClose');if(x)x.addEventListener('click',e=>{e.preventDefault();close();},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.classList.contains('hidden'))close();},true);
  const client=window.uspSupabaseClient||window.uspGetSupabaseClient?.();
@@ -95,6 +95,12 @@ function bindSupportTickets(){
   if(event==='SIGNED_OUT'&&$('uspMyTickets'))$('uspMyTickets').textContent='Sign in to view your requests.';
  });
 }
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-dashboard-route]');if(!button)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ const route=button.dataset.dashboardRoute||'marketplace';
+ window.uspNavigate?.(route);
+},true);
 function ensureRoutes(){
  const params=new URL(location.href).searchParams,requested=params.get('page');
  if(!requested||requested==='marketplace'){ensureLanding();return;}
