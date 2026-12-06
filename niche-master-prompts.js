@@ -33,5 +33,5 @@ function addMenu(){const m=$('#uspAccountMenu');if(!m||m.querySelector('[data-ni
 document.addEventListener('click',e=>{const b=e.target.closest('#uspAccountMenu [data-niche-master]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();$('#uspAccountMenu')?.classList.add('hidden');open(true);},true);
 document.addEventListener('click',e=>{if(e.target.closest('#uspHamburger'))setTimeout(addMenu,0);});new MutationObserver(addMenu).observe(document.documentElement,{childList:true,subtree:true});addMenu();
 window.addEventListener('popstate',()=>{const p=new URL(location.href).searchParams.get('page');if(p===PAGE)open(false);else if($('#uspNicheMasterPage')&&!$('#uspNicheMasterPage').classList.contains('hidden'))window.uspNavigate?.(p||'marketplace');});
-if(new URL(location.href).searchParams.get('page')===PAGE)open(false);
+if([PAGE,'niche'].includes(new URL(location.href).searchParams.get('page')))open(false);
 })();
