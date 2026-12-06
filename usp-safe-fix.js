@@ -141,7 +141,8 @@
         target.textContent = 'Sign in to view your messages. Use Log in or Join USP in the header.';
         return;
       }
-      target.textContent = 'Messages unavailable: '+(error?.message || String(error));
+      const messageText = String(error?.message || error?.error?.message || error?.cause?.message || error || 'Unknown error');
+      target.textContent = /auth session missing/i.test(messageText) ? 'Sign in to view your messages. Use Log in or Join USP in the header.' : 'Messages unavailable: '+messageText;
       console.error('USP messages loader:',error);
     }
   }

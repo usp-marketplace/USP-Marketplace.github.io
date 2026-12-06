@@ -2421,7 +2421,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    uspRenderConversationFilter();
    const menuMessage=document.querySelector('#uspAccountMenu [data-page="messages"]');
    if(menuMessage){let badge=menuMessage.querySelector('.usp-unread-total');if(!badge){badge=document.createElement('span');badge.className='usp-unread-total';badge.style.cssText='float:right;margin-left:8px;padding:1px 7px;border-radius:20px;background:#16a34a;color:white;font-size:12px;font-weight:800';menuMessage.append(badge);}badge.textContent=uspTotalUnread?String(uspTotalUnread):'';badge.style.display=uspTotalUnread?'inline-block':'none';}
-  }catch(error){if(error?.name==='AuthSessionMissingError'||/auth session missing/i.test(error?.message||'')){uspCurrentMessageUser=null;uspConversationCache=[];uspTotalUnread=0;target.textContent='Sign in to view your messages. Use Log in or Join USP in the header.';return;}target.textContent='Messages error: '+(error?.message||String(error));console.error('USP messages load failed:',error);}
+  }catch(error){const messageText=String(error?.message||error?.error?.message||error?.cause?.message||error||'Unknown error');if(error?.name==='AuthSessionMissingError'||/auth session missing/i.test(messageText)){uspCurrentMessageUser=null;uspConversationCache=[];uspTotalUnread=0;target.textContent='Sign in to view your messages. Use Log in or Join USP in the header.';return;}target.textContent='Messages error: '+messageText;console.error('USP messages load failed:',error);}
  }
  document.querySelectorAll('#uspMessageFilters [data-message-filter]').forEach(button=>{
   button.addEventListener('click',()=>{
