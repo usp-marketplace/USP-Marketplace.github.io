@@ -62,7 +62,7 @@ function bindMessageFilters(){
 function bindAuthClose(){
  const overlay=$('authOverlay');if(!overlay||overlay.dataset.uspFixClose==='1')return;
  overlay.dataset.uspFixClose='1';
- const close=()=>{overlay.classList.add('hidden');};
+ const close=()=>{overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true');overlay.style.setProperty('display','none','important');};window.uspCloseAuthDialog=close;
  const x=$('authClose');if(x)x.addEventListener('click',e=>{e.preventDefault();close();},true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.classList.contains('hidden'))close();},true);
  const client=window.uspSupabaseClient||window.uspGetSupabaseClient?.();
