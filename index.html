@@ -2666,7 +2666,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   selleridentity:['uspSellerIdentityPage'],
   listing:['uspListingPage'],
   admin:['uspAdminReports','uspSupportAdmin'],
-  dashboard:['accountDashboard'],help:['uspHelpFaqPage'],
+  dashboard:['uspDashboardPage'],help:['uspHelpFaqPage'],
   marketplace:['categories','services','join','uspTrustSection'],how:['how'],
   category:['uspCategoryPage'],about:['uspAboutPage'],terms:['uspTermsPage'],privacy:['uspPrivacyPage'],contact:['uspContactPage']
  };
@@ -2735,6 +2735,30 @@ window.uspForceAccountRoute=forceAccountRoute;
    document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','university');history.pushState({uspPage:'university'},'',u);}
    document.title='USP Marketplace · University';window.scrollTo({top:0,behavior:'instant'});return true;
+  }
+  if(page==='dashboard'){
+   let dashboardPage=$('uspDashboardPage');
+   if(!dashboardPage){
+    dashboardPage=document.createElement('section');dashboardPage.id='uspDashboardPage';dashboardPage.className='wrap section';
+    dashboardPage.innerHTML=`<div class="sectionhead"><div><h1>Welcome Back to USP</h1><p>Your marketplace workspace. Choose where you want to continue.</p></div></div>
+    <div class="dashboard-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px">
+    <button type="button" class="step" data-dashboard-route="marketplace" style="text-align:left;cursor:pointer"><span class="stepnum">EXPLORE</span><h3>Marketplace</h3><p class="muted">Browse services and discover providers.</p></button>
+    <button type="button" class="step" data-dashboard-route="messages" style="text-align:left;cursor:pointer"><span class="stepnum">COMMUNICATION</span><h3>Messages</h3><p class="muted">Continue buyer and seller conversations.</p></button>
+    <button type="button" class="step" data-dashboard-route="new-listing" style="text-align:left;cursor:pointer"><span class="stepnum">SELLER TOOLS</span><h3>New Listing</h3><p class="muted">Create a service listing for review.</p></button>
+    <button type="button" class="step" data-dashboard-route="wallet" style="text-align:left;cursor:pointer"><span class="stepnum">PAYMENTS</span><h3>My Wallet</h3><p class="muted">Review your balance, deposits and cash-outs.</p></button>
+    <button type="button" class="step" data-dashboard-route="profile" style="text-align:left;cursor:pointer"><span class="stepnum">ACCOUNT</span><h3>Profile Settings</h3><p class="muted">Update your personal details and security.</p></button>
+    <button type="button" class="step" data-dashboard-route="your-orders" style="text-align:left;cursor:pointer"><span class="stepnum">BUYER ORDERS</span><h3>Your Orders</h3><p class="muted">Track services you have purchased.</p></button>
+    <button type="button" class="step" data-dashboard-route="orders" style="text-align:left;cursor:pointer"><span class="stepnum">SELLER ORDERS</span><h3>Received Orders</h3><p class="muted">Manage orders placed for your services.</p></button>
+    <button type="button" class="step" data-dashboard-route="help" style="text-align:left;cursor:pointer"><span class="stepnum">ASSISTANCE</span><h3>Help &amp; FAQ</h3><p class="muted">Find answers or contact USP Support.</p></button>
+    </div>`;
+    main.append(dashboardPage);
+   }
+   Array.from(main.children).forEach(node=>node.classList.toggle('hidden',node!==dashboardPage));
+   dashboardPage.classList.remove('hidden');dashboardPage.removeAttribute('hidden');dashboardPage.style.setProperty('display','block','important');
+   window.uspIsolateRouteView?.(dashboardPage);document.querySelector('.hero')?.classList.add('hidden');
+   ['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
+   if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','dashboard');history.pushState({uspPage:'dashboard'},'',u);}
+   document.title='USP Marketplace · Dashboard';window.scrollTo({top:0,behavior:'instant'});return true;
   }
   if(page==='help'){
    let helpPage=$('uspHelpFaqPage');
@@ -3195,7 +3219,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   const main=document.querySelector('main');if(!main)return false;
   const routeIds={
-   dashboard:['accountDashboard'],help:['uspHelpFaqPage'],university:['uspUniversityPage'],panel:['uspPanelPage'],
+   dashboard:['uspDashboardPage'],help:['uspHelpFaqPage'],university:['uspUniversityPage'],panel:['uspPanelPage'],
    marketplace:['categories','services','join'],how:['how'],
    category:['uspCategoryPage'],wallet:['uspWalletPage'],withdraw:['uspWalletPage'],messages:['uspMessagesPage'],
    orders:['uspReceivedOrdersPage'],'your-orders':['uspYourOrdersPage'],profile:['uspProfilePage'],listing:['uspListingPage'],
