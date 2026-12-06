@@ -1339,9 +1339,11 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
   window.uspEnsureBuyerOrdersMenuItem?.();
 
 window.uspForceAccountRoute=forceAccountRoute;
+ function closeAuthOverlay(){overlay.classList.add('hidden');overlay.setAttribute('aria-hidden','true');overlay.style.setProperty('display','none','important');}
+ window.uspCloseAuthDialog=closeAuthOverlay;
  function showSignedIn(user){
    if(!user)return;
-   overlay.classList.add('hidden');
+   closeAuthOverlay();
    // Keep the signed-in account menu available even if the secondary account script loads late.
    const accountMenuButton=document.getElementById('uspHamburger');
    if(accountMenuButton)accountMenuButton.classList.remove('hidden');
@@ -1808,7 +1810,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   window.uspOpenAuth=open;
  document.querySelectorAll('[data-auth]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();open(el.dataset.auth);}));
- document.getElementById('authClose').addEventListener('click',()=>overlay.classList.add('hidden'));
+ document.getElementById('authClose').addEventListener('click',e=>{e.preventDefault();closeAuthOverlay();},true);
  document.getElementById('forgotPassword').addEventListener('click',async()=>{
    if(!client){message.textContent='Password reset is unavailable. Please refresh and try again.';return;}
    const email=document.getElementById('authEmail').value.trim();
@@ -1834,9 +1836,9 @@ window.uspForceAccountRoute=forceAccountRoute;
    }catch(err){status.textContent=err.message||'Password update failed. Please try again.';}
    finally{button.disabled=false;}
  });
- overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.add('hidden');});
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeAuthOverlay();},true);
  loginTab.addEventListener('click',()=>setMode('login'));signupTab.addEventListener('click',()=>setMode('signup'));
- document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.add('hidden');});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.classList.contains('hidden')){e.preventDefault();closeAuthOverlay();}},true);
  if(client){
    loadPublicServices();
    client.auth.getSession().then(({data})=>{if(data.session){await showSignedInSecure(data.session.user);window.uspCloseAuthDialog?.();}});
