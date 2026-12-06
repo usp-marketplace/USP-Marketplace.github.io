@@ -185,8 +185,8 @@
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    if(typeof window.uspNavigate==='function')window.uspNavigate('marketplace');
    const main=document.querySelector('main');
-   if(main)Array.from(main.children).forEach(node=>node.classList.toggle('hidden',!['categories','services','join'].includes(node.id)));
-   ['categories','services','join'].forEach(id=>$(id)?.classList.remove('hidden'));
+   if(main)Array.from(main.children).forEach(node=>node.classList.toggle('hidden',!['categories','services','join','uspTrustSection'].includes(node.id)));
+   ['categories','services','join','uspTrustSection'].forEach(id=>$(id)?.classList.remove('hidden'));
    $('uspCategoryPage')?.classList.add('hidden');
    document.querySelector('.hero')?.classList.remove('hidden');
    const u=new URL(location.href);u.searchParams.set('page','marketplace');u.searchParams.delete('category');history.replaceState({uspPage:'marketplace'},'',u);
