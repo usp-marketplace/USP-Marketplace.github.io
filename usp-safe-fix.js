@@ -338,7 +338,7 @@
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       // Restore the marketplace landing view without relying on competing click routers.
       const main = document.querySelector('main');
-      const visibleIds = new Set(['categories','services','how','join']);
+      const visibleIds = new Set(['categories','services','how','join','uspTrustSection']);
       if (main) Array.from(main.children).forEach(node => node.classList.toggle('hidden', !visibleIds.has(node.id)));
       ['categories','services','how','join'].forEach(id => {
         const node = $(id);
