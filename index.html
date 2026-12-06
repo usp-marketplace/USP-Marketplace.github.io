@@ -2879,6 +2879,23 @@ window.uspForceAccountRoute=forceAccountRoute;
    return true;
   }
   if(page==='profile')return openProfilePage(writeUrl);
+  if(page==='admin'&&window.__uspAdminRouteVerified!==true){
+   let gate=$('uspAdminAccessGate');
+   if(!gate){gate=document.createElement('section');gate.id='uspAdminAccessGate';gate.className='wrap section';gate.setAttribute('role','status');main.append(gate);}
+   gate.textContent='Checking administrator access…';
+   [...main.children].forEach(node=>node.classList.toggle('hidden',node!==gate));
+   const db=window.uspSupabaseClient;
+   Promise.resolve().then(async()=>{
+    if(!db)throw new Error('Access denied. Sign in with an authorized USP administrator account.');
+    const auth=await db.auth.getUser();if(auth.error)throw auth.error;
+    const user=auth.data?.user;if(!user)throw new Error('Access denied. Please sign in with an authorized USP administrator account.');
+    const result=await db.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(result.error)throw result.error;
+    if(!result.data)throw new Error('Access denied. This account is not an authorized USP administrator.');
+    window.__uspAdminRouteVerified=true;show('admin',false);
+   }).catch(error=>{gate.textContent=error.message||'Access denied.';gate.setAttribute('aria-label','Administrator access denied');});
+   return true;
+  }
   if(!known.has(page))page='marketplace';
   const allowed=new Set(pages[page]);
   if(page==='listing'){
