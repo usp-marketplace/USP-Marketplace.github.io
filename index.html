@@ -1809,6 +1809,13 @@ window.uspForceAccountRoute=forceAccountRoute;
    }
   }
   window.uspOpenAuth=open;
+ // Capture auth-link clicks before any legacy navigation handlers can route the page away.
+ window.addEventListener('click',e=>{
+  const trigger=e.target instanceof Element?e.target.closest('[data-auth]'):null;
+  if(!trigger)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  open(trigger.dataset.auth);
+ },true);
  document.querySelectorAll('[data-auth]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();open(el.dataset.auth);}));
  document.getElementById('authClose').addEventListener('click',e=>{e.preventDefault();closeAuthOverlay();},true);
  document.getElementById('forgotPassword').addEventListener('click',async()=>{
@@ -1879,8 +1886,14 @@ window.uspForceAccountRoute=forceAccountRoute;
    }catch(err){message.textContent=err.message||'Something went wrong. Please try again.';}
    finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create account':'Log in';}
  });
-  const requestedPage=new URL(location.href).searchParams.get('page');
-  if(location.hash.toLowerCase()==='#login'||location.hash.toLowerCase()==='#auth'||requestedPage==='login'||requestedPage==='auth')history.replaceState({},'',location.pathname);
+  // A direct auth URL must open the same dialog as clicking the header controls.
+  function openAuthFromLocation(){
+   const hash=location.hash.toLowerCase();
+   if(hash==='#login'||hash==='#auth')open('login');
+   else if(hash==='#signup')open('signup');
+  }
+  openAuthFromLocation();
+  window.addEventListener('hashchange',openAuthFromLocation);
 })();
 </script>
 
