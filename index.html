@@ -3355,7 +3355,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  function routeAccountMenu(page,section){
   if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page,section))return false;
   if(page==='niche-master-prompts'||page==='prompts'){
-    if(typeof window.uspOpenNicheMasterPrompts==='function'){window.uspOpenNicheMasterPrompts(true);return true;}
+    if(typeof window.uspOpenNicheMasterPrompts==='function'){window.uspOpenNicheMasterPrompts(true);const isolateNiche=()=>{const route=document.getElementById('uspNicheMasterPromptsPage');if(route){window.uspIsolateRouteView?.(route);window.scrollTo({top:0,behavior:'instant'});}};isolateNiche();setTimeout(isolateNiche,0);return true;}
     console.error('USP Niche Master Prompts renderer is not ready.');return false;
    }
    if(page==='my-shop'){
