@@ -4195,4 +4195,77 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/niche-master-prompts.js?v=4"></script>
 <script src="/usp-live-menu.js?v=1"></script>
 <script src="/usp-fix-round.js?v=4"></script>
+
+<script id="uspSecurityRouteRecovery">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id),main=document.querySelector('main');if(!main)return;
+ function ensurePage(){
+  let page=$('uspSecurityPage');
+  if(!page){page=document.createElement('section');page.id='uspSecurityPage';page.className='wrap section';main.appendChild(page);}
+  if(!page.dataset.securityRecoveryReady){
+   page.dataset.securityRecoveryReady='1';
+   page.innerHTML=`<div class="step" style="max-width:760px;margin:0 auto">
+    <button type="button" class="btn secondary" id="uspSecurityBack" style="margin-bottom:18px">← Back to Profile</button>
+    <span class="stepnum">ACCOUNT PROTECTION</span><h3>Security &amp; Authentication</h3>
+    <p class="muted">Manage your password, registered email and active sessions.</p>
+    <div class="profile-field" style="margin-top:22px"><label>Password</label><p class="muted">Change your account password. New password must contain at least 6 characters.</p>
+     <form id="uspSecurityPasswordForm" novalidate>
+      <label for="uspSecurityCurrentPassword">Current Password</label><input class="auth-input" id="uspSecurityCurrentPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Enter current password">
+      <label for="uspSecurityNewPassword" style="display:block;margin-top:14px">New Password</label><input class="auth-input" id="uspSecurityNewPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Enter new password">
+      <label for="uspSecurityConfirmPassword" style="display:block;margin-top:14px">Confirm New Password</label><input class="auth-input" id="uspSecurityConfirmPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Confirm new password">
+      <p id="uspSecurityPasswordStatus" class="muted" role="status" aria-live="polite" style="margin:12px 0"></p><button type="submit" class="btn auth-submit" id="uspSecurityPasswordSave">Update Password</button>
+     </form>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+    <div class="profile-field"><label for="uspSecurityEmail">Registered Email / Gmail</label><input class="auth-input" id="uspSecurityEmail" type="email" readonly aria-readonly="true">
+     <button type="button" class="btn secondary" id="uspSecurityEmailChange" style="margin-top:10px">Change Email</button>
+     <div id="uspSecurityEmailChangeBox" class="hidden" style="margin-top:10px"><label for="uspSecurityNewEmail">New Email Address</label><input class="auth-input" id="uspSecurityNewEmail" type="email" autocomplete="email" placeholder="Enter your new email"><button type="button" class="btn secondary" id="uspSecurityEmailSave" style="margin-top:10px">Send Verification Email</button></div>
+     <small class="muted" id="uspSecurityEmailMessage" aria-live="polite">USP will send verification instructions to confirm your new email address.</small>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+    <div class="profile-field"><label>Active Sessions</label><p class="muted">Sign out of USP Marketplace on all devices. You will need to sign in again.</p><button type="button" class="btn secondary" id="uspSecurityLogoutAll">Log out all devices</button><p id="uspSecuritySessionStatus" class="muted" role="status" aria-live="polite"></p></div>
+   </div>`;
+  }
+  return page;
+ }
+ function isolate(page){
+  Array.from(main.children).forEach(node=>{const active=node===page;node.classList.toggle('hidden',!active);node.style.setProperty('display',active?'block':'none','important');if(active)node.removeAttribute('hidden');else node.setAttribute('hidden','');});
+  page.classList.remove('hidden');page.removeAttribute('hidden');page.style.setProperty('display','block','important');
+  document.querySelector('.hero')?.classList.add('hidden');['how','join','uspLaunchpad','accountDashboard'].forEach(id=>$(id)?.classList.add('hidden'));window.scrollTo({top:0,behavior:'instant'});
+ }
+ function routeSecurity(writeUrl=true){
+  const page=ensurePage();isolate(page);
+  if(writeUrl){const url=new URL(location.href);url.searchParams.set('page','security');history.pushState({uspPage:'security'},'',url);}
+  document.title='USP Marketplace · Security & Authentication';initialize();return true;
+ }
+ function getClient(){try{return window.uspGetSupabaseClient?.()||null;}catch(error){console.error('USP Security client unavailable:',error);return null;}}
+ async function initialize(){
+  const db=getClient();if(!db)return;
+  try{const result=await db.auth.getUser();if(result.error)throw result.error;if($('uspSecurityEmail'))$('uspSecurityEmail').value=result.data?.user?.email||'';}catch(error){console.error('USP Security account details:',error);}
+  const form=$('uspSecurityPasswordForm');
+  if(form&&!form.dataset.bound){form.dataset.bound='1';form.addEventListener('submit',async event=>{
+   event.preventDefault();const current=$('uspSecurityCurrentPassword')?.value||'',next=$('uspSecurityNewPassword')?.value||'',confirm=$('uspSecurityConfirmPassword')?.value||'',status=$('uspSecurityPasswordStatus'),button=$('uspSecurityPasswordSave'),say=m=>{if(status)status.textContent=m;};
+   if(current.length<6){say('Current password must contain at least 6 characters.');return;}if(next.length<6){say('New password must contain at least 6 characters.');return;}if(next!==confirm){say('New password and confirmation do not match.');return;}if(next===current){say('New password must be different from your current password.');return;}
+   button.disabled=true;button.textContent='Updating…';
+   try{const user=await db.auth.getUser();if(user.error)throw user.error;const email=user.data?.user?.email;if(!email)throw new Error('Could not identify your signed-in email. Please sign in again.');const verify=await db.auth.signInWithPassword({email,password:current});if(verify.error)throw new Error('Current password is incorrect.');const update=await db.auth.updateUser({password:next});if(update.error)throw update.error;form.reset();say('Password updated successfully.');}
+   catch(error){say(error?.message||'Password could not be updated. Please try again.');}finally{button.disabled=false;button.textContent='Update Password';}
+  });}
+  const change=$('uspSecurityEmailChange');if(change&&!change.dataset.bound){change.dataset.bound='1';change.addEventListener('click',()=> $('uspSecurityEmailChangeBox')?.classList.toggle('hidden'));}
+  const save=$('uspSecurityEmailSave');if(save&&!save.dataset.bound){save.dataset.bound='1';save.addEventListener('click',async()=>{
+   const next=$('uspSecurityNewEmail')?.value.trim(),msg=$('uspSecurityEmailMessage');if(!next||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)){if(msg)msg.textContent='Please enter a valid email address.';return;}
+   save.disabled=true;save.textContent='Sending…';try{const result=await db.auth.updateUser({email:next});if(result.error)throw result.error;if(msg)msg.textContent='Verification email sent. Open the verification message(s) and complete confirmation to change your login email.';}catch(error){if(msg)msg.textContent=error.message||'Could not start email change. Please try again.';}finally{save.disabled=false;save.textContent='Send Verification Email';}
+  });}
+  const logout=$('uspSecurityLogoutAll');if(logout&&!logout.dataset.bound){logout.dataset.bound='1';logout.addEventListener('click',async()=>{
+   const status=$('uspSecuritySessionStatus');logout.disabled=true;logout.textContent='Signing out…';try{const result=await db.auth.signOut({scope:'global'});if(result.error)throw result.error;if(status)status.textContent='Signed out on all devices. Redirecting…';location.href='/';}catch(error){if(status)status.textContent='Could not sign out all devices: '+(error.message||String(error));logout.disabled=false;logout.textContent='Log out all devices';}
+  });}
+  const back=$('uspSecurityBack');if(back&&!back.dataset.bound){back.dataset.bound='1';back.addEventListener('click',()=>{if(typeof window.uspNavigate==='function'&&window.uspNavigate!==fallbackNavigate){window.uspNavigate('profile');return;}if(typeof window.uspOpenProfile==='function'){window.uspOpenProfile();return;}const url=new URL(location.href);url.searchParams.set('page','profile');location.href=url.href;});}
+ }
+ function fallbackNavigate(page){if(page==='security')return routeSecurity(true);return false;}
+ if(typeof window.uspNavigate!=='function')window.uspNavigate=fallbackNavigate;
+ document.addEventListener('click',event=>{const target=event.target.closest('#profileSecurityOpen,[data-page="security"]');if(!target)return;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();routeSecurity(true);},true);
+ window.addEventListener('popstate',()=>{if(new URL(location.href).searchParams.get('page')==='security')routeSecurity(false);});
+ if(new URL(location.href).searchParams.get('page')==='security'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>routeSecurity(false),{once:true});else routeSecurity(false);}
+})();
+</script>
 </body></html>
