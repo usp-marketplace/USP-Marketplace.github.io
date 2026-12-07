@@ -1876,7 +1876,32 @@ window.uspForceAccountRoute=forceAccountRoute;
   ];
   await Promise.all(jobs.map(async([key,run])=>{try{await run();}catch(err){set(key,'Unavailable',err?.message||'Database query failed');console.error('USP admin stat '+key,err);}}));
   unavailable('active','Not tracked: profiles has no active-status field.');
-  unavailable('shops','Not tracked: production has no shops table; seller/shop records cannot be counted reliably.');
+  // Resolve the shop source on every admin load so a future shops table is picked up
+  // automatically. Do not treat seller_shop_status as shop records: it is only status metadata.
+  const missingTableError=err=>['PGRST205','42P01'].includes(String(err?.code||''))||/could not find the table|relation .* does not exist|schema cache/i.test(String(err?.message||''));
+  const tryShopCount=async(table,configure)=>{
+   try{
+    let q=client.from(table).select('*',{count:'exact',head:true});
+    if(configure)q=configure(q);
+    const r=await q;
+    if(r.error){if(missingTableError(r.error))return null;throw r.error;}
+    return Number(r.count||0);
+   }catch(err){if(missingTableError(err))return null;throw err;}
+  };
+  try{
+   let shopCount=null,shopSource='';
+   for(const table of ['shops','seller_shops']){
+    shopCount=await tryShopCount(table);
+    if(shopCount!==null){shopSource=table;break;}
+   }
+   // Existing equivalent shop data: only approved seller applications with a real shop name.
+   if(shopCount===null){
+    shopCount=await tryShopCount('seller_applications',q=>q.eq('status','approved').not('shop_name','is',null).neq('shop_name',''));
+    if(shopCount!==null)shopSource='approved seller shop applications';
+   }
+   if(shopCount!==null&&shopCount>0)set('shops',String(shopCount),'Live shop records · '+shopSource);
+   else unavailable('shops','Not tracked: no shop records exist yet. The count will turn on automatically when shop records are created.');
+  }catch(err){set('shops','Unavailable',err?.message||'Shop count query failed');console.error('USP admin stat shops',err);}
   unavailable('rejectedOrders','Not tracked: orders.status allows pending, in_progress, completed, cancelled only.');
  }
  async function loadAdminApprovals(user){
