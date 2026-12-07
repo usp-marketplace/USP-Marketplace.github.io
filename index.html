@@ -970,6 +970,22 @@ input[type="file"]:not(#profileAvatar)::file-selector-button:hover{background:#f
  <div class="step hidden" id="adminApprovalPanel" style="margin-top:22px">
   <span class="stepnum">USP ADMIN</span><h3>Service approval queue</h3>
   <p class="muted">Review seller listings before they become public.</p>
+  <div id="uspAdminStats" class="step" style="margin:18px 0;padding:18px">
+   <span class="stepnum">USP ADMIN · LIVE DATABASE STATISTICS</span><h3 style="margin:4px 0 14px">Marketplace Overview</h3>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total member</span><h3 id="uspAdminStat_members" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_members">profiles rows</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total active</span><h3 id="uspAdminStat_active" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_active">Not tracked: profiles has no active-status field.</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total shops</span><h3 id="uspAdminStat_shops" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_shops">Not tracked: no shops table exists in production.</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total complete order</span><h3 id="uspAdminStat_completed" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_completed">orders.status = completed</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total pending order</span><h3 id="uspAdminStat_pendingOrders" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_pendingOrders">orders.status = pending</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total rejected orders</span><h3 id="uspAdminStat_rejectedOrders" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_rejectedOrders">Not tracked: orders.status does not include rejected.</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total deposit balance</span><h3 id="uspAdminStat_deposits" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_deposits">Approved usp_deposits.amount</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total cash out balance</span><h3 id="uspAdminStat_cashout" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_cashout">Completed usp_withdrawals.gross_amount</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total pending balance</span><h3 id="uspAdminStat_pendingBalance" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_pendingBalance">Sum of pending usp_wallet_ledger.amount</small></article>
+    <article class="step" style="padding:14px;min-width:0"><span class="stepnum">Total backup balance</span><h3 id="uspAdminStat_backup" style="font-size:23px;margin:7px 0 3px">Loading…</h3><small class="muted" id="uspAdminStatNote_backup">Net admin hold movements from usp_wallet_admin_hold_audit</small></article>
+   </div>
+   <p class="muted" style="margin:12px 0 0;font-size:12px">Values refresh from Supabase when the admin dashboard loads. Unsupported metrics are marked rather than estimated.</p>
+  </div>
   <div id="adminApprovalList"><p class="muted">Loading approval queue…</p></div>
   <div class="step" id="uspAdminWalletHold" style="margin-top:18px">
    <span class="stepnum">USP ADMIN · WALLET CONTROL</span><h3>Buyer / Seller wallet balances</h3>
@@ -1838,6 +1854,31 @@ window.uspForceAccountRoute=forceAccountRoute;
    finally{button.disabled=false;}
   });
  }
+ async function loadAdminStats(){
+  const ids=['members','active','shops','completed','pendingOrders','rejectedOrders','deposits','cashout','pendingBalance','backup'];
+  const set=(key,value,note)=>{const v=document.getElementById('uspAdminStat_'+key),n=document.getElementById('uspAdminStatNote_'+key);if(v)v.textContent=value;if(n&&note)n.textContent=note;};
+  const unavailable=(key,reason)=>set(key,'Not tracked',reason);
+  const countRows=async(table,configure)=>{let q=client.from(table).select('*',{count:'exact',head:true});if(configure)q=configure(q);const r=await q;if(r.error)throw r.error;return Number(r.count||0);};
+  const sumRows=async(table,column,configure,transform)=>{
+   let total=0,from=0,batch=1000;
+   while(true){let q=client.from(table).select(transform?'amount,direction':column);if(configure)q=configure(q);const r=await q.range(from,from+batch-1);if(r.error)throw r.error;const rows=r.data||[];for(const row of rows){const n=Number(row[column]??row.amount??0);total+=transform?transform(row,n):n;}if(rows.length<batch)break;from+=batch;}
+   return total;
+  };
+  const money=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6})+' USDT';
+  const jobs=[
+   ['members',async()=>set('members',String(await countRows('profiles')),'Registered member profiles')],
+   ['completed',async()=>set('completed',String(await countRows('orders',q=>q.eq('status','completed'))),'Completed orders')],
+   ['pendingOrders',async()=>set('pendingOrders',String(await countRows('orders',q=>q.eq('status','pending'))),'Pending orders')],
+   ['deposits',async()=>set('deposits',money(await sumRows('usp_deposits','amount',q=>q.eq('status','approved'))),'Approved deposits · total USDT')],
+   ['cashout',async()=>set('cashout',money(await sumRows('usp_withdrawals','gross_amount',q=>q.eq('status','complete'))),'Completed withdrawals · gross USDT')],
+   ['pendingBalance',async()=>set('pendingBalance',money(await sumRows('usp_wallet_ledger','amount',q=>q.eq('status','pending'))),'Net pending ledger balance · USDT')],
+   ['backup',async()=>set('backup',money(await sumRows('usp_wallet_admin_hold_audit','amount',null,row=>row.direction==='main_to_hold'?Number(row.amount||0):row.direction==='hold_to_main'?-Number(row.amount||0):0)),'Net amount currently held by admin · USDT')]
+  ];
+  await Promise.all(jobs.map(async([key,run])=>{try{await run();}catch(err){set(key,'Unavailable',err?.message||'Database query failed');console.error('USP admin stat '+key,err);}}));
+  unavailable('active','Not tracked: profiles has no active-status field.');
+  unavailable('shops','Not tracked: production has no shops table; seller/shop records cannot be counted reliably.');
+  unavailable('rejectedOrders','Not tracked: orders.status allows pending, in_progress, completed, cancelled only.');
+ }
  async function loadAdminApprovals(user){
    const panel=document.getElementById('adminApprovalPanel');
    const list=document.getElementById('adminApprovalList');
@@ -1847,6 +1888,7 @@ window.uspForceAccountRoute=forceAccountRoute;
     if(!admin){panel.classList.add('hidden');return;}
     panel.classList.remove('hidden');
     await loadAdminWalletHoldControls();
+    await loadAdminStats();
     const {data:items,error}=await client.from('services').select('id,seller_id,title,description,category,price,delivery_time_minutes,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(100);
     if(error)throw error;
     list.replaceChildren();
