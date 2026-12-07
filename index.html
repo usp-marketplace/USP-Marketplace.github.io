@@ -3079,7 +3079,7 @@ window.uspForceAccountRoute=forceAccountRoute;
    if(writeUrl){const u=new URL(location.href);u.searchParams.set('page','security');history.pushState({uspPage:'security'},'',u);}
    document.title='USP Marketplace · Security & Authentication';
    // Render first; optional auth/MFA setup errors must not send the user back to Marketplace.
-   try{initSecurityPage();}catch(securityInitError){console.error('USP Security page initialization failed:',securityInitError);const status=document.getElementById('uspAuthenticatorStatus');if(status)status.textContent='Authenticator status is temporarily unavailable. Password settings remain available.';}
+   try{initSecurityPage();}catch(securityInitError){console.error('USP Security page initialization failed:',securityInitError);}
    window.scrollTo({top:0,behavior:'instant'});
    return true;
   }
