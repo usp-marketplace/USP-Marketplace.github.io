@@ -1223,7 +1223,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
   <aside class="auth-intro" aria-label="About USP Marketplace">
    <a class="auth-intro-brand" href="/" aria-label="USP Marketplace"><img src="/logo-white.png" alt="USP Marketplace"></a>
    <div class="auth-intro-copy">
-    <span class="auth-pill"><span class="auth-pill-dot"></span> PAKISTAN + WORLDWIDE</span>
+    <span class="auth-pill"><span class="auth-pill-dot"></span> WORLDWIDE</span>
     <h1>One marketplace.<br><span>Endless possibilities.</span></h1>
     <p>Discover trusted digital services, connect with talented providers, and move your next idea forward with USP Marketplace.</p>
     <ul class="auth-benefits">
@@ -4602,6 +4602,256 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  // Correct a deep link only after the login gate has restored the authenticated session.
  const requested=new URL(location.href).searchParams.get('page');
  if(requested&&requested!=='marketplace')setTimeout(()=>openPage(requested,'',true),1200);
+})();
+</script>
+
+
+<style id="uspAkInteriorWorkspaceStyles">
+:root{--usp-workspace-sidebar:#111315;--usp-workspace-canvas:#f3f4f6;--usp-workspace-card:#fff;--usp-workspace-border:#e5e7eb;--usp-workspace-ink:#17191c}
+body.usp-workspace-authenticated{background:var(--usp-workspace-canvas)!important;color:var(--usp-workspace-ink)!important}
+#uspAkInteriorWorkspace{display:none;min-height:100vh;background:var(--usp-workspace-canvas);color:var(--usp-workspace-ink)}
+body.usp-workspace-authenticated #uspAkInteriorWorkspace{display:grid;grid-template-columns:246px minmax(0,1fr)}
+body.usp-workspace-authenticated>header.topbar{display:none!important}
+#uspAkInteriorWorkspace .usp-workspace-sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--usp-workspace-sidebar);color:#f9fafb;padding:22px 15px 18px;display:flex;flex-direction:column;gap:19px}
+#uspAkInteriorWorkspace .usp-workspace-logo{display:flex;align-items:center;min-height:44px;padding:0 10px 8px;border-bottom:1px solid #303338}
+#uspAkInteriorWorkspace .usp-workspace-logo img{width:128px;max-height:42px;object-fit:contain;object-position:left center}
+#uspAkInteriorWorkspace .usp-workspace-member{display:flex;align-items:center;gap:11px;padding:4px 9px 13px;border-bottom:1px solid #303338;min-width:0}
+#uspAkInteriorWorkspace .usp-workspace-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#2d333b;color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden}
+#uspAkInteriorWorkspace .usp-workspace-avatar img{width:100%;height:100%;object-fit:cover}
+#uspAkInteriorWorkspace .usp-workspace-member strong{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#uspAkInteriorWorkspace .usp-workspace-member small{display:block;color:#aeb4bc;font-size:11px}
+#uspAkInteriorWorkspace .usp-workspace-nav-label{padding:0 10px;color:#9299a3;font-size:10px;letter-spacing:1.2px;font-weight:850}
+#uspAkInteriorWorkspace .usp-workspace-nav{display:grid;gap:3px}
+#uspAkInteriorWorkspace .usp-workspace-link{width:100%;min-height:38px;display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#d8dce2;text-decoration:none;text-align:left;font:600 12px/1.35 inherit;cursor:pointer}
+#uspAkInteriorWorkspace .usp-workspace-link:hover,#uspAkInteriorWorkspace .usp-workspace-link.is-active{background:#292d32;color:#fff}
+#uspAkInteriorWorkspace .usp-workspace-link .usp-workspace-link-icon{width:19px;text-align:center;color:#aeb7c4;font-size:14px}
+#uspAkInteriorWorkspace .usp-workspace-help{margin-top:auto;padding:13px 11px;border:1px solid #343940;border-radius:10px;color:#cbd0d7;font-size:12px;line-height:1.5}
+#uspAkInteriorWorkspace .usp-workspace-help button{display:block;margin-top:8px;padding:0;border:0;background:none;color:#fff;font-weight:750;text-align:left;cursor:pointer}
+#uspAkInteriorWorkspace .usp-workspace-signout{margin-top:2px;border-top:1px solid #303338;padding-top:10px}
+#uspAkInteriorWorkspace .usp-workspace-main{min-width:0;min-height:100vh;background:var(--usp-workspace-canvas)}
+#uspAkInteriorWorkspace .usp-workspace-topbar{position:sticky;top:0;z-index:30;min-height:72px;display:flex;align-items:center;gap:12px;padding:12px clamp(16px,3vw,34px);background:#fff;border-bottom:1px solid var(--usp-workspace-border)}
+#uspAkInteriorWorkspace .usp-workspace-search{display:flex;align-items:center;gap:8px;max-width:520px;flex:1;min-width:110px}
+#uspAkInteriorWorkspace .usp-workspace-search input{width:100%;height:40px;padding:0 13px;border:1px solid #e1e4e8;border-radius:9px;background:#f8f9fa;color:#17191c;font:13px inherit;outline:none}
+#uspAkInteriorWorkspace .usp-workspace-search input:focus{border-color:var(--blue);background:#fff}
+#uspAkInteriorWorkspace .usp-workspace-kbd{flex:0 0 auto;padding:3px 6px;border:1px solid #e5e7eb;border-radius:5px;color:#7b818a;font-size:10px}
+#uspAkInteriorWorkspace .usp-workspace-top-action{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 11px;border:1px solid #e3e5e8;border-radius:8px;background:#fff;color:#25282d;font:700 12px inherit;white-space:nowrap;cursor:pointer}
+#uspAkInteriorWorkspace .usp-workspace-top-action.primary{background:#17191c;color:#fff;border-color:#17191c}
+#uspAkInteriorWorkspace .usp-workspace-account{position:relative}
+#uspAkInteriorWorkspace .usp-workspace-account-menu{display:none;position:absolute;right:0;top:45px;z-index:50;min-width:190px;padding:7px;border:1px solid var(--usp-workspace-border);border-radius:10px;background:#fff;box-shadow:0 12px 30px #1112}
+#uspAkInteriorWorkspace .usp-workspace-account-menu.is-open{display:grid;gap:4px}
+#uspAkInteriorWorkspace .usp-workspace-account-menu button{padding:9px 10px;border:0;border-radius:7px;background:#fff;color:#222;text-align:left;font:600 12px inherit;cursor:pointer}
+#uspAkInteriorWorkspace .usp-workspace-account-menu button:hover{background:#f3f4f6}
+#uspAkInteriorWorkspace main{width:100%;max-width:none;margin:0;padding:26px clamp(16px,3vw,36px) 54px;background:var(--usp-workspace-canvas)}
+#uspAkInteriorWorkspace main>.wrap,#uspAkInteriorWorkspace main>.section{max-width:1240px}
+#uspAkInteriorWorkspace #uspDashboardPage{max-width:1240px!important;margin:0 auto!important;padding:0!important;background:transparent!important;border:0!important}
+#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-hero{position:relative;overflow:hidden;margin:0 0 18px;padding:27px 29px;border:0;border-radius:13px;background-color:#17191c;background-image:radial-gradient(rgba(255,255,255,.14) .7px,transparent .7px);background-size:13px 13px;color:#fff;box-shadow:none}
+#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(15,17,20,.96),rgba(15,17,20,.82) 62%,rgba(15,17,20,.45));pointer-events:none}
+#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-hero>*{position:relative;z-index:1}
+#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-eyebrow{color:#aabbdc}
+#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-hero h1,#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-hero p{color:#fff}
+#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-hero p{opacity:.8}
+#uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-rule{display:none}
+#uspAkInteriorWorkspace .usp-dashboard-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:20px}
+#uspAkInteriorWorkspace .usp-dashboard-summary-item{padding:10px 12px;border:1px solid #ffffff25;border-radius:8px;background:#ffffff0c}
+#uspAkInteriorWorkspace .usp-dashboard-summary-item small{display:block;color:#c5cad1;font-size:10px}
+#uspAkInteriorWorkspace .usp-dashboard-summary-item strong{display:block;margin-top:3px;color:#fff;font-size:14px}
+#uspAkInteriorWorkspace .usp-dashboard-hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+#uspAkInteriorWorkspace .usp-dashboard-hero-actions button{padding:8px 13px;border:1px solid #ffffff50;border-radius:7px;background:#fff;color:#17191c;font-weight:750;font-size:12px;cursor:pointer}
+#uspAkInteriorWorkspace .usp-dashboard-hero-actions button.secondary{background:transparent;color:#fff}
+#uspAkInteriorWorkspace .usp-dashboard-stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 20px}
+#uspAkInteriorWorkspace .usp-dashboard-stat{padding:16px;border:1px solid var(--usp-workspace-border);border-radius:11px;background:#fff}
+#uspAkInteriorWorkspace .usp-dashboard-stat small{display:block;color:#747b84;font-size:11px}
+#uspAkInteriorWorkspace .usp-dashboard-stat strong{display:block;margin-top:6px;font-size:21px;letter-spacing:-.4px;color:#17191c}
+#uspAkInteriorWorkspace .usp-dashboard-section{margin:0 0 18px;padding:19px;border:1px solid var(--usp-workspace-border);border-radius:11px;background:#fff}
+#uspAkInteriorWorkspace .usp-dashboard-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+#uspAkInteriorWorkspace .usp-dashboard-section-head h2{margin:0;font-size:17px}
+#uspAkInteriorWorkspace .usp-dashboard-section-head p{margin:3px 0 0;color:#777e87;font-size:12px}
+#uspAkInteriorWorkspace .usp-dashboard-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#uspAkInteriorWorkspace .usp-dashboard-shortcut{padding:13px;border:1px solid #e7e9ec;border-radius:9px;background:#fafafa;text-align:left;cursor:pointer}
+#uspAkInteriorWorkspace .usp-dashboard-shortcut strong{display:block;font-size:13px}
+#uspAkInteriorWorkspace .usp-dashboard-shortcut span{display:block;margin-top:3px;color:#777e87;font-size:11px}
+#uspAkInteriorWorkspace .usp-dashboard-link{border:0;background:none;color:var(--blue);font-weight:750;font-size:12px;cursor:pointer}
+#uspAkInteriorWorkspace .usp-dashboard-categories{display:flex;flex-wrap:wrap;gap:7px}
+#uspAkInteriorWorkspace .usp-dashboard-category-chip{padding:6px 9px;border:1px solid #e5e7eb;border-radius:7px;background:#fff;color:#30343a;font-size:11px;cursor:pointer}
+#uspAkInteriorWorkspace .usp-dashboard-bottom-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#uspAkInteriorWorkspace .usp-dashboard-bottom-features article{padding:13px;border:1px solid #e7e9ec;border-radius:9px}
+#uspAkInteriorWorkspace .usp-dashboard-bottom-features strong{font-size:12px}
+#uspAkInteriorWorkspace .usp-dashboard-bottom-features p{margin:4px 0 0;color:#777e87;font-size:11px}
+#uspAkInteriorWorkspace main>.section:not(#uspDashboardPage){margin-top:0!important;margin-bottom:18px!important;padding:24px!important;border:1px solid var(--usp-workspace-border)!important;border-radius:11px!important;background:#fff!important;box-shadow:none!important}
+#uspAkInteriorWorkspace main .step,#uspAkInteriorWorkspace main .usp-panel-card,#uspAkInteriorWorkspace main .usp-course-admin{border-radius:9px!important;box-shadow:none!important}
+#uspAkInteriorWorkspace main .btn{border-radius:7px}
+#uspAkInteriorWorkspace .usp-workspace-mobile-toggle{display:none}
+@media(max-width:980px){
+ body.usp-workspace-authenticated #uspAkInteriorWorkspace{grid-template-columns:218px minmax(0,1fr)}
+ #uspAkInteriorWorkspace .usp-workspace-topbar{gap:7px}
+ #uspAkInteriorWorkspace .usp-workspace-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ body.usp-workspace-authenticated #uspAkInteriorWorkspace{display:block}
+ #uspAkInteriorWorkspace .usp-workspace-sidebar{position:fixed;z-index:80;left:0;top:0;width:258px;max-width:84vw;transform:translateX(-105%);transition:transform .2s ease;box-shadow:12px 0 35px #0003}
+ body.usp-workspace-authenticated #uspAkInteriorWorkspace.is-menu-open .usp-workspace-sidebar{transform:translateX(0)}
+ #uspAkInteriorWorkspace .usp-workspace-mobile-toggle{display:inline-flex}
+ #uspAkInteriorWorkspace .usp-workspace-topbar{min-height:62px;padding:9px 12px}
+ #uspAkInteriorWorkspace .usp-workspace-kbd,#uspAkInteriorWorkspace .usp-workspace-currency{display:none}
+ #uspAkInteriorWorkspace main{padding:16px 12px 38px}
+ #uspAkInteriorWorkspace .usp-dashboard-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #uspAkInteriorWorkspace .usp-dashboard-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #uspAkInteriorWorkspace .usp-dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #uspAkInteriorWorkspace .usp-dashboard-bottom-features{grid-template-columns:1fr}
+}
+@media(max-width:430px){
+ #uspAkInteriorWorkspace .usp-workspace-search input{font-size:11px}
+ #uspAkInteriorWorkspace .usp-workspace-top-action{padding:0 8px;font-size:11px}
+ #uspAkInteriorWorkspace .usp-dashboard-stat strong{font-size:18px}
+ #uspAkInteriorWorkspace #uspDashboardPage .usp-dashboard-hero{padding:21px 17px}
+}
+</style>
+<script id="uspAkInteriorWorkspace">
+(()=> {
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const db=()=>{try{return window.uspGetSupabaseClient?.()||window.uspSupabaseClient||null}catch(_){return null}};
+ const route=(page,section)=>{try{return window.uspNavigate?.(page,section)===true}catch(e){console.error('USP workspace route',page,e);return false}};
+ const main=$('main')||document.querySelector('main');
+ if(!main||!document.body)return;
+ let root=$('uspAkInteriorWorkspace');
+ if(!root){
+  root=document.createElement('div');root.id='uspAkInteriorWorkspace';
+  root.innerHTML=`
+   <aside class="usp-workspace-sidebar" aria-label="USP account navigation">
+    <a class="usp-workspace-logo" href="/" aria-label="USP Marketplace"><img src="/logo-white.png" alt="USP"></a>
+    <div class="usp-workspace-member"><span class="usp-workspace-avatar" id="uspWorkspaceAvatar">U</span><span><strong id="uspWorkspaceName">USP Member</strong><small>Verified Member</small></span></div>
+    <div class="usp-workspace-nav-label">MAIN MENU</div>
+    <nav class="usp-workspace-nav" aria-label="Main menu">
+     <button class="usp-workspace-link" data-route="dashboard"><span class="usp-workspace-link-icon">⌂</span>Dashboard</button>
+     <button class="usp-workspace-link" data-route="marketplace"><span class="usp-workspace-link-icon">▦</span>Marketplace / Products &amp; Services</button>
+     <button class="usp-workspace-link" data-route="listing"><span class="usp-workspace-link-icon">＋</span>New Listing</button>
+     <button class="usp-workspace-link" data-route="your-orders"><span class="usp-workspace-link-icon">▤</span>My Orders</button>
+     <button class="usp-workspace-link" data-route="orders"><span class="usp-workspace-link-icon">⇥</span>Receive Order</button>
+     <button class="usp-workspace-link" data-route="my-shop"><span class="usp-workspace-link-icon">⌑</span>My Shop</button>
+     <button class="usp-workspace-link" data-route="wallet"><span class="usp-workspace-link-icon">◈</span>Wallet / Add Funds</button>
+     <button class="usp-workspace-link" data-route="transactions"><span class="usp-workspace-link-icon">↕</span>Transactions</button>
+     <button class="usp-workspace-link" data-route="messages"><span class="usp-workspace-link-icon">▱</span>Messages</button>
+     <button class="usp-workspace-link" data-route="niche-master-prompts"><span class="usp-workspace-link-icon">✧</span>Niche Master Prompts</button>
+     <button class="usp-workspace-link" data-route="university"><span class="usp-workspace-link-icon">▣</span>University</button>
+     <button class="usp-workspace-link" data-route="panel"><span class="usp-workspace-link-icon">▤</span>Panel</button>
+     <button class="usp-workspace-link" data-route="support"><span class="usp-workspace-link-icon">?</span>Support</button>
+     <button class="usp-workspace-link" data-route="notifications"><span class="usp-workspace-link-icon">♧</span>Notifications</button>
+     <button class="usp-workspace-link" data-route="profile"><span class="usp-workspace-link-icon">◉</span>Profile</button>
+     <button class="usp-workspace-link" data-route="security"><span class="usp-workspace-link-icon">⌑</span>Security</button>
+    </nav>
+    <div class="usp-workspace-nav-label">STOREFRONT</div>
+    <nav class="usp-workspace-nav"><button class="usp-workspace-link" data-route="marketplace"><span class="usp-workspace-link-icon">↗</span>Back to Store</button></nav>
+    <div class="usp-workspace-help">Need help?<br>Talk to our support team<button type="button" data-route="support">Contact USP Support →</button></div>
+    <div class="usp-workspace-signout"><button class="usp-workspace-link" data-route="logout"><span class="usp-workspace-link-icon">⇥</span>Sign out</button></div>
+   </aside>
+   <section class="usp-workspace-main">
+    <header class="usp-workspace-topbar">
+     <button type="button" class="usp-workspace-top-action usp-workspace-mobile-toggle" id="uspWorkspaceMenuToggle" aria-label="Open navigation">☰</button>
+     <form class="usp-workspace-search" id="uspWorkspaceSearch"><input type="search" placeholder="Search products and orders..." aria-label="Search products and orders"><span class="usp-workspace-kbd">⌘K</span></form>
+     <select class="usp-workspace-top-action usp-workspace-currency" aria-label="Wallet currency" disabled><option>USDT</option></select>
+     <button type="button" class="usp-workspace-top-action" id="uspWorkspaceTheme" aria-label="Toggle theme">☾</button>
+     <button type="button" class="usp-workspace-top-action" id="uspWorkspaceNotifications" aria-label="Notifications">♧</button>
+     <button type="button" class="usp-workspace-top-action primary" data-route="wallet">＋ Add Funds</button>
+     <div class="usp-workspace-account"><button type="button" class="usp-workspace-top-action" id="uspWorkspaceAccountToggle"><span class="usp-workspace-avatar" style="width:25px;height:25px;flex-basis:25px">U</span> Account ▾</button>
+      <div class="usp-workspace-account-menu" id="uspWorkspaceAccountMenu"><button type="button" data-route="profile">Profile Settings</button><button type="button" data-route="security">Security</button><button type="button" data-route="logout">Sign out</button></div>
+     </div>
+    </header>
+    <div class="usp-workspace-content"></div>
+   </section>`;
+  document.body.insertBefore(root,main);
+  root.querySelector('.usp-workspace-content').append(main);
+ }
+ function clickSupport(){
+  const fab=$('uspSupportFab')||document.querySelector('[data-usp-open-support]');
+  if(fab)fab.click();
+  else route('help');
+ }
+ function routeItem(page){
+  if(page==='support'){clickSupport();root.classList.remove('is-menu-open');return;}
+  if(page==='logout'){
+   const logout=document.querySelector('#uspAccountMenu [data-page="logout"],#uspAccountMenu [data-action="logout"]');
+   if(logout){logout.click();return;}
+   const client=db();client?.auth?.signOut?.().then(()=>{location.assign('/');});return;
+  }
+  if(page==='transactions'){
+   route('wallet');
+   setTimeout(()=>{const node=$('uspDepositHistoryToggle')||$('uspWithdrawHistoryToggle');node?.scrollIntoView({behavior:'smooth',block:'center'});},120);
+  }else if(page==='notifications'){
+   route('messages');
+  }else route(page);
+  root.classList.remove('is-menu-open');
+  setTimeout(()=>updateActive(),100);
+ }
+ function updateActive(){
+  const page=new URL(location.href).searchParams.get('page')||'marketplace';
+  const normalized=page==='listing'?'listing':page;
+  root.querySelectorAll('[data-route]').forEach(b=>b.classList.toggle('is-active',b.dataset.route===normalized||(normalized==='wallet'&&b.dataset.route==='transactions')));
+ }
+ function buildDashboard(){
+  const page=$('uspDashboardPage');if(!page||page.dataset.uspAkEnhanced==='1')return;
+  page.dataset.uspAkEnhanced='1';
+  const hero=page.querySelector('.usp-dashboard-hero');if(hero){
+   const heading=hero.querySelector('h1');if(heading)heading.textContent='Welcome back';
+   const p=hero.querySelector('p');if(p)p.textContent='Your USP Marketplace workspace. Manage your services, orders, wallet and learning tools from one place.';
+   const actions=document.createElement('div');actions.className='usp-dashboard-hero-actions';
+   actions.innerHTML='<button type="button" data-route="marketplace">Browse Products →</button><button type="button" class="secondary" data-route="wallet">Add Balance</button><button type="button" class="secondary" id="uspDashboardRefresh">Refresh</button>';
+   hero.append(actions);
+   const summary=document.createElement('div');summary.className='usp-dashboard-summary';
+   summary.innerHTML='<div class="usp-dashboard-summary-item"><small>Marketplace</small><strong>13 categories</strong></div><div class="usp-dashboard-summary-item"><small>Wallet currency</small><strong>USDT</strong></div><div class="usp-dashboard-summary-item"><small>Learning library</small><strong>1,142 prompts</strong></div><div class="usp-dashboard-summary-item"><small>Account workspace</small><strong>Buyer &amp; Seller</strong></div>';
+   hero.append(summary);
+  }
+  const stats=document.createElement('div');stats.className='usp-dashboard-stat-row';stats.id='uspDashboardAkStats';
+  stats.innerHTML='<article class="usp-dashboard-stat"><small>Wallet Balance</small><strong id="uspAkStatBalance">— USDT</strong></article><article class="usp-dashboard-stat"><small>Total Orders</small><strong id="uspAkStatOrders">—</strong></article><article class="usp-dashboard-stat"><small>Completed %</small><strong id="uspAkStatCompleted">—</strong></article><article class="usp-dashboard-stat"><small>Account Health</small><strong id="uspAkStatHealth">—</strong></article>';
+  page.prepend(stats);
+  const shortcuts=document.createElement('section');shortcuts.className='usp-dashboard-section';shortcuts.innerHTML='<div class="usp-dashboard-section-head"><div><h2>Quick Order</h2><p>Choose a USP category, then select a live listing and its seller offer.</p></div><button class="usp-dashboard-link" type="button" data-route="marketplace">Browse catalog →</button></div><div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center"><select id="uspAkQuickCategory" style="min-width:210px;max-width:100%;height:40px;padding:0 10px;border:1px solid #e1e4e8;border-radius:8px;background:#fff"><option value="">Choose a category</option></select><button class="usp-dashboard-shortcut" type="button" id="uspAkQuickBrowse"><strong>Continue to Marketplace →</strong><span>Choose a live service and review its USDT offer</span></button></div><p style="margin:10px 0 0;color:#777e87;font-size:11px">Pricing and delivery are shown on each live listing. USP does not estimate totals until a listing and seller offer are selected.</p>';
+  page.append(shortcuts);
+  const categories=[...document.querySelectorAll('#categoryGrid .category')];
+  const select=$('uspAkQuickCategory');
+  categories.forEach(a=>{const label=a.querySelector('strong')?.textContent?.trim()||a.dataset.filter||a.textContent.trim();if(label){const o=document.createElement('option');o.value=a.dataset.filter||label;o.textContent=label;select?.append(o);}});
+  const catalog=document.createElement('section');catalog.className='usp-dashboard-section';catalog.innerHTML='<div class="usp-dashboard-section-head"><div><h2>Available Digital Catalog</h2><p>USP categories and current live listings.</p></div><button type="button" class="usp-dashboard-link" data-route="marketplace">View all listings →</button></div><div class="usp-dashboard-categories" id="uspAkDashboardCategories"></div>';
+  page.append(catalog);
+  const chips=catalog.querySelector('#uspAkDashboardCategories');
+  categories.forEach(a=>{const label=a.querySelector('strong')?.textContent?.trim()||a.dataset.filter||a.textContent.trim();if(!label)return;const b=document.createElement('button');b.type='button';b.className='usp-dashboard-category-chip';b.textContent=label;b.addEventListener('click',()=>{window.uspSelectedCategory=a.dataset.filter||label;route('category');setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('category',window.uspSelectedCategory);history.replaceState(history.state,'',u);},0);});chips.append(b);});
+  const wallet=document.createElement('section');wallet.className='usp-dashboard-section';wallet.innerHTML='<div class="usp-dashboard-section-head"><div><h2>USP Wallet</h2><p>USDT balance · TRC20 · ERC20 · BEP20 · Polygon</p></div><button type="button" class="usp-dashboard-link" data-route="wallet">Open Wallet →</button></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small style="color:#777e87">Available balance</small><div style="font-size:24px;font-weight:800" id="uspAkWalletBalance">— USDT</div><small style="color:#777e87">Deposit and Cash Out are available in Wallet</small></div><div style="display:flex;gap:8px"><button type="button" class="usp-dashboard-shortcut" data-route="wallet"><strong>Deposit USDT</strong></button><button type="button" class="usp-dashboard-shortcut" data-route="wallet"><strong>Cash Out</strong></button></div></div>';
+  page.append(wallet);
+  const recent=document.createElement('section');recent.className='usp-dashboard-section';recent.innerHTML='<div class="usp-dashboard-section-head"><div><h2>Recent Orders</h2><p>Your purchases and orders received from buyers.</p></div></div><div class="usp-dashboard-shortcuts"><button class="usp-dashboard-shortcut" type="button" data-route="your-orders"><strong>My Orders →</strong><span>Track purchases</span></button><button class="usp-dashboard-shortcut" type="button" data-route="orders"><strong>Received Orders →</strong><span>Manage buyer orders</span></button><button class="usp-dashboard-shortcut" type="button" data-route="messages"><strong>Messages →</strong><span>Continue conversations</span></button></div>';
+  page.append(recent);
+  const features=document.createElement('section');features.className='usp-dashboard-section';features.innerHTML='<div class="usp-dashboard-bottom-features"><article><strong>Secure Payments</strong><p>USDT wallet with four supported networks and approval controls.</p></article><article><strong>Marketplace Services</strong><p>Browse live USP listings and seller offers.</p></article><article><strong>Direct Support</strong><p>Contact the USP Support team from your account.</p></article></div>';
+  page.append(features);
+  const refresh=()=>{const balance=$('uspAvailableBalance')?.textContent?.trim()||'— USDT';const all=$('uspYourOrdersAll')?.textContent?.trim()||'—';const complete=$('uspYourOrdersComplete')?.textContent?.trim();const pending=$('uspYourOrdersPending')?.textContent?.trim();const health=$('uspProfileHealthPercent')?.textContent?.trim()||'—';$('uspAkStatBalance').textContent=balance;$('uspAkWalletBalance').textContent=balance;$('uspAkStatOrders').textContent=all;if(complete!==undefined&&pending!==undefined){const n=Number(complete)+Number(pending);$('uspAkStatCompleted').textContent=n>0?Math.round(Number(complete)/n*100)+'%':'—';} $('uspAkStatHealth').textContent=health;};
+  refresh();$('uspDashboardRefresh')?.addEventListener('click',()=>{refresh();window.uspRouteLoadWallet?.();window.uspRouteLoadYourOrders?.();});
+  const watch=new MutationObserver(refresh);['uspAvailableBalance','uspYourOrdersAll','uspYourOrdersComplete','uspYourOrdersPending','uspProfileHealthPercent'].forEach(id=>{const n=$(id);if(n)watch.observe(n,{childList:true,subtree:true,characterData:true});});
+  $('uspAkQuickBrowse')?.addEventListener('click',()=>{const v=select?.value;if(v)window.uspSelectedCategory=v;route(v?'category':'marketplace');});
+ }
+ function profileIdentity(user){
+  const name=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split('@')[0]||'USP Member';
+  $('uspWorkspaceName').textContent=name;
+  const avatar=$('profileAvatar');const url=avatar?.src&&avatar.src!==location.href?avatar.src:user?.user_metadata?.avatar_url;
+  if(url){$('uspWorkspaceAvatar').innerHTML='<img alt="" src="'+String(url).replace(/"/g,'&quot;')+'">';}
+  else $('uspWorkspaceAvatar').textContent=name.slice(0,1).toUpperCase();
+  root.querySelector('#uspWorkspaceAccountToggle .usp-workspace-avatar').textContent=name.slice(0,1).toUpperCase();
+ }
+ async function setSignedIn(signedIn){
+  document.body.classList.toggle('usp-workspace-authenticated',!!signedIn);
+  if(!signedIn){root.classList.remove('is-menu-open');return;}
+  try{const client=db();const {data}=await client?.auth?.getUser?.();profileIdentity(data?.user);}catch(_){}
+  buildDashboard();updateActive();
+ }
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-route]');if(b){e.preventDefault();routeItem(b.dataset.route);}
+ });
+ $('uspWorkspaceMenuToggle')?.addEventListener('click',()=>root.classList.toggle('is-menu-open'));
+ $('uspWorkspaceTheme')?.addEventListener('click',()=>$('themeToggle')?.click());
+ $('uspWorkspaceNotifications')?.addEventListener('click',()=>routeItem('notifications'));
+ $('uspWorkspaceAccountToggle')?.addEventListener('click',()=>$('uspWorkspaceAccountMenu')?.classList.toggle('is-open'));
+ document.addEventListener('click',e=>{if(!e.target.closest('#uspAkInteriorWorkspace .usp-workspace-account'))$('uspWorkspaceAccountMenu')?.classList.remove('is-open');if(!e.target.closest('#uspAkInteriorWorkspace .usp-workspace-sidebar')&&!e.target.closest('#uspWorkspaceMenuToggle'))root.classList.remove('is-menu-open');});
+ $('uspWorkspaceSearch')?.addEventListener('submit',e=>{e.preventDefault();const q=e.currentTarget.querySelector('input').value;route('marketplace');setTimeout(()=>{const i=$('searchInput');if(i){i.value=q;i.dispatchEvent(new Event('input',{bubbles:true}));$('searchForm')?.requestSubmit();}},120);});
+ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('uspWorkspaceSearch')?.querySelector('input')?.focus();}});
+ document.addEventListener('click',e=>{if(e.target.closest('[data-route]'))setTimeout(()=>{buildDashboard();updateActive();},120);},true);
+ const client=db();if(client?.auth?.getSession){client.auth.getSession().then(({data})=>setSignedIn(!!data?.session?.user)).catch(()=>setSignedIn(false));client.auth.onAuthStateChange((_event,session)=>setSignedIn(!!session?.user));}
+ const requested=new URL(location.href).searchParams.get('page');if(requested)setTimeout(updateActive,800);
+ setTimeout(()=>{if(document.body.classList.contains('usp-workspace-authenticated'))buildDashboard();},1300);
 })();
 </script>
 
