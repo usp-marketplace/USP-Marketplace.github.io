@@ -4377,7 +4377,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   if(!dest)return;const page=dest.page;
   if(page==='security'&&typeof window.uspRouteSecurityRecovery==='function'){window.uspRouteSecurityRecovery(true);return;}
   if(page==='support'){document.getElementById('uspSupportFab')?.click();return;}
-  if(page==='niche-master-prompts'&&typeof window.uspOpenNicheMasterPrompts==='function'){window.uspOpenNicheMasterPrompts(true);return;}
+  if(page==='niche-master-prompts'&&typeof window.uspOpenNicheMasterPrompts==='function'){window.uspOpenNicheMasterPrompts(true);const isolateNiche=()=>{const route=document.getElementById('uspNicheMasterPromptsPage');if(route){window.uspIsolateRouteView?.(route);window.scrollTo({top:0,behavior:'instant'});}};isolateNiche();setTimeout(isolateNiche,0);return;}
   if(page==='my-shop'&&typeof window.uspOpenMyShop==='function'){window.uspOpenMyShop();return;}
   if(page==='category')window.uspSelectedCategory=dest.category||window.uspSelectedCategory||'';
   let routed=window.uspNavigate?.(page,dest.section);
