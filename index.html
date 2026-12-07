@@ -4711,7 +4711,7 @@ body.usp-workspace-authenticated>header.topbar{display:none!important}
  'use strict';
  const $=id=>document.getElementById(id);
  const db=()=>{try{return window.uspGetSupabaseClient?.()||window.uspSupabaseClient||null}catch(_){return null}};
- const route=(page,section)=>{try{return window.uspNavigate?.(page,section)===true}catch(e){console.error('USP workspace route',page,e);return false}};
+ const route=(page,section)=>{try{if(page==='my-shop'&&typeof window.uspOpenMyShop==='function'){window.uspOpenMyShop();return true;}const renderer=window.uspRenderPageRoute;if(typeof renderer==='function'){const rendered=renderer(page,true);if(rendered===true)return true;}return window.uspNavigate?.(page,section)===true}catch(e){console.error('USP workspace route',page,e);return false}};
  const main=$('main')||document.querySelector('main');
  if(!main||!document.body)return;
  let root=$('uspAkInteriorWorkspace');
@@ -4835,7 +4835,7 @@ body.usp-workspace-authenticated>header.topbar{display:none!important}
  async function setSignedIn(signedIn){
   document.body.classList.toggle('usp-workspace-authenticated',!!signedIn);
   if(!signedIn){root.classList.remove('is-menu-open');return;}
-  try{const client=db();const {data}=await client?.auth?.getUser?.();profileIdentity(data?.user);}catch(_){}
+  try{const client=db();const {data}=await client?.auth?.getUser?.();profileIdentity(data?.user);await addAdminSidebar(data?.user);}catch(_){}
   buildDashboard();updateActive();
  }
  root.addEventListener('click',e=>{
@@ -4850,6 +4850,7 @@ body.usp-workspace-authenticated>header.topbar{display:none!important}
  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('uspWorkspaceSearch')?.querySelector('input')?.focus();}});
  document.addEventListener('click',e=>{if(e.target.closest('[data-route]'))setTimeout(()=>{buildDashboard();updateActive();},120);},true);
  const client=db();if(client?.auth?.getSession){client.auth.getSession().then(({data})=>setSignedIn(!!data?.session?.user)).catch(()=>setSignedIn(false));client.auth.onAuthStateChange((_event,session)=>setSignedIn(!!session?.user));}
+ async function addAdminSidebar(user){try{if(!user)return;const result=await db()?.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(result?.data&&!root.querySelector('[data-route="admin"]')){const nav=root.querySelector('.usp-workspace-nav');const b=document.createElement('button');b.type='button';b.className='usp-workspace-link';b.dataset.route='admin';b.innerHTML='<span class="usp-workspace-link-icon">⚙</span>Admin';nav?.append(b);}}catch(e){console.warn('USP admin sidebar visibility:',e);}}
  const requested=new URL(location.href).searchParams.get('page');if(requested)setTimeout(updateActive,800);
  setTimeout(()=>{if(document.body.classList.contains('usp-workspace-authenticated'))buildDashboard();},1300);
 })();
