@@ -1217,48 +1217,71 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
 })();
 </script>
 
-<!-- USP Authentication UI -->
+<!-- USP Authentication UI — USP-branded split-screen layout -->
 <div id="authOverlay" class="auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <section class="auth-panel">
-    <button type="button" class="auth-close" id="authClose" aria-label="Close">×</button>
-    <div class="auth-brand"><span class="brandmark"><i></i><i></i><i></i><i></i></span> USP</div>
-    <h2 id="authTitle">Welcome to USP</h2>
-    <p id="authSubtitle">Sign in to continue to your marketplace account.</p>
-    <div class="auth-tabs"><button type="button" id="loginTab" class="active">Log in</button><button type="button" id="signupTab">Create account</button></div>
+ <div class="auth-layout">
+  <aside class="auth-intro" aria-label="About USP Marketplace">
+   <a class="auth-intro-brand" href="/" aria-label="USP Marketplace"><img src="/logo-white.png" alt="USP Marketplace"></a>
+   <div class="auth-intro-copy">
+    <span class="auth-pill"><span class="auth-pill-dot"></span> PAKISTAN + WORLDWIDE</span>
+    <h1>One marketplace.<br><span>Endless possibilities.</span></h1>
+    <p>Discover trusted digital services, connect with talented providers, and move your next idea forward with USP Marketplace.</p>
+    <ul class="auth-benefits">
+     <li><span>✓</span> Explore services across every category</li>
+     <li><span>✓</span> Connect directly with service providers</li>
+     <li><span>✓</span> Manage orders, messages and your wallet</li>
+     <li><span>✓</span> Access learning and specialist tools</li>
+    </ul>
+   </div>
+   <div class="auth-intro-foot">UMMI SERVICE PROVIDER <span>·</span> USP MARKETPLACE</div>
+  </aside>
+  <section class="auth-stage">
+   <div class="auth-panel">
+    <div class="auth-card-top">
+     <a href="/" id="authClose" class="auth-storefront">← Storefront</a>
+     <button type="button" id="authThemeToggle" class="auth-theme-toggle" aria-label="Toggle colour theme" title="Toggle theme">☾</button>
+    </div>
+    <div class="auth-tabs" role="tablist" aria-label="Account access">
+     <button type="button" id="loginTab" class="active" role="tab" aria-selected="true">Sign In</button>
+     <button type="button" id="signupTab" role="tab" aria-selected="false">Create Account</button>
+    </div>
+    <div class="auth-brand"><img src="/logo.png" alt="USP Marketplace"></div>
+    <div id="authEyebrow" class="auth-eyebrow">WELCOME BACK</div>
+    <h2 id="authTitle">Sign in to continue</h2>
+    <p id="authSubtitle" class="auth-subtitle">Access your USP Marketplace account to continue.</p>
+    <button class="auth-google" id="uspGoogleAuth" type="button"><span class="auth-google-g" aria-hidden="true">G</span> Continue with Google</button>
+    <div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
     <form id="authForm" autocomplete="off" novalidate>
-      <label id="nameLabel" class="hidden" for="authName">Full name</label>
-      <input id="authName" class="auth-input hidden" type="text" autocomplete="name" placeholder="Your full name">
-      <label for="authEmail">Email address</label>
-      <input id="authEmail" class="auth-input" type="email" autocomplete="off" readonly placeholder="you@example.com" required>
-      <label for="authPassword" id="authPasswordLabel">Password</label>
-      <div class="usp-password-wrap"><input id="authPassword" class="auth-input" type="password" autocomplete="off" readonly minlength="6" placeholder="At least 6 characters" required><button type="button" class="usp-eye" data-eye="authPassword" aria-label="Show password">👁</button></div>
-      <div id="signupPasswordExtras" class="hidden">
-       <label for="authConfirmPassword">Confirm Password</label>
-       <div class="usp-password-wrap"><input id="authConfirmPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Enter password again"><button type="button" class="usp-eye" data-eye="authConfirmPassword" aria-label="Show confirm password">👁</button></div>
-       <div id="uspPasswordRules" class="usp-password-rules">
-        <div data-rule="upper">● At least 1 capital letter (A–Z)</div>
-        <div data-rule="lower">● At least 1 small letter (a–z)</div>
-        <div data-rule="number">● At least 1 number (0–9)</div>
-        <div data-rule="symbol">● At least 1 special symbol (!@#$...)</div>
-        <div data-rule="length">● At least 6 characters</div>
-        <div data-rule="match">● Passwords match</div>
-       </div>
+     <label id="nameLabel" class="hidden" for="authName">Full Name</label>
+     <input id="authName" class="auth-input hidden" type="text" autocomplete="name" placeholder="Enter your full name">
+     <label for="authEmail">Email Address</label>
+     <input id="authEmail" class="auth-input" type="email" autocomplete="off" readonly placeholder="you@example.com" required>
+     <label for="authPassword" id="authPasswordLabel">Password</label>
+     <div class="usp-password-wrap"><input id="authPassword" class="auth-input" type="password" autocomplete="off" readonly minlength="6" placeholder="Enter your password" required><button type="button" class="usp-eye" data-eye="authPassword" aria-label="Show password">👁</button></div>
+     <div id="signupPasswordExtras" class="hidden">
+      <label for="authConfirmPassword">Confirm Password</label>
+      <div class="usp-password-wrap"><input id="authConfirmPassword" class="auth-input" type="password" autocomplete="new-password" placeholder="Enter password again"><button type="button" class="usp-eye" data-eye="authConfirmPassword" aria-label="Show confirm password">👁</button></div>
+      <div id="uspPasswordRules" class="usp-password-rules">
+       <div data-rule="upper">● At least 1 capital letter (A–Z)</div><div data-rule="lower">● At least 1 small letter (a–z)</div><div data-rule="number">● At least 1 number (0–9)</div><div data-rule="symbol">● At least 1 special symbol (!@#$...)</div><div data-rule="length">● At least 6 characters</div><div data-rule="match">● Passwords match</div>
       </div>
+     </div>
+     <div id="authLoginOptions" class="auth-login-options">
+      <label class="auth-remember"><input id="authRememberMe" type="checkbox" checked> <span>Remember me</span></label>
       <button type="button" id="forgotPassword" class="auth-forgot">Forgot password?</button>
-      <button class="btn secondary" id="uspGoogleAuth" type="button" style="width:100%;margin-top:12px">Continue with Google</button>
-      <button class="btn auth-submit" id="authSubmit" type="submit">Log in</button>
-      <p id="authMessage" class="auth-message" aria-live="polite"></p>
+     </div>
+     <button class="btn auth-submit" id="authSubmit" type="submit">Sign In →</button>
+     <p id="authMessage" class="auth-message" aria-live="polite"></p>
     </form>
     <form id="recoveryForm" class="hidden">
-      <label for="recoveryNewPassword">New password</label>
-      <input id="recoveryNewPassword" class="auth-input" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
-      <button class="btn auth-submit" type="submit">Save new password</button>
-      <p id="recoveryMessage" class="auth-message" aria-live="polite"></p>
+     <label for="recoveryNewPassword">New Password</label><input id="recoveryNewPassword" class="auth-input" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" required>
+     <button class="btn auth-submit" type="submit">Save New Password</button><p id="recoveryMessage" class="auth-message" aria-live="polite"></p>
     </form>
-    <p class="auth-terms">By continuing, you agree to use USP respectfully and keep your account secure.</p>
+    <p id="authTermsLine" class="auth-terms hidden">By creating an account, you agree to USP Marketplace’s Terms of Service and Privacy Policy.</p>
+    <p class="auth-switch"><span id="authSwitchPrompt">New to USP Marketplace?</span> <button type="button" id="authSwitchLink">Create Account</button></p>
+   </div>
   </section>
+ </div>
 </div>
-
 <style>
  .usp-password-wrap{position:relative;display:flex;align-items:center}.usp-password-wrap .auth-input{width:100%;padding-right:48px}.usp-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:18px;padding:6px;color:var(--text,#222)}.usp-password-rules{font-size:12px;line-height:1.8;margin:8px 0 12px}.usp-password-rules [data-rule]{color:#dc2626}.usp-password-rules [data-rule].valid{color:#16a34a}
 .dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}#accountDashboard>.dashboard-grid:first-of-type{grid-template-columns:1fr}.profile-fields .profile-field label{margin:0 0 6px}.profile-form textarea{resize:vertical}
@@ -1278,6 +1301,47 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
 .auth-brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:900}.auth-panel h2{margin:20px 0 4px;font-size:27px;letter-spacing:-.8px}.auth-panel>p{color:var(--muted);font-size:14px}.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--surface2);padding:4px;border-radius:12px;margin:22px 0}
 .auth-tabs button{border:0;background:transparent;color:var(--muted);padding:10px;border-radius:9px;font-weight:750;cursor:pointer}.auth-tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .auth-panel label{display:block;font-size:13px;font-weight:750;margin:12px 0 6px}.auth-input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--text);outline:none}.auth-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(66,133,244,.12)}.auth-submit{width:100%;margin-top:18px}.auth-message{min-height:20px;font-size:13px;color:var(--muted);margin:10px 0 0}.auth-terms{font-size:11px!important;text-align:center;margin-top:20px}
+</style>
+<style id="uspAuthSplitScreenStyles">
+#authOverlay.auth-overlay{position:fixed;inset:0;z-index:1000;display:flex!important;align-items:stretch;justify-content:stretch;padding:0;overflow:auto;background:var(--bg);backdrop-filter:none}
+#authOverlay.auth-overlay.hidden{display:none!important}
+.auth-layout{display:grid;grid-template-columns:minmax(360px,45%) minmax(0,55%);width:100%;min-height:100vh;min-height:100dvh}
+.auth-intro{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:100%;overflow:hidden;padding:clamp(30px,5vw,68px);color:#fff;background:linear-gradient(145deg,#173d7b 0%,#245fb4 56%,#4285f4 100%)}
+.auth-intro:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.22) 1px,transparent 1.3px);background-size:19px 19px;mask-image:linear-gradient(130deg,rgba(0,0,0,.8),transparent 85%)}
+.auth-intro:after{content:"";position:absolute;width:440px;height:440px;right:-220px;bottom:-230px;border:1px solid rgba(255,255,255,.15);border-radius:50%;box-shadow:0 0 0 42px rgba(255,255,255,.035),0 0 0 92px rgba(255,255,255,.025)}
+.auth-intro-brand,.auth-intro-copy,.auth-intro-foot{position:relative;z-index:1}
+.auth-intro-brand{display:inline-flex;width:max-content;align-items:center}.auth-intro-brand img{display:block;width:156px;max-width:42vw;height:auto;max-height:64px;object-fit:contain}
+.auth-intro-copy{max-width:560px;margin:auto 0;padding:54px 0}
+.auth-pill{display:inline-flex;align-items:center;gap:9px;padding:7px 12px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.11);font-size:11px;font-weight:850;letter-spacing:1.1px}
+.auth-pill-dot{width:7px;height:7px;border-radius:50%;background:#55d68b;box-shadow:0 0 0 4px rgba(85,214,139,.16)}
+.auth-intro h1{margin:25px 0 14px;font-size:clamp(34px,4.1vw,56px);line-height:1.08;letter-spacing:-1.8px;font-weight:850}.auth-intro h1 span{color:#d9e8ff}
+.auth-intro-copy>p{max-width:470px;margin:0;color:rgba(255,255,255,.82);font-size:15px;line-height:1.8}
+.auth-benefits{display:grid;gap:14px;margin:34px 0 0;padding:0;list-style:none;color:rgba(255,255,255,.95);font-size:14px;font-weight:650}
+.auth-benefits li{display:flex;align-items:center;gap:12px}.auth-benefits li>span{display:inline-grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#35b66b;color:#fff;font-size:14px;font-weight:900}
+.auth-intro-foot{font-size:10px;font-weight:800;letter-spacing:1.5px;color:rgba(255,255,255,.72)}.auth-intro-foot span{padding:0 6px;color:#b9d4ff}
+.auth-stage{display:flex;align-items:center;justify-content:center;min-width:0;padding:clamp(16px,3.5vw,48px);background:var(--bg)}
+.auth-panel{position:relative;width:min(520px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:clamp(22px,3vw,40px);border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.auth-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.auth-storefront{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:750;text-decoration:none}.auth-storefront:hover{color:var(--blue)}
+.auth-theme-toggle{width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);cursor:pointer;font-size:17px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 25px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.auth-tabs button{border:0;border-radius:10px;padding:11px 8px;background:transparent;color:var(--muted);font-size:13px;font-weight:750;cursor:pointer}
+.auth-tabs button.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(15,23,42,.09)}
+.auth-brand{display:flex;align-items:center;margin:0 0 13px}.auth-brand img{display:block;width:112px;max-width:42%;height:38px;object-fit:contain;object-position:left center}
+.auth-eyebrow{margin:0 0 7px;color:var(--blue);font-size:10px;font-weight:900;letter-spacing:1.6px}
+.auth-panel h2{margin:0 0 7px;font-size:clamp(24px,2.6vw,30px);line-height:1.2;letter-spacing:-.8px;color:var(--text)}
+.auth-panel .auth-subtitle{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.6}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font-weight:750;cursor:pointer}.auth-google:hover{background:var(--surface2)}.auth-google-g{font-size:18px;font-weight:900;color:#4285f4}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:19px 0;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:1.15px;white-space:nowrap}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.auth-panel label{display:block;margin:12px 0 6px;color:var(--text);font-size:12px;font-weight:750}.auth-panel .auth-input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);outline:none}
+.auth-panel .auth-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 16%,transparent)}
+.auth-login-options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0 2px}.auth-panel .auth-remember{display:flex;align-items:center;gap:7px;margin:0;color:var(--muted);font-size:12px;font-weight:600}.auth-remember input{width:15px;height:15px;margin:0;accent-color:var(--blue)}
+.auth-panel .auth-forgot{margin:0;color:var(--blue);font-size:12px}.auth-panel .auth-submit{width:100%;min-height:46px;margin-top:17px;border-radius:12px;background:var(--blue);color:#fff;font-weight:850}.auth-panel .auth-submit:disabled{opacity:.55;cursor:not-allowed}
+.auth-panel .auth-message{margin:10px 0 0;min-height:20px}.auth-panel .auth-terms{margin:15px 0 0;color:var(--muted);font-size:10px!important;line-height:1.6;text-align:center}
+.auth-switch{margin:17px 0 0;color:var(--muted);font-size:12px;text-align:center}.auth-switch button{padding:0;border:0;background:transparent;color:var(--blue);font:inherit;font-weight:850;cursor:pointer}.auth-panel #recoveryForm{margin-top:12px}
+@media(max-width:900px){.auth-layout{grid-template-columns:minmax(300px,40%) minmax(0,60%)}.auth-intro{padding:28px}.auth-stage{padding:18px}.auth-panel{padding:26px}}
+@media(max-width:700px){.auth-layout{grid-template-columns:1fr}.auth-intro{display:none}.auth-stage{min-height:100dvh;padding:12px}.auth-panel{width:min(500px,100%);max-height:none;margin:auto;padding:22px 20px;border-radius:20px}.auth-card-top{margin-bottom:17px}.auth-tabs{margin-bottom:20px}}
+@media(max-height:720px) and (min-width:701px){.auth-intro-copy{padding:24px 0}.auth-intro h1{font-size:36px}.auth-benefits{gap:9px;margin-top:20px}.auth-panel{max-height:calc(100dvh - 20px);padding:20px 28px}.auth-card-top{margin-bottom:12px}.auth-tabs{margin-bottom:14px}.auth-divider{margin:12px 0}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/supabase-config.js"></script>
@@ -1361,7 +1425,7 @@ document.querySelectorAll('[data-filter]').forEach(link=>link.addEventListener('
     }
    });
   }
- function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create account':'Log in';title.textContent=signup?'Create your USP account':'Welcome to USP';subtitle.textContent=signup?'Join as a buyer or seller.':'Enter your email and password manually to sign in.';const emailField=document.getElementById('authEmail');password.minLength=6;if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
+ function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);nameInput.classList.toggle('hidden',!signup);nameLabel.classList.toggle('hidden',!signup);nameInput.required=signup;signupPasswordExtras.classList.toggle('hidden',!signup);confirmPassword.required=signup;document.getElementById('forgotPassword').classList.toggle('hidden',signup);document.getElementById('recoveryForm').classList.add('hidden');form.classList.remove('hidden');document.querySelector('.auth-tabs').classList.remove('hidden');submit.textContent=signup?'Create Account →':'Sign In →';title.textContent=signup?'Create your account':'Sign in to continue';subtitle.textContent=signup?'Join USP Marketplace and connect with trusted services.':'Access your USP Marketplace account to continue.';document.getElementById('authEyebrow').textContent=signup?'JOIN USP MARKETPLACE':'WELCOME BACK';document.getElementById('authSwitchPrompt').textContent=signup?'Already have an account?':'New to USP Marketplace?';document.getElementById('authSwitchLink').textContent=signup?'Sign In':'Create Account';document.getElementById('authTermsLine').classList.toggle('hidden',!signup);document.getElementById('authLoginOptions').classList.toggle('hidden',signup);loginTab.setAttribute('aria-selected',String(!signup));signupTab.setAttribute('aria-selected',String(signup));const emailField=document.getElementById('authEmail');password.minLength=6;if(!signup){emailField.value='';password.value='';confirmPassword.value='';emailField.setAttribute('autocomplete','off');password.setAttribute('autocomplete','off');emailField.setAttribute('readonly','readonly');password.setAttribute('readonly','readonly');submit.disabled=false;}else{emailField.removeAttribute('readonly');password.removeAttribute('readonly');emailField.setAttribute('autocomplete','email');password.setAttribute('autocomplete','new-password');confirmPassword.value='';updatePasswordRules();}message.textContent='';}
  function forceAccountRoute(page,writeUrl=true){
   // Security is rendered only by the central SPA router, including direct ?page=security loads.
   if(page==='security'&&typeof window.uspNavigate==='function')return window.uspNavigate('security')===true;
@@ -1904,9 +1968,9 @@ window.uspForceAccountRoute=forceAccountRoute;
    }catch(err){status.textContent=err.message||'Password update failed. Please try again.';}
    finally{button.disabled=false;}
  });
- overlay.addEventListener('click',e=>{if(e.target===overlay)closeAuthOverlay();},true);
+ overlay.addEventListener('click',e=>{if(e.target===overlay&&!window.uspAuthGatePending)closeAuthOverlay();},true);
  loginTab.addEventListener('click',()=>setMode('login'));signupTab.addEventListener('click',()=>setMode('signup'));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.classList.contains('hidden')){e.preventDefault();closeAuthOverlay();}},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.classList.contains('hidden')&&!window.uspAuthGatePending){e.preventDefault();closeAuthOverlay();}},true);
  if(client){
    loadPublicServices();
    client.auth.getSession().then(async ({data})=>{if(data.session){await showSignedInSecure(data.session.user);window.uspCloseAuthDialog?.();}});
@@ -1945,7 +2009,7 @@ window.uspForceAccountRoute=forceAccountRoute;
       await showSignedInSecure(data.user);window.uspCloseAuthDialog?.();
     }
    }catch(err){message.textContent=mode==='signup'?describeSignupError(err):(err?.message||'Something went wrong. Please try again.');}
-   finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create account':'Log in';}
+   finally{submit.disabled=mode==='signup'&&!Object.values(passwordRuleState()).every(Boolean);submit.textContent=mode==='signup'?'Create Account →':'Sign In →';}
  });
   // A direct auth URL must open the same dialog as clicking the header controls.
   function openAuthFromLocation(){
@@ -3247,6 +3311,8 @@ window.uspForceAccountRoute=forceAccountRoute;
  document.addEventListener('input',e=>{if(['profileFullName','profileUsername','profileCountry','profileDob','profilePhone'].includes(e.target.id))(window.updateProfileHealth && window.updateProfileHealth());});
   document.addEventListener('change',e=>{if(e.target?.id==='profileGender')(window.updateProfileHealth && window.updateProfileHealth());});
  function go(requestedPage){
+  if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(requestedPage))return false;
+  if(requestedPage==='security'&&typeof window.uspRouteSecurityRecovery==='function')return window.uspRouteSecurityRecovery(true);
   if(['niche','niche-master-prompts','prompts'].includes(requestedPage)){
    const url=new URL(location.href);url.searchParams.set('page','niche-master-prompts');history.pushState({uspPage:'niche-master-prompts'},'',url);
    if(typeof window.uspRenderNicheMasterPrompts==='function'){window.uspRenderNicheMasterPrompts();return true;}
@@ -3286,6 +3352,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  // One authoritative menu router. It first uses the SPA router, then explicitly
  // enforces the requested page visibility so older menu modules cannot leave a blank view.
  function routeAccountMenu(page,section){
+  if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page,section))return false;
   if(page==='niche-master-prompts'||page==='prompts'){
     if(typeof window.uspOpenNicheMasterPrompts==='function'){window.uspOpenNicheMasterPrompts(true);return true;}
     console.error('USP Niche Master Prompts renderer is not ready.');return false;
@@ -4261,11 +4328,82 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   });}
   const back=$('uspSecurityBack');if(back&&!back.dataset.bound){back.dataset.bound='1';back.addEventListener('click',()=>{if(typeof window.uspNavigate==='function'&&window.uspNavigate!==fallbackNavigate){window.uspNavigate('profile');return;}if(typeof window.uspOpenProfile==='function'){window.uspOpenProfile();return;}const url=new URL(location.href);url.searchParams.set('page','profile');location.href=url.href;});}
  }
- function fallbackNavigate(page){if(page==='security')return routeSecurity(true);return false;}
+ window.uspRouteSecurityRecovery=routeSecurity;
+ function fallbackNavigate(page,section){
+  const aliases={faq:'help','help-faq':'help','new-listing':'listing',create:'listing',niche:'niche-master-prompts',prompts:'niche-master-prompts'};page=aliases[page]||page;
+  if(page==='security')return routeSecurity(true);
+  if(page==='niche-master-prompts'&&typeof window.uspOpenNicheMasterPrompts==='function'){window.uspOpenNicheMasterPrompts(true);return true;}
+  if(page==='my-shop'&&typeof window.uspOpenMyShop==='function'){window.uspOpenMyShop();return true;}
+  if(page==='category'&&typeof window.uspRenderCategoryRoute==='function'){window.uspRenderCategoryRoute(window.uspSelectedCategory||'',true);return true;}
+  const ids={marketplace:['categories','services','join'],dashboard:['uspDashboardPage'],wallet:['uspWalletPage'],messages:['uspMessagesPage'],orders:['uspReceivedOrdersPage'],'your-orders':['uspYourOrdersPage'],profile:['uspProfilePage'],listing:['uspListingPage'],university:['uspUniversityPage'],panel:['uspPanelPage'],help:['uspHelpFaqPage'],about:['uspAboutPage'],terms:['uspTermsPage'],privacy:['uspPrivacyPage'],contact:['uspContactPage'],sellerapply:['uspSellerApplicationPage'],selleridentity:['uspSellerIdentityPage'],admin:['uspAdminReports','uspSupportAdmin'],how:['how']};
+  const main=document.querySelector('main'),targetId=(ids[page]||[]).find(id=>$(id));if(!main||!targetId)return false;
+  const target=$(targetId);Array.from(main.children).forEach(node=>{const active=node===target;node.classList.toggle('hidden',!active);node.style.setProperty('display',active?'block':'none','important');});
+  target.classList.remove('hidden');target.removeAttribute('hidden');target.style.setProperty('display','block','important');document.querySelector('.hero')?.classList.add('hidden');
+  const url=new URL(location.href);url.searchParams.set('page',page);if(section)url.searchParams.set('section',section);history.pushState({uspPage:page},'',url);
+  document.title='USP Marketplace · '+page.replaceAll('-',' ').replace(/\\b\\w/g,c=>c.toUpperCase());window.scrollTo({top:0,behavior:'instant'});return true;
+ }
+ window.uspFallbackNavigate=fallbackNavigate;
  if(typeof window.uspNavigate!=='function')window.uspNavigate=fallbackNavigate;
  document.addEventListener('click',event=>{const target=event.target.closest('#profileSecurityOpen,[data-page="security"]');if(!target)return;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();routeSecurity(true);},true);
  window.addEventListener('popstate',()=>{if(new URL(location.href).searchParams.get('page')==='security')routeSecurity(false);});
- if(new URL(location.href).searchParams.get('page')==='security'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>routeSecurity(false),{once:true});else routeSecurity(false);}
+ if(new URL(location.href).searchParams.get('page')==='security'){const initialSecurityRoute=()=>routeSecurity(false);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialSecurityRoute,{once:true});setTimeout(initialSecurityRoute,0);setTimeout(initialSecurityRoute,120);window.addEventListener('load',initialSecurityRoute,{once:true});}
+})();
+</script>
+ 
+<script id="uspUniversalLoginGate">
+(function(){
+ 'use strict';
+ const KEY='usp-pending-destination-v1';let authState='checking',pending=null,coreNavigate=typeof window.uspNavigate==='function'?window.uspNavigate:null;
+ const client=(()=>{try{return window.uspGetSupabaseClient?.()||null;}catch(error){console.error('USP login gate client:',error);return null;}})();
+ const readPending=()=>{try{return JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(_){return null;}};
+ const savePending=dest=>{pending=dest;window.uspAuthGatePending=true;try{sessionStorage.setItem(KEY,JSON.stringify(dest));}catch(_){}};
+ const clearPending=()=>{pending=null;window.uspAuthGatePending=false;try{sessionStorage.removeItem(KEY);}catch(_){}};
+ const showGate=()=>{if(typeof window.uspOpenAuth==='function')window.uspOpenAuth('login');};
+ const destination=(page,section)=>({page:String(page||'marketplace'),section:section||'',category:window.uspSelectedCategory||new URL(location.href).searchParams.get('category')||''});
+ window.uspCancelAuthGate=clearPending;
+ window.uspAuthGateAllows=function(page,section){
+  if(authState==='signed-in')return true;
+  savePending(destination(page,section));
+  if(authState==='signed-out')showGate();else setTimeout(()=>{if(authState==='checking'&&window.uspAuthGatePending)showGate();},900);
+  return false;
+ };
+ function openDestination(dest){
+  if(!dest)return;const page=dest.page;
+  if(page==='security'&&typeof window.uspRouteSecurityRecovery==='function'){window.uspRouteSecurityRecovery(true);return;}
+  if(page==='support'){document.getElementById('uspSupportFab')?.click();return;}
+  if(page==='niche-master-prompts'&&typeof window.uspOpenNicheMasterPrompts==='function'){window.uspOpenNicheMasterPrompts(true);return;}
+  if(page==='my-shop'&&typeof window.uspOpenMyShop==='function'){window.uspOpenMyShop();return;}
+  if(page==='category')window.uspSelectedCategory=dest.category||window.uspSelectedCategory||'';
+  const routed=window.uspNavigate?.(page,dest.section);
+  if(routed&&dest.section)setTimeout(()=>document.getElementById(dest.section)?.scrollIntoView({behavior:'smooth',block:'start'}),100);
+ }
+ function consumePending(){if(authState!=='signed-in')return;const dest=pending||readPending();if(!dest)return;clearPending();window.uspCloseAuthDialog?.();setTimeout(()=>openDestination(dest),120);}
+ if(coreNavigate){
+  window.uspNavigate=function(page,section){
+   if(!window.uspAuthGateAllows(page,section))return false;
+   if(page==='security'&&typeof window.uspRouteSecurityRecovery==='function')return window.uspRouteSecurityRecovery(true);
+   return coreNavigate.apply(window,arguments);
+  };
+ }else{
+  window.uspNavigate=function(page,section){
+   if(!window.uspAuthGateAllows(page,section))return false;
+   if(page==='security')return window.uspRouteSecurityRecovery?.(true);
+   return window.uspFallbackNavigate?.(page,section)??false;
+  };
+ }
+ document.getElementById('authSwitchLink')?.addEventListener('click',()=>{const signup=document.getElementById('signupTab')?.classList.contains('active');(signup?document.getElementById('loginTab'):document.getElementById('signupTab'))?.click();});
+ document.getElementById('authThemeToggle')?.addEventListener('click',()=>document.getElementById('themeToggle')?.click());
+ document.getElementById('authClose')?.addEventListener('click',()=>clearPending(),true);
+ const remember=document.getElementById('authRememberMe');if(remember){try{remember.checked=localStorage.getItem('usp-remember-me')!=='0';}catch(_){}remember.addEventListener('change',()=>{try{localStorage.setItem('usp-remember-me',remember.checked?'1':'0');}catch(_){}});}
+ window.addEventListener('click',event=>{
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  if(target.closest('#uspSupportFab,[data-usp-open-support]'))if(!window.uspAuthGateAllows('support')){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();}
+ },true);
+ const url=new URL(location.href),direct=url.searchParams.get('page');if(direct&&direct!=='marketplace')savePending(destination(direct,url.searchParams.get('section')));
+ if(client){
+  client.auth.getSession().then(({data,error})=>{if(error)console.warn('USP login gate session check:',error.message);authState=data?.session?.user?'signed-in':'signed-out';if(authState==='signed-in')consumePending();else if(window.uspAuthGatePending)showGate();}).catch(error=>{console.warn('USP login gate session check failed:',error);authState='signed-out';if(window.uspAuthGatePending)showGate();});
+  client.auth.onAuthStateChange((event,session)=>{authState=session?.user?'signed-in':'signed-out';if(session)consumePending();else if(event==='SIGNED_OUT')clearPending();});
+ }else{authState='signed-out';if(window.uspAuthGatePending)showGate();}
 })();
 </script>
 </body></html>
