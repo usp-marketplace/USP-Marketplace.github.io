@@ -4344,9 +4344,9 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  }
  window.uspFallbackNavigate=fallbackNavigate;
  if(typeof window.uspNavigate!=='function')window.uspNavigate=fallbackNavigate;
- document.addEventListener('click',event=>{const target=event.target.closest('#profileSecurityOpen,[data-page="security"]');if(!target)return;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();routeSecurity(true);},true);
- window.addEventListener('popstate',()=>{if(new URL(location.href).searchParams.get('page')==='security')routeSecurity(false);});
- if(new URL(location.href).searchParams.get('page')==='security'){const initialSecurityRoute=()=>routeSecurity(false);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialSecurityRoute,{once:true});setTimeout(initialSecurityRoute,0);setTimeout(initialSecurityRoute,120);window.addEventListener('load',initialSecurityRoute,{once:true});}
+ document.addEventListener('click',event=>{const target=event.target.closest('#profileSecurityOpen,[data-page="security"]');if(!target)return;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows('security'))return;routeSecurity(true);},true);
+ window.addEventListener('popstate',()=>{if(new URL(location.href).searchParams.get('page')==='security'){if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows('security'))return;routeSecurity(false);}});
+ /* Direct deep links are rendered only after the universal auth gate confirms a session. */
 })();
 </script>
  
@@ -4393,13 +4393,13 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  }
  document.getElementById('authSwitchLink')?.addEventListener('click',()=>{const signup=document.getElementById('signupTab')?.classList.contains('active');(signup?document.getElementById('loginTab'):document.getElementById('signupTab'))?.click();});
  document.getElementById('authThemeToggle')?.addEventListener('click',()=>document.getElementById('themeToggle')?.click());
- document.getElementById('authClose')?.addEventListener('click',()=>clearPending(),true);
+ document.getElementById('authClose')?.addEventListener('click',()=>{clearPending();if(location.pathname!=='/'||location.search)location.assign('/');},true);
  const remember=document.getElementById('authRememberMe');if(remember){try{remember.checked=localStorage.getItem('usp-remember-me')!=='0';}catch(_){}remember.addEventListener('change',()=>{try{localStorage.setItem('usp-remember-me',remember.checked?'1':'0');}catch(_){}});}
  window.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   if(target.closest('#uspSupportFab,[data-usp-open-support]'))if(!window.uspAuthGateAllows('support')){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();}
  },true);
- const url=new URL(location.href),direct=url.searchParams.get('page');if(direct&&direct!=='marketplace')savePending(destination(direct,url.searchParams.get('section')));
+ const url=new URL(location.href),direct=url.searchParams.get('page');if(direct&&direct!=='marketplace'){savePending(destination(direct,url.searchParams.get('section')));document.querySelectorAll('main > *').forEach(node=>node.classList.add('hidden'));}
  if(client){
   client.auth.getSession().then(({data,error})=>{if(error)console.warn('USP login gate session check:',error.message);authState=data?.session?.user?'signed-in':'signed-out';if(authState==='signed-in')consumePending();else if(window.uspAuthGatePending)showGate();}).catch(error=>{console.warn('USP login gate session check failed:',error);authState='signed-out';if(window.uspAuthGatePending)showGate();});
   client.auth.onAuthStateChange((event,session)=>{authState=session?.user?'signed-in':'signed-out';if(session)consumePending();else if(event==='SIGNED_OUT')clearPending();});
