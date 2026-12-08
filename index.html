@@ -2723,7 +2723,7 @@ window.uspForceAccountRoute=forceAccountRoute;
  // Google OAuth is bound directly by the authentication dialog initializer above.
  async function setUser(user){
   currentUser=user;if(!user)return;
-  if(!new URLSearchParams(location.search).has('page')||new URLSearchParams(location.search).get('page')==='dashboard')window.uspNavigate?.('marketplace');
+  if(!new URLSearchParams(location.search).has('page')||new URLSearchParams(location.search).get('page')==='dashboard')window.uspNavigate?.('dashboard');
   ensureMenu();$('uspHamburger').classList.remove('hidden');$('uspProfileButton').classList.remove('hidden');
   const {data:p}=await sb.from('profiles').select('date_of_birth,avatar_path,account_type').eq('id',user.id).maybeSingle();window.uspAccountType=p?.account_type||'buyer';
   const adminReportsMenu=$('uspAdminReportsMenu'),adminWalletMenu=$('uspAdminWalletMenu');
