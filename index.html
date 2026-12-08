@@ -3285,7 +3285,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   }
   [...main.children].forEach(el=>{el.classList.toggle('hidden',!allowed.has(el.id));});
   const activeRoute=pages[page].map(id=>$(id)).find(Boolean);
-  if(activeRoute)window.uspIsolateRouteView?.(activeRoute);
+  if(activeRoute&&page!=='marketplace')window.uspIsolateRouteView?.(activeRoute);
   // Show the complete public marketplace on Marketplace; hide it on account pages.
   const hero=main.querySelector('.hero');
   if(page!=='marketplace'){
@@ -3394,7 +3394,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   if(page==='category'&&window.uspSelectedCategory)url.searchParams.set('category',window.uspSelectedCategory);
   else if(page!=='category')url.searchParams.delete('category');
   history.pushState({uspPage:page},'',url);
-  try{show(page,false);}
+  try{window.uspNavigate?.(page,'',true);
   catch(routeError){
    console.error('USP navigation render failed:',page,routeError);
    const allowed=new Set(pages[page]);
@@ -3615,7 +3615,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   if(category){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    window.uspSelectedCategory=category.dataset.filter||category.dataset.catFilter||category.textContent.trim();
-   routeAccountMenu('category','');return;
+   window.uspNavigate?.('category');return;
   }
   const back=target.closest('#uspCategoryBack');
   if(back){
@@ -3630,7 +3630,7 @@ const requested=item.dataset.page;
    if(requested==='logout')return; // Let the authenticated sign-out handler run.
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
    document.getElementById('uspAccountMenu')?.classList.add('hidden');
-   if(requested==='profile'){window.uspNavigate?.('profile');return;}routeAccountMenu(requested,item.dataset.section||'');return;
+   window.uspNavigate?.(requested,item.dataset.section||'');return;
   }
   if(target.closest('#uspProfileButton')){
    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
@@ -3693,7 +3693,7 @@ const requested=item.dataset.page;
  window.uspNavigate=go;
  document.addEventListener('click',e=>{
   const footerLink=e.target.closest('a[data-usp-footer-page]');
-  if(footerLink){e.preventDefault();go(footerLink.dataset.uspFooterPage);return;}
+  if(footerLink){e.preventDefault();window.uspNavigate?.(footerLink.dataset.uspFooterPage);return;}
   const supportButton=e.target.closest('[data-usp-open-support]');
   if(supportButton){
    e.preventDefault();
@@ -4021,7 +4021,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
 <script src="/usp-your-orders.js?v=3"></script>
 <script src="/usp-wallet-network-display.js?v=4"></script>
 <script src="/usp-wallet-panels.js?v=3"></script>
-<script src="/usp-my-shop.js?v=6"></script>
+<!-- My Shop routing is handled by the final production index router. -->
 
 <script>
 (function(){
@@ -4924,6 +4924,220 @@ body.usp-workspace-authenticated>header.topbar{display:none!important}
 </style>
 
 
+
+
+<style id="uspProductionRouterStabilityFix">
+html[data-theme="dark"] #categoryGrid .category,html[data-theme="dark"] #categoryGrid .category *,
+html[data-theme="dark"] #uspCategoryPage h1,html[data-theme="dark"] #uspCategoryPage h2,html[data-theme="dark"] #uspCategoryPage h3,
+html[data-theme="dark"] #uspSecurityPage h1,html[data-theme="dark"] #uspSecurityPage h2,html[data-theme="dark"] #uspSecurityPage h3,
+html[data-theme="dark"] #uspHelpFaqPage h1,html[data-theme="dark"] #uspHelpFaqPage h2,html[data-theme="dark"] #uspHelpFaqPage h3,
+html[data-theme="dark"] #uspWalletPage h1,html[data-theme="dark"] #uspWalletPage h2,html[data-theme="dark"] #uspWalletPage h3,
+html[data-theme="dark"] #uspMessagesPage h1,html[data-theme="dark"] #uspMessagesPage h2,html[data-theme="dark"] #uspMessagesPage h3,
+html[data-theme="dark"] #uspReceivedOrdersPage h1,html[data-theme="dark"] #uspReceivedOrdersPage h2,html[data-theme="dark"] #uspReceivedOrdersPage h3,
+html[data-theme="dark"] #uspYourOrdersPage h1,html[data-theme="dark"] #uspYourOrdersPage h2,html[data-theme="dark"] #uspYourOrdersPage h3,
+html[data-theme="dark"] #uspSellerApplicationPage h1,html[data-theme="dark"] #uspSellerApplicationPage h2,html[data-theme="dark"] #uspSellerApplicationPage h3,
+html[data-theme="dark"] #uspAdminReports h1,html[data-theme="dark"] #uspAdminReports h2,html[data-theme="dark"] #uspAdminReports h3,
+html[data-theme="dark"] #uspSupportAdmin h1,html[data-theme="dark"] #uspSupportAdmin h2,html[data-theme="dark"] #uspSupportAdmin h3,
+html[data-theme="dark"] #uspPanelPage h1,html[data-theme="dark"] #uspPanelPage h2,html[data-theme="dark"] #uspPanelPage h3,
+html[data-theme="dark"] #uspUniversityPage h1,html[data-theme="dark"] #uspUniversityPage h2,html[data-theme="dark"] #uspUniversityPage h3{color:#f8fafc!important}
+html[data-theme="dark"] #categoryGrid .category,html[data-theme="dark"] #uspAdminStats .step,
+html[data-theme="dark"] #uspSecurityPage .step,html[data-theme="dark"] #uspSupportAdmin .step,
+html[data-theme="dark"] #uspWalletPage .step,html[data-theme="dark"] #uspYourOrdersPage .usp-order-stat,
+html[data-theme="dark"] #uspSellerApplicationPage .step{color:#f1f5f9!important}
+html[data-theme="dark"] #uspAdminStats .muted,html[data-theme="dark"] #uspSecurityPage .muted,
+html[data-theme="dark"] #uspSupportAdmin .muted,html[data-theme="dark"] #uspWalletPage .muted,
+html[data-theme="dark"] #uspYourOrdersPage .muted,html[data-theme="dark"] #uspSellerApplicationPage .muted{color:#cbd5e1!important}
+html,body{max-width:100%;overflow-x:clip}
+#uspAkInteriorWorkspace,#uspAkInteriorWorkspace *{box-sizing:border-box}
+#uspAkInteriorWorkspace .usp-workspace-main,#uspAkInteriorWorkspace .usp-workspace-content,
+#uspAkInteriorWorkspace main,#uspAkInteriorWorkspace main>*{min-width:0;max-width:100%}
+@media(min-width:761px) and (max-width:980px){
+ body.usp-workspace-authenticated #uspAkInteriorWorkspace{grid-template-columns:190px minmax(0,1fr)}
+ #uspAkInteriorWorkspace .usp-workspace-topbar{flex-wrap:wrap;min-width:0}
+ #uspAkInteriorWorkspace .usp-workspace-search{flex:1 1 180px;min-width:0}
+ #uspAkInteriorWorkspace .usp-workspace-top-action{max-width:100%;padding-left:8px;padding-right:8px}
+ #uspAkInteriorWorkspace .usp-workspace-kbd,#uspAkInteriorWorkspace .usp-workspace-currency{display:none}
+ #uspAkInteriorWorkspace main{padding-left:14px;padding-right:14px}
+}
+@media(max-width:760px){
+ #uspAkInteriorWorkspace .usp-workspace-topbar{flex-wrap:wrap}
+ #uspAkInteriorWorkspace .usp-workspace-search{flex:1 1 130px;min-width:0}
+ #uspAkInteriorWorkspace .usp-workspace-top-action{min-width:0}
+}
+</style>
+<script id="uspFinalProductionRouterFix">
+(()=> {
+ 'use strict';
+ const $=id=>document.getElementById(id),main=$('main')||document.querySelector('main');
+ if(!main)return;
+ const originalRender=window.uspRenderPageRoute,oldNavigate=window.uspNavigate;
+ const aliases={faq:'help','help-faq':'help','new-listing':'listing',create:'listing',adminreports:'admin',adminwallet:'wallet',prompts:'niche-master-prompts',niche:'niche-master-prompts'};
+ const ids={dashboard:'uspDashboardPage',university:'uspUniversityPage',panel:'uspPanelPage',help:'uspHelpFaqPage',about:'uspAboutPage',terms:'uspTermsPage',privacy:'uspPrivacyPage',contact:'uspContactPage',wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage','your-orders':'uspYourOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',listing:'uspListingPage',category:'uspCategoryPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',admin:'uspAdminReports'};
+ const closeTransient=()=>{
+  const panel=$('uspNotificationPanel'),bell=$('uspNotificationBell');
+  if(panel){panel.hidden=true;panel.style.setProperty('display','none','important');}
+  bell?.setAttribute('aria-expanded','false');$('uspWorkspaceAccountMenu')?.classList.remove('is-open');
+ };
+ const setUrl=(page,replace=false,section='')=>{
+  const u=new URL(location.href);u.searchParams.set('page',page);
+  if(section)u.searchParams.set('section',section);else u.searchParams.delete('section');
+  history[replace?'replaceState':'pushState']({uspPage:page},'',u);
+ };
+ function showOnly(page,node){
+  const market=page==='marketplace',marketIds=new Set(['categories','services','uspTrustSection','how','join']);
+  const selector='#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspNicheMasterPromptsPage,#uspMyShopPage';
+  const roots=[...new Set([...Array.from(main.children),...Array.from(document.querySelectorAll(selector))])];
+  roots.forEach(el=>{
+   let visible=market?marketIds.has(el.id):!!node&&(el===node||el.contains(node)||node.contains(el));
+   el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');
+   if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');
+  });
+  const hero=main.querySelector('.hero');
+  if(hero){hero.classList.toggle('hidden',!market);hero.style.setProperty('display',market?'':'none','important');if(market)hero.removeAttribute('hidden');else hero.setAttribute('hidden','');}
+  if(market)marketIds.forEach(id=>{const el=$(id);if(el){el.classList.remove('hidden');el.removeAttribute('hidden');el.style.removeProperty('display');}});
+  window.scrollTo({top:0,behavior:'instant'});
+ }
+ window.uspIsolateRouteView=active=>{
+  if(!active)return;
+  const page=active.id==='categories'?'marketplace':'';
+  if(page){showOnly(page,active);return;}
+  const selector='#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspNicheMasterPromptsPage,#uspMyShopPage';
+  [...new Set([...Array.from(main.children),...Array.from(document.querySelectorAll(selector))])].forEach(el=>{
+   const visible=el===active||el.contains(active)||active.contains(el);
+   el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');
+   if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');
+  });
+  document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
+  window.scrollTo({top:0,behavior:'instant'});
+ };
+ function attachStats(){
+  const stats=$('uspAdminStats'),host=$('uspAdminReports');if(!stats||!host||host.contains(stats))return;
+  const head=host.querySelector('.sectionhead');if(head)head.insertAdjacentElement('afterend',stats);else host.prepend(stats);
+  stats.classList.remove('hidden');stats.removeAttribute('hidden');stats.style.removeProperty('display');
+ }
+ const missingTable=e=>['PGRST205','42P01'].includes(String(e?.code||''))||/could not find the table|relation .* does not exist|schema cache/i.test(String(e?.message||''));
+ async function countRows(db,table,fn){let q=db.from(table).select('*',{count:'exact',head:true});if(fn)q=fn(q);const r=await q;if(r.error){if(missingTable(r.error))return null;throw r.error;}return Number(r.count||0);}
+ async function sumRows(db,table,column,fn,transform){
+  let total=0,from=0;const batch=1000;
+  while(true){let q=db.from(table).select(transform?'amount,direction':column);if(fn)q=fn(q);const r=await q.range(from,from+batch-1);if(r.error)throw r.error;const rows=r.data||[];for(const row of rows){const n=Number(row[column]??row.amount??0);total+=transform?transform(row,n):n;}if(rows.length<batch)break;from+=batch;}
+  return total;
+ }
+ async function loadAdminStats(){
+  attachStats();const db=window.uspGetSupabaseClient?.()||window.uspSupabaseClient;if(!db)return;
+  const auth=await db.auth.getUser();if(auth.error||!auth.data?.user)return;
+  const admin=await db.from('usp_admins').select('user_id').eq('user_id',auth.data.user.id).maybeSingle();if(admin.error||!admin.data)return;
+  const set=(k,v,n)=>{const value=$('uspAdminStat_'+k),note=$('uspAdminStatNote_'+k);if(value)value.textContent=v;if(note&&n)note.textContent=n;};
+  const money=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6})+' USDT';
+  ['members','completed','pendingOrders','deposits','cashout','pendingBalance','backup'].forEach(k=>set(k,'Loading…'));
+  try{
+   const [members,completed,pending,deposits,cashout,pendingBalance,backup]=await Promise.all([
+    countRows(db,'profiles'),countRows(db,'orders',q=>q.eq('status','completed')),countRows(db,'orders',q=>q.eq('status','pending')),
+    sumRows(db,'usp_deposits','amount',q=>q.eq('status','approved')),sumRows(db,'usp_withdrawals','gross_amount',q=>q.eq('status','complete')),
+    sumRows(db,'usp_wallet_ledger','amount',q=>q.eq('status','pending')),
+    sumRows(db,'usp_wallet_admin_hold_audit','amount',null,row=>row.direction==='main_to_hold'?Number(row.amount||0):row.direction==='hold_to_main'?-Number(row.amount||0):0)
+   ]);
+   if(members!==null)set('members',String(members),'Registered member profiles');
+   if(completed!==null)set('completed',String(completed),'Completed orders');
+   if(pending!==null)set('pendingOrders',String(pending),'Pending orders');
+   if(deposits!==null)set('deposits',money(deposits),'Approved deposits · total USDT');
+   if(cashout!==null)set('cashout',money(cashout),'Completed withdrawals · gross USDT');
+   if(pendingBalance!==null)set('pendingBalance',money(pendingBalance),'Net pending ledger balance · USDT');
+   if(backup!==null)set('backup',money(backup),'Net administrator hold balance · USDT');
+   set('active','Not tracked','Not tracked: profiles has no active-status field.');
+   set('rejectedOrders','Not tracked','Not tracked: orders.status has no rejected state.');
+   let shops=null,source='';
+   for(const table of ['shops','seller_shops']){shops=await countRows(db,table);if(shops!==null){source=table;break;}}
+   if(shops===null){shops=await countRows(db,'seller_applications',q=>q.eq('status','approved').not('shop_name','is',null).neq('shop_name',''));if(shops!==null)source='approved seller shop applications';}
+   if(shops!==null)set('shops',String(shops),'Live shop records · '+source);else set('shops','Not tracked','Not tracked: no shop records exist yet.');
+  }catch(e){console.error('USP live admin stats:',e);}
+ }
+ async function openMyShop(){
+  const db=window.uspGetSupabaseClient?.()||window.uspSupabaseClient;let page=$('uspMyShopPage');
+  if(!page){page=document.createElement('section');page.id='uspMyShopPage';page.className='wrap section hidden';main.append(page);}
+  if(!page.querySelector('#uspMyShopStatus'))page.innerHTML='<div class="sectionhead"><div><h1>My Shop</h1><p>Your seller workspace and shop performance.</p></div></div><p id="uspMyShopStatus" class="muted" role="status">Checking seller account…</p><div id="uspMyShopApprovedContent" hidden><div class="usp-my-shop-heading"><strong id="uspMyShopName">My Shop</strong></div><div class="usp-my-shop-stats"><article class="usp-my-shop-stat"><span>Total Earning</span><strong id="uspMyShopEarning">0.00 USDT</strong></article><article class="usp-my-shop-stat"><span>Total Listing</span><strong id="uspMyShopListings">0</strong></article><article class="usp-my-shop-stat"><span>Complete Order</span><strong id="uspMyShopComplete">0</strong></article><article class="usp-my-shop-stat"><span>Pending Order</span><strong id="uspMyShopPending">0</strong></article></div></div>';
+  setUrl('my-shop',true);closeTransient();showOnly('my-shop',page);
+  const say=v=>{const n=$('uspMyShopStatus');if(n)n.textContent=v;};
+  if(!db){say('Shop data is temporarily unavailable. Please refresh and try again.');return true;}
+  try{
+   const auth=await db.auth.getUser();if(auth.error)throw auth.error;if(!auth.data?.user){say('Please sign in to view your shop.');return true;}
+   const app=await db.from('seller_applications').select('shop_name,status').eq('user_id',auth.data.user.id).maybeSingle();if(app.error)throw app.error;
+   if(String(app.data?.status||'').toLowerCase()!=='approved'){
+    say('Your shop is not active yet. Submit a seller application and wait for USP Admin approval.');
+    if(!$('uspMyShopApply')){const b=document.createElement('button');b.id='uspMyShopApply';b.type='button';b.className='btn';b.textContent='Become a Seller';b.addEventListener('click',()=>navigate('sellerapply'));page.append(b);}
+    return true;
+   }
+   $('uspMyShopApprovedContent')?.removeAttribute('hidden');$('uspMyShopName').textContent=app.data.shop_name||'My Shop';say('Loading your shop data…');
+   const [listings,orders]=await Promise.all([db.from('services').select('id',{count:'exact',head:true}).eq('seller_id',auth.data.user.id),db.from('orders').select('status,final_price,amount').eq('seller_id',auth.data.user.id)]);
+   if(listings.error)throw listings.error;if(orders.error)throw orders.error;
+   const rows=orders.data||[],done=rows.filter(x=>['complete','completed'].includes(String(x.status||'').toLowerCase()));
+   const pending=rows.filter(x=>!['complete','completed','cancelled','canceled','refunded','rejected','failed'].includes(String(x.status||'').toLowerCase()));
+   const earning=done.reduce((n,x)=>n+Number(x.final_price??x.amount??0)*.97,0);
+   $('uspMyShopListings').textContent=String(listings.count||0);$('uspMyShopComplete').textContent=String(done.length);$('uspMyShopPending').textContent=String(pending.length);$('uspMyShopEarning').textContent=earning.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:6})+' USDT';say('Your shop statistics are up to date.');
+  }catch(e){say('Could not load your shop: '+(e?.message||String(e)));}
+  return true;
+ }
+ function navigate(requested,section,replace=false){
+  const page=aliases[requested]||requested;
+  if(page==='support'){closeTransient();return false;}
+  if(page==='logout')return false;
+  if(page==='notifications'){
+   const panel=$('uspNotificationPanel'),bell=$('uspNotificationBell');if(panel){const open=panel.hidden;panel.hidden=!open;panel.style.removeProperty('display');bell?.setAttribute('aria-expanded',String(open));if(open)window.uspNotificationsRefresh?.();}return true;
+  }
+  if(page==='transactions'){navigate('wallet',null,replace);setTimeout(()=>($('uspDepositHistoryToggle')||$('uspWithdrawHistoryToggle'))?.scrollIntoView({behavior:'smooth',block:'center'}),150);return true;}
+  if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page,section))return false;
+  closeTransient();
+  if(page==='my-shop'){openMyShop();return true;}
+  if(page==='niche-master-prompts'){
+   if(typeof window.uspOpenNicheMasterPrompts!=='function')return false;window.uspOpenNicheMasterPrompts(true);
+   const node=$('uspNicheMasterPromptsPage');if(node)showOnly(page,node);setUrl(page,replace,section);return true;
+  }
+  if(page==='category'){
+   const selected=new URL(location.href).searchParams.get('category')||window.uspSelectedCategory||'';window.uspSelectedCategory=selected;
+   if(typeof window.uspRenderCategoryRoute==='function')window.uspRenderCategoryRoute(selected,false);
+  }else if(typeof originalRender==='function'){
+   const result=originalRender(page,false);if(result===false)return false;
+  }else if(typeof oldNavigate==='function'){const result=oldNavigate(page,section);if(result===false)return false;}else return false;
+  if(page==='admin'&&window.__uspAdminRouteVerified!==true){
+   setUrl(page,replace,section);const retry=()=>{if(window.__uspAdminRouteVerified===true){attachStats();loadAdminStats();showOnly('admin',$('uspAdminReports'));}else setTimeout(retry,180);};setTimeout(retry,180);return true;
+  }
+  const node=page==='admin'?$ ('uspAdminReports'):$(ids[page]);
+  if(page==='marketplace')showOnly(page,$('categories'));
+  else if(page==='category')showOnly(page,$('uspCategoryPage'));
+  else if(node)showOnly(page,node);
+  if(page==='admin'){attachStats();loadAdminStats();}
+  setUrl(page,replace,section);
+  document.title='USP Marketplace · '+page.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
+  if(page==='wallet')window.uspRouteLoadWallet?.();
+  if(page==='messages'||page==='orders'||page==='your-orders'){
+   const loader=page==='messages'?()=>window.uspRouteLoadMessages?.():page==='orders'?()=>window.uspRouteLoadOrders?.():()=>window.uspRouteLoadYourOrders?.();
+   [0,120,450,900].forEach(delay=>setTimeout(()=>{try{loader();}catch(e){console.error('USP route module retry:',page,e);}},delay));
+  }
+  if(page==='sellerapply')window.uspLoadSellerApplication?.();
+  if(page==='selleridentity')window.uspPrepareSellerIdentity?.();
+  if(page==='profile')window.updateProfileHealth?.();
+  return true;
+ }
+ window.uspNavigate=navigate;window.uspRenderPageRoute=navigate;window.uspFinalOpenPage=navigate;window.uspOpenMyShop=openMyShop;
+ const categoryClick=e=>{
+  const t=e.target instanceof Element?e.target:null;if(!t)return;
+  const link=t.closest('#categoryGrid a.category,#uspCategoryFilters [data-filter],#uspCategoryFilters [data-cat-filter],#uspCategoryFilters .usp-filter-category');if(!link)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();window.uspSelectedCategory=link.dataset.filter||link.dataset.catFilter||link.querySelector('strong')?.textContent?.trim()||link.textContent.trim();navigate('category');
+ };
+ $('categoryGrid')?.addEventListener('click',categoryClick,true);$('uspCategoryFilters')?.addEventListener('click',categoryClick,true);
+ const bindRoot=()=>{const root=$('uspAkInteriorWorkspace');if(root&&!root.dataset.uspFinalRouteBound){root.dataset.uspFinalRouteBound='1';root.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(b.dataset.route==='logout'){const db=window.uspGetSupabaseClient?.();db?.auth?.signOut?.().then(()=>location.assign('/'));return;}navigate(b.dataset.route);},true);}};
+ bindRoot();new MutationObserver(bindRoot).observe(document.body,{childList:true,subtree:true});
+ $('uspWorkspaceNotifications')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();navigate('notifications');},true);
+ $('uspWorkspaceTheme')?.addEventListener('click',closeTransient,true);$('themeToggle')?.addEventListener('click',closeTransient,true);
+ const search=$('searchForm'),input=$('searchInput');
+ if(search&&input)search.onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(!q){input.focus();$('categories')?.scrollIntoView({behavior:'smooth',block:'start'});return;}navigate('marketplace');input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));if(typeof window.filterServices==='function')window.filterServices(q);setTimeout(()=>$('services')?.scrollIntoView({behavior:'smooth',block:'start'}),80);};
+ const client=window.uspGetSupabaseClient?.()||window.uspSupabaseClient;
+ async function syncWorkspace(){try{const r=await client?.auth?.getSession?.(),user=r?.data?.session?.user;document.body.classList.toggle('usp-workspace-authenticated',!!user);if(user){const nav=$('uspAkInteriorWorkspace')?.querySelector('.usp-workspace-nav');if(nav){const check=await client.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(check.data&&!nav.querySelector('[data-route="admin"]')){const b=document.createElement('button');b.type='button';b.className='usp-workspace-link';b.dataset.route='admin';b.innerHTML='<span class="usp-workspace-link-icon">⚙</span>Admin';nav.append(b);}}}}catch(e){console.warn('USP workspace session sync:',e);}}
+ [0,350,1100,2200].forEach(delay=>setTimeout(syncWorkspace,delay));
+ window.addEventListener('popstate',()=>{const p=new URL(location.href).searchParams.get('page')||'marketplace';if(p!=='support')navigate(p,null,true);});
+ const initial=new URL(location.href).searchParams.get('page');if(initial&&initial!=='marketplace')[250,900,1700].forEach(delay=>setTimeout(()=>navigate(initial,null,true),delay));
+ document.addEventListener('click',e=>{if(e.target.closest('[data-route],[data-page],[data-dashboard-route],[data-usp-footer-page]'))closeTransient();},true);
+})();
+</script>
 
 <!-- GitHub Pages deployment retry marker; no application behavior changed. -->
 </body></html>
