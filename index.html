@@ -4987,7 +4987,7 @@ html,body{max-width:100%;overflow-x:clip}
  if(!main)return;
  const originalRender=window.uspRenderPageRoute,oldNavigate=window.uspNavigate;
  const aliases={faq:'help','help-faq':'help','new-listing':'listing',create:'listing',adminreports:'admin',adminwallet:'wallet',prompts:'niche-master-prompts',niche:'niche-master-prompts'};
- const ids={dashboard:'uspDashboardPage',university:'uspUniversityPage',panel:'uspPanelPage',help:'uspHelpFaqPage',about:'uspAboutPage',terms:'uspTermsPage',privacy:'uspPrivacyPage',contact:'uspContactPage',wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage','your-orders':'uspYourOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',listing:'uspListingPage',category:'uspCategoryPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',admin:'uspAdminReports'};
+ const ids={dashboard:'uspDashboardPage',university:'uspUniversityPage',panel:'uspPanelPage',support:'uspSupportPage',help:'uspHelpFaqPage',about:'uspAboutPage',terms:'uspTermsPage',privacy:'uspPrivacyPage',contact:'uspContactPage',wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage','your-orders':'uspYourOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',listing:'uspListingPage',category:'uspCategoryPage',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage',admin:'uspAdminReports'};
  const closeTransient=()=>{
   const panel=$('uspNotificationPanel'),bell=$('uspNotificationBell');
   if(panel){panel.hidden=true;panel.style.setProperty('display','none','important');}
@@ -5001,7 +5001,7 @@ html,body{max-width:100%;overflow-x:clip}
  };
  function showOnly(page,node){
   const market=page==='marketplace',marketIds=new Set(['categories','services','uspTrustSection','how','join']);
-  const routeSelector='#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspSupportAdmin,#uspNicheMasterPromptsPage,#uspMyShopPage';
+  const routeSelector='#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspSupportPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspSupportAdmin,#uspNicheMasterPromptsPage,#uspMyShopPage';
   if(node&&node.parentElement!==main)main.append(node);
   Array.from(main.children).forEach(el=>{const visible=market?marketIds.has(el.id):(el===node||(page==='admin'&&el.id==='uspSupportAdmin'));el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');});
   document.querySelectorAll(routeSelector).forEach(el=>{const visible=!market&&(el===node||(page==='admin'&&el.id==='uspSupportAdmin'));el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');});
@@ -5079,7 +5079,11 @@ html,body{max-width:100%;overflow-x:clip}
  function navigate(requested,section,replace=false){
   if(typeof section==='boolean'){replace=!section;section='';}
   const page=aliases[requested]||requested;
-  if(page==='support'){closeTransient();const support=$('uspSupportFab')||document.querySelector('[data-usp-open-support]');if(support)support.click();else{originalRender?.('contact',false);showOnly('contact',$('uspContactPage'));setUrl('contact',replace,section);}window.scrollTo({top:0,left:0,behavior:'instant'});return true;}
+  if(page==='support'){
+   closeTransient();let supportPage=$('uspSupportPage');
+   if(!supportPage){supportPage=document.createElement('section');supportPage.id='uspSupportPage';supportPage.className='wrap section hidden';supportPage.innerHTML='<div class="sectionhead"><div><h1>USP Support</h1><p>Get help with your account, listings, orders, wallet or marketplace access.</p></div></div><div class="step"><h2>Contact Support</h2><p>Open a private support conversation and include the relevant order ID or deposit TXID where applicable. Never share your password, one-time code or private wallet keys.</p><button class="btn" type="button" data-usp-open-support>Open Support Chat</button></div><div class="step" style="margin-top:16px"><h2>Other ways to get help</h2><p>Visit Help &amp; FAQ for common questions, or contact the USP team by email at <a href="mailto:urbanaurauk1@gmail.com">urbanaurauk1@gmail.com</a>.</p><button class="btn secondary" type="button" data-route="help">Open Help &amp; FAQ</button></div>';main.append(supportPage);}
+   showOnly('support',supportPage);setUrl('support',replace,section);document.title='USP Marketplace · Support';return true;
+  }
   if(page==='logout')return false;
   if(page==='notifications'){
    const panel=$('uspNotificationPanel'),bell=$('uspNotificationBell');if(panel){const open=panel.hidden;panel.hidden=!open;panel.style.removeProperty('display');bell?.setAttribute('aria-expanded',String(open));if(open)window.uspNotificationsRefresh?.();}return true;
