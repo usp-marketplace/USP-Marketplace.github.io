@@ -5077,6 +5077,7 @@ html,body{max-width:100%;overflow-x:clip}
   return true;
  }
  function navigate(requested,section,replace=false){
+  if(typeof section==='boolean'){replace=!section;section='';}
   const page=aliases[requested]||requested;
   if(page==='support'){closeTransient();return false;}
   if(page==='logout')return false;
