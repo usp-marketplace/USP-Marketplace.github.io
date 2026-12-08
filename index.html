@@ -4996,6 +4996,7 @@ html,body{max-width:100%;overflow-x:clip}
  const setUrl=(page,replace=false,section='')=>{
   const u=new URL(location.href);u.searchParams.set('page',page);
   if(section)u.searchParams.set('section',section);else u.searchParams.delete('section');
+  if(page!=='category')u.searchParams.delete('category');
   history[replace?'replaceState':'pushState']({uspPage:page},'',u);
  };
  function showOnly(page,node){
@@ -5108,14 +5109,6 @@ html,body{max-width:100%;overflow-x:clip}
   if(page==='admin'){attachStats();loadAdminStats();}
   setUrl(page,replace,section);
   document.title='USP Marketplace · '+page.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
-  if(page==='wallet')window.uspRouteLoadWallet?.();
-  if(page==='messages'||page==='orders'||page==='your-orders'){
-   const loader=page==='messages'?()=>window.uspRouteLoadMessages?.():page==='orders'?()=>window.uspRouteLoadOrders?.():()=>window.uspRouteLoadYourOrders?.();
-   try{loader();}catch(e){console.error('USP route module load:',page,e);}
-  }
-  if(page==='sellerapply')window.uspLoadSellerApplication?.();
-  if(page==='selleridentity')window.uspPrepareSellerIdentity?.();
-  if(page==='profile')window.updateProfileHealth?.();
   return true;
  }
  window.uspNavigate=navigate;window.uspRenderPageRoute=navigate;window.uspFinalOpenPage=navigate;window.uspOpenMyShop=openMyShop;
