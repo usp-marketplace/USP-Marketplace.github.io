@@ -3394,7 +3394,7 @@ window.uspForceAccountRoute=forceAccountRoute;
   if(page==='category'&&window.uspSelectedCategory)url.searchParams.set('category',window.uspSelectedCategory);
   else if(page!=='category')url.searchParams.delete('category');
   history.pushState({uspPage:page},'',url);
-  try{window.uspNavigate?.(page,'',true);
+  try{window.uspNavigate?.(page,'',true);}
   catch(routeError){
    console.error('USP navigation render failed:',page,routeError);
    const allowed=new Set(pages[page]);
