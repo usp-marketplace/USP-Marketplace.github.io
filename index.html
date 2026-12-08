@@ -3681,13 +3681,10 @@ const requested=item.dataset.page;
  window.addEventListener('popstate',()=>{
   const params=new URL(location.href).searchParams;
   window.uspSelectedCategory=params.get('category')||window.uspSelectedCategory||'';
-  const requested=params.get('page')||'marketplace';
-  const page=requested;
-  try{show(page,false);}catch(routeError){
-   console.error('USP history navigation failed:',page,routeError);
-   const allowed=new Set(pages[page]||pages.marketplace);
-   [...main.children].forEach(node=>node.classList.toggle('hidden',!allowed.has(node.id)));
-  }
+  const page=params.get('page')||'marketplace';
+  if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page))return;
+  if(page==='security'){show('security',false);return;}
+  window.uspNavigate?.(page,'',true);
  });
  // Expose the one router before any initial rendering or account-menu click.
  window.uspNavigate=go;
@@ -4650,12 +4647,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
    window.uspNavigate?.(dashboard.dataset.dashboardRoute||'dashboard');return;
   }
  },true);
- window.addEventListener('popstate',()=>{
-  const page=new URL(location.href).searchParams.get('page');
-  if(!page)return;
-  if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page))return;
-  window.uspNavigate?.(page,'',true);
- });
+
  document.addEventListener('click',event=>{
   if(event.target.closest('#uspHamburger'))setTimeout(ensureAdminMenu,0);
  },true);
