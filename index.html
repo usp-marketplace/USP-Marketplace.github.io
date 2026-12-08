@@ -4525,6 +4525,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
  function setUrl(page,section,replace=false){
   const u=new URL(location.href);u.searchParams.set('page',page);
   if(section)u.searchParams.set('section',section);else u.searchParams.delete('section');
+  if(page!=='category')u.searchParams.delete('category');
   history[replace?'replaceState':'pushState']({uspPage:page},'',u);
  }
  function isolate(page){
@@ -4753,7 +4754,7 @@ document.addEventListener('click',function(e){var link=e.target.closest('#uspBec
   const normalized=page==='listing'?'listing':page;
   root.querySelectorAll('[data-route]').forEach(b=>b.classList.toggle('is-active',b.dataset.route===normalized||(normalized==='wallet'&&b.dataset.route==='transactions')));
  }
- function buildDashboard(){
+ function buildDashboard(){window.uspBuildAkDashboard=buildDashboard;
   const page=$('uspDashboardPage');if(!page||page.dataset.uspAkEnhanced==='1')return;
   page.dataset.uspAkEnhanced='1';
   const hero=page.querySelector('.usp-dashboard-hero');if(hero){
@@ -4965,6 +4966,20 @@ html,body{max-width:100%;overflow-x:clip}
  #uspAkInteriorWorkspace .usp-workspace-top-action{min-width:0}
 }
 </style>
+<style id="uspProductionRouteContrastFix">
+#uspReceivedOrdersPage h1,#uspReceivedOrdersPage h2,#uspReceivedOrdersPage h3,#uspReceivedOrdersPage h4,
+#uspMessagesPage h1,#uspMessagesPage h2,#uspMessagesPage h3,#uspMessagesPage h4,
+#uspYourOrdersPage h1,#uspYourOrdersPage h2,#uspYourOrdersPage h3,#uspYourOrdersPage h4,
+#uspAdminReports h1,#uspAdminReports h2,#uspAdminReports h3,#uspAdminReports h4,
+#uspAboutPage h1,#uspAboutPage h2,#uspAboutPage h3,#uspAboutPage h4,
+#uspTermsPage h1,#uspTermsPage h2,#uspTermsPage h3,#uspTermsPage h4,
+#uspPrivacyPage h1,#uspPrivacyPage h2,#uspPrivacyPage h3,#uspPrivacyPage h4,
+#uspContactPage h1,#uspContactPage h2,#uspContactPage h3,#uspContactPage h4,
+#uspUniversityPage h1,#uspUniversityPage h2,#uspUniversityPage h3,#uspUniversityPage h4,
+#uspPanelPage h1,#uspPanelPage h2,#uspPanelPage h3,#uspPanelPage h4,
+#uspHelpFaqPage h1,#uspHelpFaqPage h2,#uspHelpFaqPage h3,#uspHelpFaqPage h4,
+#uspDashboardPage h1,#uspDashboardPage h2,#uspDashboardPage h3,#uspDashboardPage h4{color:var(--text)!important}
+</style>
 <script id="uspFinalProductionRouterFix">
 (()=> {
  'use strict';
@@ -4985,32 +5000,16 @@ html,body{max-width:100%;overflow-x:clip}
  };
  function showOnly(page,node){
   const market=page==='marketplace',marketIds=new Set(['categories','services','uspTrustSection','how','join']);
-  const selector='#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspNicheMasterPromptsPage,#uspMyShopPage';
-  const roots=[...new Set([...Array.from(main.children),...Array.from(document.querySelectorAll(selector))])];
-  roots.forEach(el=>{
-   let visible=market?marketIds.has(el.id):!!node&&(el===node||el.contains(node)||node.contains(el));
-   el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');
-   if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');
-  });
-  const hero=main.querySelector('.hero');
-  if(hero){hero.classList.toggle('hidden',!market);hero.style.setProperty('display',market?'':'none','important');if(market)hero.removeAttribute('hidden');else hero.setAttribute('hidden','');}
+  const routeSelector='#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspSupportAdmin,#uspNicheMasterPromptsPage,#uspMyShopPage';
+  if(node&&node.parentElement!==main)main.append(node);
+  Array.from(main.children).forEach(el=>{const visible=market?marketIds.has(el.id):(el===node||(page==='admin'&&el.id==='uspSupportAdmin'));el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');});
+  document.querySelectorAll(routeSelector).forEach(el=>{const visible=!market&&(el===node||(page==='admin'&&el.id==='uspSupportAdmin'));el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');});
+  const hero=main.querySelector('.hero');if(hero){hero.classList.toggle('hidden',!market);hero.style.setProperty('display',market?'':'none','important');if(market)hero.removeAttribute('hidden');else hero.setAttribute('hidden','');}
   if(market)marketIds.forEach(id=>{const el=$(id);if(el){el.classList.remove('hidden');el.removeAttribute('hidden');el.style.removeProperty('display');}});
-  window.scrollTo({top:0,behavior:'instant'});
+  else ['categories','services','uspTrustSection','how','join','accountDashboard','uspLaunchpad'].forEach(id=>{const el=$(id);if(el){el.classList.add('hidden');el.setAttribute('hidden','');el.style.setProperty('display','none','important');}});
+  document.documentElement.scrollTop=0;document.body.scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'});
  }
- window.uspIsolateRouteView=active=>{
-  if(!active)return;
-  const page=active.id==='categories'?'marketplace':'';
-  if(page){showOnly(page,active);return;}
-  const selector='#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspNicheMasterPromptsPage,#uspMyShopPage';
-  [...new Set([...Array.from(main.children),...Array.from(document.querySelectorAll(selector))])].forEach(el=>{
-   const visible=el===active||el.contains(active)||active.contains(el);
-   el.classList.toggle('hidden',!visible);el.style.setProperty('display',visible?'block':'none','important');
-   if(visible)el.removeAttribute('hidden');else el.setAttribute('hidden','');
-  });
-  document.querySelector('.hero')?.classList.add('hidden');['how','join'].forEach(id=>$(id)?.classList.add('hidden'));
-  window.scrollTo({top:0,behavior:'instant'});
- };
- function attachStats(){
+ window.uspIsolateRouteView=active=>{if(!active)return;const page=active.id==='categories'?'marketplace':(Object.keys(ids).find(key=>ids[key]===active.id)||'route');showOnly(page,active);}; function attachStats(){
   const stats=$('uspAdminStats'),host=$('uspAdminReports');if(!stats||!host||host.contains(stats))return;
   const head=host.querySelector('.sectionhead');if(head)head.insertAdjacentElement('afterend',stats);else host.prepend(stats);
   stats.classList.remove('hidden');stats.removeAttribute('hidden');stats.style.removeProperty('display');
@@ -5048,7 +5047,7 @@ html,body{max-width:100%;overflow-x:clip}
    let shops=null,source='';
    for(const table of ['shops','seller_shops']){shops=await countRows(db,table);if(shops!==null){source=table;break;}}
    if(shops===null){shops=await countRows(db,'seller_applications',q=>q.eq('status','approved').not('shop_name','is',null).neq('shop_name',''));if(shops!==null)source='approved seller shop applications';}
-   if(shops!==null)set('shops',String(shops),'Live shop records · '+source);else set('shops','Not tracked','Not tracked: no shop records exist yet.');
+   if(shops!==null&&shops>0)set('shops',String(shops),'Live shop records · '+source);else set('shops','Not tracked','Not tracked: no shop records exist yet.');
   }catch(e){console.error('USP live admin stats:',e);}
  }
  async function openMyShop(){
@@ -5079,7 +5078,7 @@ html,body{max-width:100%;overflow-x:clip}
  function navigate(requested,section,replace=false){
   if(typeof section==='boolean'){replace=!section;section='';}
   const page=aliases[requested]||requested;
-  if(page==='support'){closeTransient();return false;}
+  if(page==='support'){closeTransient();const support=$('uspSupportFab')||document.querySelector('[data-usp-open-support]');if(support)support.click();else{originalRender?.('contact',false);showOnly('contact',$('uspContactPage'));setUrl('contact',replace,section);}window.scrollTo({top:0,left:0,behavior:'instant'});return true;}
   if(page==='logout')return false;
   if(page==='notifications'){
    const panel=$('uspNotificationPanel'),bell=$('uspNotificationBell');if(panel){const open=panel.hidden;panel.hidden=!open;panel.style.removeProperty('display');bell?.setAttribute('aria-expanded',String(open));if(open)window.uspNotificationsRefresh?.();}return true;
@@ -5094,6 +5093,7 @@ html,body{max-width:100%;overflow-x:clip}
   }
   if(page==='category'){
    const selected=new URL(location.href).searchParams.get('category')||window.uspSelectedCategory||'';window.uspSelectedCategory=selected;
+   const categoryUrl=new URL(location.href);categoryUrl.searchParams.set('page','category');if(selected)categoryUrl.searchParams.set('category',selected);history.replaceState({uspPage:'category'},'',categoryUrl);
    if(typeof window.uspRenderCategoryRoute==='function')window.uspRenderCategoryRoute(selected,false);
   }else if(typeof originalRender==='function'){
    const result=originalRender(page,false);if(result===false)return false;
@@ -5111,7 +5111,7 @@ html,body{max-width:100%;overflow-x:clip}
   if(page==='wallet')window.uspRouteLoadWallet?.();
   if(page==='messages'||page==='orders'||page==='your-orders'){
    const loader=page==='messages'?()=>window.uspRouteLoadMessages?.():page==='orders'?()=>window.uspRouteLoadOrders?.():()=>window.uspRouteLoadYourOrders?.();
-   [0,120,450,900].forEach(delay=>setTimeout(()=>{try{loader();}catch(e){console.error('USP route module retry:',page,e);}},delay));
+   try{loader();}catch(e){console.error('USP route module load:',page,e);}
   }
   if(page==='sellerapply')window.uspLoadSellerApplication?.();
   if(page==='selleridentity')window.uspPrepareSellerIdentity?.();
@@ -5122,20 +5122,25 @@ html,body{max-width:100%;overflow-x:clip}
  const categoryClick=e=>{
   const t=e.target instanceof Element?e.target:null;if(!t)return;
   const link=t.closest('#categoryGrid a.category,#uspCategoryFilters [data-filter],#uspCategoryFilters [data-cat-filter],#uspCategoryFilters .usp-filter-category');if(!link)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();window.uspSelectedCategory=link.dataset.filter||link.dataset.catFilter||link.querySelector('strong')?.textContent?.trim()||link.textContent.trim();navigate('category');
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();window.uspSelectedCategory=link.dataset.filter||link.dataset.catFilter||link.querySelector('strong')?.textContent?.trim()||link.textContent.trim();const u=new URL(location.href);u.searchParams.set('page','category');u.searchParams.set('category',window.uspSelectedCategory);history.pushState({uspPage:'category'},'',u);navigate('category',null,true);
  };
- $('categoryGrid')?.addEventListener('click',categoryClick,true);$('uspCategoryFilters')?.addEventListener('click',categoryClick,true);
+ document.addEventListener('click',categoryClick,true);
  const bindRoot=()=>{const root=$('uspAkInteriorWorkspace');if(root&&!root.dataset.uspFinalRouteBound){root.dataset.uspFinalRouteBound='1';root.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(b.dataset.route==='logout'){const db=window.uspGetSupabaseClient?.();db?.auth?.signOut?.().then(()=>location.assign('/'));return;}navigate(b.dataset.route);},true);}};
  bindRoot();new MutationObserver(bindRoot).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{const t=e.target instanceof Element?e.target:null;if(!t)return;const dash=t.closest('[data-dashboard-route]'),footer=t.closest('[data-usp-footer-page]'),menu=t.closest('[data-page]');const page=dash?.dataset.dashboardRoute||footer?.dataset.uspFooterPage||menu?.dataset.page;if(!page||t.closest('[data-route]'))return;if(!ids[aliases[page]||page]&&!['marketplace','niche-master-prompts','my-shop','support','logout','transactions','notifications'].includes(page))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();navigate(page,menu?.dataset.section||'',false);},true);
  $('uspWorkspaceNotifications')?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();navigate('notifications');},true);
  $('uspWorkspaceTheme')?.addEventListener('click',closeTransient,true);$('themeToggle')?.addEventListener('click',closeTransient,true);
  const search=$('searchForm'),input=$('searchInput');
- if(search&&input)search.onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(!q){input.focus();$('categories')?.scrollIntoView({behavior:'smooth',block:'start'});return;}navigate('marketplace');input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));if(typeof window.filterServices==='function')window.filterServices(q);setTimeout(()=>$('services')?.scrollIntoView({behavior:'smooth',block:'start'}),80);};
+ if(search&&input)search.addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();const q=input.value.trim();navigate('marketplace');if(q){input.value=q;input.dispatchEvent(new Event('input',{bubbles:true}));if(typeof window.filterServices==='function')window.filterServices(q);}setTimeout(()=>{const target=$('services')||$('serviceGrid');target?.scrollIntoView({behavior:'smooth',block:'start'});if(!q)input.focus({preventScroll:true});},100);},true);
  const client=window.uspGetSupabaseClient?.()||window.uspSupabaseClient;
- async function syncWorkspace(){try{const r=await client?.auth?.getSession?.(),user=r?.data?.session?.user;document.body.classList.toggle('usp-workspace-authenticated',!!user);if(user){const nav=$('uspAkInteriorWorkspace')?.querySelector('.usp-workspace-nav');if(nav){const check=await client.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(check.data&&!nav.querySelector('[data-route="admin"]')){const b=document.createElement('button');b.type='button';b.className='usp-workspace-link';b.dataset.route='admin';b.innerHTML='<span class="usp-workspace-link-icon">⚙</span>Admin';nav.append(b);}}}}catch(e){console.warn('USP workspace session sync:',e);}}
+ async function syncWorkspace(){try{const r=await client?.auth?.getSession?.(),user=r?.data?.session?.user;document.body.classList.toggle('usp-workspace-authenticated',!!user);if(user){
+   try{const p=await client.from('profiles').select('full_name,username').eq('id',user.id).maybeSingle();const name=p.data?.full_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'USP Member';const label=$('uspWorkspaceName');if(label)label.textContent=name;const avatar=$('uspWorkspaceAvatar');if(avatar)avatar.textContent=name.trim().charAt(0).toUpperCase()||'U';}catch(_){}
+   const nav=$('uspAkInteriorWorkspace')?.querySelector('.usp-workspace-nav');if(nav){const check=await client.from('usp_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(check.data&&!nav.querySelector('[data-route="admin"]')){const b=document.createElement('button');b.type='button';b.className='usp-workspace-link';b.dataset.route='admin';b.innerHTML='<span class="usp-workspace-link-icon">⚙</span>Admin';nav.append(b);}}
+   if(!document.documentElement.dataset.uspInitialRouteResolved){document.documentElement.dataset.uspInitialRouteResolved='1';const requested=new URL(location.href).searchParams.get('page');const first=requested&&requested!=='marketplace'?requested:(requested==='marketplace'?'marketplace':'dashboard');navigate(first,null,true);setTimeout(()=>window.uspBuildAkDashboard?.(),80);}
+  }}catch(e){console.warn('USP workspace session sync:',e);}}
  [0,350,1100,2200].forEach(delay=>setTimeout(syncWorkspace,delay));
  window.addEventListener('popstate',()=>{const p=new URL(location.href).searchParams.get('page')||'marketplace';if(p!=='support')navigate(p,null,true);});
- const initial=new URL(location.href).searchParams.get('page');if(initial&&initial!=='marketplace')[250,900,1700].forEach(delay=>setTimeout(()=>navigate(initial,null,true),delay));
+ // Initial signed-in routing is performed once after the authenticated session is resolved above.
  document.addEventListener('click',e=>{if(e.target.closest('[data-route],[data-page],[data-dashboard-route],[data-usp-footer-page]'))closeTransient();},true);
 })();
 </script>
