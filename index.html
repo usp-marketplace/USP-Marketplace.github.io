@@ -5132,5 +5132,124 @@ html,body{max-width:100%;overflow-x:clip}
 })();
 </script>
 
+
+<script id="uspStableRouteCoordinator">
+(()=> {
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const aliases={faq:'help','help-faq':'help','new-listing':'listing',create:'listing',adminreports:'admin',adminwallet:'wallet',prompts:'niche-master-prompts',niche:'niche-master-prompts'};
+ const ids={dashboard:'uspDashboardPage',university:'uspUniversityPage',panel:'uspPanelPage',help:'uspHelpFaqPage',about:'uspAboutPage',terms:'uspTermsPage',privacy:'uspPrivacyPage',contact:'uspContactPage',wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage','your-orders':'uspYourOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',listing:'uspListingPage',category:'uspCategoryPage',admin:'uspAdminReports',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage'};
+ let routeBusy=false,lastRoute='';
+ function setVisible(page,node){
+  const main=document.querySelector('main');if(!main||!node)return;
+  const market=page==='marketplace';
+  const marketIds=new Set(['categories','services','join','uspTrustSection']);
+  Array.from(main.children).forEach(el=>{
+   const show=market?marketIds.has(el.id):el===node||(page==='admin'&&el.id==='uspSupportAdmin');
+   el.classList.toggle('hidden',!show);
+   el.style.setProperty('display',show?'block':'none','important');
+   if(show)el.removeAttribute('hidden');else el.setAttribute('hidden','');
+  });
+  document.querySelectorAll('#uspDashboardPage,#uspUniversityPage,#uspPanelPage,#uspHelpFaqPage,#uspAboutPage,#uspTermsPage,#uspPrivacyPage,#uspContactPage,#uspWalletPage,#uspMessagesPage,#uspReceivedOrdersPage,#uspYourOrdersPage,#uspProfilePage,#uspSecurityPage,#uspChangePasswordPage,#uspListingPage,#uspCategoryPage,#uspSellerApplicationPage,#uspSellerIdentityPage,#uspAdminReports,#uspSupportAdmin').forEach(el=>{
+   const show=!market&&(el===node||(page==='admin'&&el.id==='uspSupportAdmin'));
+   el.classList.toggle('hidden',!show);el.style.setProperty('display',show?'block':'none','important');
+   if(show)el.removeAttribute('hidden');else el.setAttribute('hidden','');
+  });
+  const hero=main.querySelector('.hero');
+  if(hero){hero.classList.toggle('hidden',!market);hero.style.setProperty('display',market?'':'none','important');}
+  if(market)marketIds.forEach(id=>{const el=$(id);if(el){el.classList.remove('hidden');el.removeAttribute('hidden');el.style.removeProperty('display');}});
+  ['how','uspLaunchpad','accountDashboard'].forEach(id=>{const el=$(id);if(el&&el!==node){el.classList.toggle('hidden',!market);if(!market){el.setAttribute('hidden','');el.style.setProperty('display','none','important');}}});
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+ }
+ function repairPage(page){
+  page=aliases[page]||page;
+  const main=document.querySelector('main');if(!main)return;
+  if(page==='listing'){
+   let node=$('uspListingPage');if(!node){node=document.createElement('section');node.id='uspListingPage';node.className='wrap section';main.append(node);}
+   const form=$('serviceForm'),card=$('sellerPublishCard')||form?.closest('.step');
+   if(card&&!node.contains(card))node.append(card);
+   if(form){form.classList.remove('hidden');form.removeAttribute('hidden');form.style.removeProperty('display');}
+   if(card){card.classList.remove('hidden');card.removeAttribute('hidden');card.style.removeProperty('display');}
+   const existing=$('myServiceList')?.closest('.step');if(existing&&!node.contains(existing))node.append(existing);
+  }
+  if(page==='profile'){
+   const node=$('uspProfilePage'),form=$('profileForm'),card=form?.closest('.step');
+   if(node&&card&&!node.contains(card))node.append(card);
+   [node,card,form].filter(Boolean).forEach(el=>{el.classList.remove('hidden');el.removeAttribute('hidden');el.style.removeProperty('display');});
+  }
+  if(page==='admin'){
+   const host=$('uspAdminReports'),stats=$('uspAdminStats');
+   if(host&&stats&&stats.parentElement!==host){const head=host.querySelector('.sectionhead');if(head)head.insertAdjacentElement('afterend',stats);else host.prepend(stats);}
+   if(stats){stats.classList.remove('hidden');stats.removeAttribute('hidden');stats.style.removeProperty('display');}
+   if(typeof window.uspLoadAdminSellerApplications==='function')window.uspLoadAdminSellerApplications();
+  }
+  if(page==='messages'&&typeof window.uspRouteLoadMessages==='function')window.uspRouteLoadMessages();
+  if(page==='orders'&&typeof window.uspRouteLoadOrders==='function')window.uspRouteLoadOrders();
+  if(page==='dashboard')window.uspBuildAkDashboard?.();
+  if(page==='category'){
+   const params=new URL(location.href),cat=params.searchParams.get('category')||window.uspSelectedCategory||'';
+   window.uspSelectedCategory=cat;
+   if(typeof window.uspRenderCategoryRoute==='function')window.uspRenderCategoryRoute(cat,false);
+  }
+  const node=$(ids[page])||(page==='marketplace'?$('categories'):null);
+  if(node)setVisible(page,node);
+  if(page==='marketplace')setVisible(page,$('categories'));
+ }
+ function go(page,section){
+  page=aliases[page]||page;
+  if(!page)return;
+  if(page==='logout'){const db=window.uspGetSupabaseClient?.()||window.uspSupabaseClient;Promise.resolve(db?.auth?.signOut?.()).then(()=>location.assign('/'));return;}
+  if(typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page,section))return;
+  if(page==='category'&&!window.uspSelectedCategory){window.uspSelectedCategory=new URL(location.href).searchParams.get('category')||'';}
+  const router=window.uspNavigate;
+  if(typeof router!=='function')return;
+  const ok=router(page,section||'');
+  if(ok===false)return;
+  lastRoute=page;
+  if(routeBusy)return;
+  routeBusy=true;
+  requestAnimationFrame(()=>{repairPage(page);requestAnimationFrame(()=>{repairPage(page);routeBusy=false;});});
+  if(section&&page==='marketplace')setTimeout(()=>$ (section)?.scrollIntoView({behavior:'smooth',block:'start'}),120);
+ }
+ // Intercept before document-level legacy handlers so one click can trigger only one route.
+ window.addEventListener('click',event=>{
+  const t=event.target instanceof Element?event.target:null;if(!t)return;
+  const routeButton=t.closest('#uspAkInteriorWorkspace [data-route],#uspDashboardPage [data-dashboard-route],#uspAccountMenu [data-page],a[data-usp-footer-page],button[data-usp-footer-page]');
+  if(routeButton){
+   const page=routeButton.dataset.route||routeButton.dataset.dashboardRoute||routeButton.dataset.page||routeButton.dataset.uspFooterPage;
+   if(!page)return;
+   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+   const section=routeButton.dataset.section||'';
+   go(page,section);return;
+  }
+  const cat=t.closest('#categoryGrid a.category,#categoryGrid [data-category],#categoryGrid [data-cat-filter],#uspCategoryFilters [data-filter],#uspCategoryFilters [data-cat-filter],#uspCategoryFilters .usp-filter-category');
+  if(cat){
+   const value=cat.dataset.category||cat.dataset.catFilter||cat.dataset.filter||cat.querySelector('strong')?.textContent?.trim()||cat.textContent.trim();
+   if(value){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();window.uspSelectedCategory=value;const u=new URL(location.href);u.searchParams.set('page','category');u.searchParams.set('category',value);history.pushState({uspPage:'category'},'',u);go('category');}
+   return;
+  }
+  if(t.closest('#searchForm button,#searchForm [type="submit"]')){
+   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+   const input=$('searchInput'),query=input?.value?.trim()||'';
+   go('marketplace');
+   if(query){input.value=query;input.dispatchEvent(new Event('input',{bubbles:true}));window.filterServices?.(query);}
+   setTimeout(()=>{($('services')||$('serviceGrid'))?.scrollIntoView({behavior:'smooth',block:'start'});if(!query)input?.focus({preventScroll:true});},120);
+  }
+ },true);
+ window.addEventListener('popstate',()=>{
+  const u=new URL(location.href),page=aliases[u.searchParams.get('page')||'marketplace']||u.searchParams.get('page')||'marketplace';
+  if(page==='category')window.uspSelectedCategory=u.searchParams.get('category')||'';
+  setTimeout(()=>go(page,u.searchParams.get('section')||''),0);
+ });
+ // Reconcile the initial route after auth/session and the legacy bootstraps settle.
+ const boot=()=>{
+  const u=new URL(location.href),requested=u.searchParams.get('page');
+  const page=aliases[requested||'']||requested||(document.body.classList.contains('usp-workspace-authenticated')?'dashboard':'marketplace');
+  if(page==='marketplace'||document.body.classList.contains('usp-workspace-authenticated'))go(page);
+ };
+ setTimeout(boot,1450);
+})();
+</script>
+
 <!-- GitHub Pages deployment retry marker; no application behavior changed. -->
 </body></html>
