@@ -5174,17 +5174,10 @@ html,body{max-width:100%;overflow-x:clip}
    if(node&&card&&!node.contains(card))node.append(card);
    [node,card,form].filter(Boolean).forEach(el=>{el.classList.remove('hidden');el.removeAttribute('hidden');el.style.removeProperty('display');});
   }
-  if(page==='admin'){
-   const hostPage=$('uspAdminReports'),stats=$('uspAdminStats');
-   if(hostPage&&stats&&stats.parentElement!==hostPage){const heading=hostPage.querySelector('.sectionhead');if(heading)heading.insertAdjacentElement('afterend',stats);else hostPage.prepend(stats);}
-   if(stats){stats.classList.remove('hidden');stats.removeAttribute('hidden');stats.style.removeProperty('display');}
-  }
   if(page==='dashboard')window.uspBuildAkDashboard?.();
   let node=$(ids[page]);
   if(page==='category'){
-   const u=new URL(location.href),cat=u.searchParams.get('category')||window.uspSelectedCategory||'';
-   window.uspSelectedCategory=cat;
-   if(typeof window.uspRenderCategoryRoute==='function')window.uspRenderCategoryRoute(cat,false);
+   const u=new URL(location.href);window.uspSelectedCategory=u.searchParams.get('category')||window.uspSelectedCategory||'';
    node=$('uspCategoryPage');
   }
   if(node&&node.parentElement!==host)host.append(node);
@@ -5253,7 +5246,6 @@ html,body{max-width:100%;overflow-x:clip}
    else if(node)showOnly(page,node);
    if(page==='messages'){} // The central route renderer owns the single data load.
    if(page==='profile')window.updateProfileHealth?.();
-   if(page==='admin')window.uspLoadAdminSellerApplicationsSafe?.();
    updateActive(page);
    resetScroll();
   };
