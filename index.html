@@ -5319,4 +5319,174 @@ html,body{max-width:100%;overflow-x:clip}
 </style>
 
 <!-- GitHub Pages deployment retry marker; no application behavior changed. -->
+
+<script id="uspDeterministicRouteRecovery">
+(()=> {
+ 'use strict';
+ const $=id=>document.getElementById(id), main=()=>document.querySelector('main');
+ const aliases={faq:'help','help-faq':'help','new-listing':'listing',create:'listing',adminreports:'admin',adminwallet:'wallet',prompts:'niche-master-prompts',niche:'niche-master-prompts'};
+ const ids={dashboard:'uspDashboardPage',university:'uspUniversityPage',panel:'uspPanelPage',support:'uspSupportPage',help:'uspHelpFaqPage',about:'uspAboutPage',terms:'uspTermsPage',privacy:'uspPrivacyPage',contact:'uspContactPage',wallet:'uspWalletPage',messages:'uspMessagesPage',orders:'uspReceivedOrdersPage','your-orders':'uspYourOrdersPage',profile:'uspProfilePage',security:'uspSecurityPage',changepassword:'uspChangePasswordPage',listing:'uspListingPage',category:'uspCategoryPage',admin:'uspAdminReports',sellerapply:'uspSellerApplicationPage',selleridentity:'uspSellerIdentityPage','niche-master-prompts':'uspNicheMasterPromptsPage','my-shop':'uspMyShopPage'};
+ const routeSelector=Object.values(ids).map(id=>'#'+id).join(',')+',#uspSupportAdmin';
+ let routeSequence=0, categoryObserver=null;
+ function pageFromUrl(){const p=new URL(location.href).searchParams.get('page')||'marketplace';return aliases[p]||p;}
+ function setUrl(page,replace=false){
+  const u=new URL(location.href);u.searchParams.set('page',page);
+  if(page==='category'){const c=window.uspSelectedCategory||u.searchParams.get('category')||'';if(c)u.searchParams.set('category',c);}
+  else u.searchParams.delete('category');
+  history[replace?'replaceState':'pushState']({uspPage:page},'',u);
+ }
+ function clearVisibility(){
+  const m=main();if(!m)return;
+  [...m.children].forEach(n=>{n.classList.add('hidden');n.setAttribute('hidden','');n.style.setProperty('display','none','important');});
+  document.querySelectorAll(routeSelector).forEach(n=>{n.classList.add('hidden');n.setAttribute('hidden','');n.style.setProperty('display','none','important');});
+ }
+ function reveal(page,node){
+  const m=main();if(!m||!node)return false;
+  if(node.parentElement!==m)m.appendChild(node);
+  clearVisibility();
+  const visible=[node];
+  if(page==='admin'&&$('uspSupportAdmin'))visible.push($('uspSupportAdmin'));
+  visible.forEach(n=>{n.classList.remove('hidden');n.removeAttribute('hidden');n.style.setProperty('display','block','important');});
+  if(page==='marketplace'){
+   ['categories','services','uspTrustSection','how','join'].forEach(id=>{const n=$(id);if(n){n.classList.remove('hidden');n.removeAttribute('hidden');n.style.removeProperty('display');}});
+   const hero=m.querySelector('.hero');if(hero){hero.classList.remove('hidden');hero.removeAttribute('hidden');hero.style.removeProperty('display');}
+  }else{
+   const hero=m.querySelector('.hero');if(hero){hero.classList.add('hidden');hero.setAttribute('hidden','');hero.style.setProperty('display','none','important');}
+  }
+  return true;
+ }
+ function ensureSupport(){
+  let n=$('uspSupportPage');if(!n){n=document.createElement('section');n.id='uspSupportPage';n.className='wrap section';n.innerHTML='<div class="sectionhead"><div><h1>USP Support</h1><p>Get help with your account, listings, orders, wallet or marketplace access.</p></div></div><div class="step"><h2>Contact Support</h2><p>Open a private support conversation and include the relevant order ID or deposit TXID. Never share your password, one-time code or private wallet keys.</p><button class="btn" type="button" data-usp-open-support>Open Support Chat</button></div><div class="step" style="margin-top:16px"><h2>Other ways to get help</h2><p>Visit Help &amp; FAQ for common questions, or contact the USP team by email at <a href="mailto:urbanaurauk1@gmail.com">urbanaurauk1@gmail.com</a>.</p><button class="btn secondary" type="button" data-route="help">Open Help &amp; FAQ</button></div>';main().appendChild(n);}
+  return n;
+ }
+ const categoryTerms={
+  'AI TOOL':['ai tool','ai tools','google flow','openai','chatgpt','gemini','claude','muse ai','grok','deepseek','midjourney','runway','sora','suno'],
+  'PANEL':['panel','pannel','smm panel'],'TIKTOK':['tiktok','tik tok'],
+  'AI VIDEOS':['ai videos','ai video','ai-generated video']
+ };
+ function categoryMatches(card,category){
+  const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const wanted=categoryTerms[category.toUpperCase()]||[category.toLowerCase()];
+  const cat=norm(card.dataset.category||''),hay=norm(card.innerText||'');
+  return wanted.some(w=>{const x=norm(w);return cat===x||cat.includes(x)||hay.includes(x);});
+ }
+ function renderCategory(){
+  const m=main();if(!m)return null;
+  const category=String(window.uspSelectedCategory||new URL(location.href).searchParams.get('category')||'').trim();
+  window.uspSelectedCategory=category;
+  let page=$('uspCategoryPage');
+  if(!page){page=document.createElement('section');page.id='uspCategoryPage';page.className='wrap section';m.appendChild(page);}
+  page.innerHTML='<div class="sectionhead"><div><h1></h1><p>Browse approved services in this category.</p></div><button type="button" class="btn secondary" id="uspCategoryBack">← Back to Marketplace</button></div><div id="uspCategoryResults" class="services"></div>';
+  page.querySelector('h1').textContent=category||'Browse category';
+  const results=$('uspCategoryResults');
+  const grid=$('serviceGrid');
+  const sync=()=>{
+   if(!results||!grid)return;
+   results.replaceChildren();
+   const cards=[...grid.querySelectorAll('.service')].filter(card=>categoryMatches(card,category));
+   cards.sort((a,b)=>(Number(b.dataset.rating||0)-Number(a.dataset.rating||0))||(Number(b.dataset.reviewCount||0)-Number(a.dataset.reviewCount||0)));
+   cards.forEach(card=>{const copy=card.cloneNode(true);copy.dataset.uspCategoryCopy='true';results.appendChild(copy);});
+   if(!cards.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='No approved services are currently available in '+(category||'this category')+'. Please check again soon.';results.appendChild(empty);}
+  };
+  sync();
+  if(categoryObserver)categoryObserver.disconnect();
+  if(grid&&window.MutationObserver){categoryObserver=new MutationObserver(sync);categoryObserver.observe(grid,{childList:true,subtree:false});}
+  return page;
+ }
+ function attachAdminStats(){
+  const stats=$('uspAdminStats'),host=$('uspAdminReports');if(!stats||!host)return;
+  if(!host.contains(stats)){const head=host.querySelector('.sectionhead');if(head)head.insertAdjacentElement('afterend',stats);else host.prepend(stats);}
+  stats.classList.remove('hidden');stats.removeAttribute('hidden');stats.style.setProperty('display','block','important');
+  const approval=$('adminApprovalPanel');if(approval&&!approval.contains(stats))approval.classList.add('hidden');
+ }
+ function resetScroll(){
+  document.scrollingElement&&(document.scrollingElement.scrollTop=0);
+  document.documentElement.scrollTop=0;document.body.scrollTop=0;
+  document.querySelectorAll('#uspAkInteriorWorkspace,.usp-workspace-main,.usp-workspace-content,.usp-workspace-body').forEach(n=>n.scrollTop=0);
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+ }
+ function route(requested,section='',replace=false){
+  const page=aliases[requested]||requested;
+  if(!page)return false;
+  const token=++routeSequence;
+  if(page==='category'){
+   window.uspSelectedCategory=window.uspSelectedCategory||new URL(location.href).searchParams.get('category')||'';
+   setUrl('category',replace);
+   const node=renderCategory();reveal('category',node);resetScroll();return !!node;
+  }
+  if(page==='support'){
+   setUrl('support',replace);const node=ensureSupport();reveal('support',node);resetScroll();return true;
+  }
+  if(page==='niche-master-prompts'){
+   try{
+    if(typeof window.uspOpenNicheMasterPrompts==='function')window.uspOpenNicheMasterPrompts(true);
+    else window.uspRenderNicheMasterPrompts?.();
+   }catch(e){console.error('USP Niche route:',e);}
+   const finish=()=>{if(token!==routeSequence)return;const node=$('uspNicheMasterPromptsPage');if(node)reveal(page,node);resetScroll();};
+   requestAnimationFrame(()=>requestAnimationFrame(finish));setTimeout(finish,120);setUrl(page,replace);return true;
+  }
+  const publicPages=['marketplace','about','terms','privacy','contact','help','university','panel','how'];
+  if(!publicPages.includes(page)&&typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page,section))return false;
+  let rendered=false;
+  try{
+   const renderer=window.uspRenderPageRoute;
+   if(typeof renderer==='function')rendered=renderer(page,false)!==false;
+   else if(typeof window.uspNavigate==='function'&&window.uspNavigate!==route)rendered=window.uspNavigate(page,section)!==false;
+  }catch(e){console.error('USP deterministic route render:',page,e);}
+  const finish=()=>{
+   if(token!==routeSequence)return;
+   let node=$(ids[page]);
+   if(page==='profile'){
+    const form=$('profileForm'),card=form?.closest('.step')||form;
+    if(!node&&main()){node=document.createElement('section');node.id='uspProfilePage';node.className='wrap section';main().appendChild(node);}
+    if(node&&card&&!node.contains(card))node.appendChild(card);
+   }
+   if(page==='admin')attachAdminStats();
+   if(node){reveal(page,node);if(page==='profile')window.updateProfileHealth?.();}
+   else if(page==='marketplace'){reveal(page,$('categories'));}
+   else if(!rendered)console.warn('USP route page not ready:',page);
+   setUrl(page,true);resetScroll();
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(finish));setTimeout(finish,140);
+  if(page==='admin')setTimeout(attachAdminStats,350);
+  return rendered||!!ids[page];
+ }
+ // Replace the public router target used by the existing menu handlers. This
+ // preserves their UI controls while removing the recursive/competing render path.
+ window.uspNavigate=route;
+ // Category tiles and page back control use the same route implementation.
+ document.addEventListener('click',e=>{
+  const t=e.target instanceof Element?e.target:null;if(!t)return;
+  const tile=t.closest('#categoryGrid a.category[data-filter],#uspCategoryFilters [data-filter],#uspCategoryFilters [data-cat-filter],#uspCategoryFilters .usp-filter-category');
+  if(tile){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();window.uspSelectedCategory=tile.dataset.filter||tile.dataset.catFilter||tile.dataset.category||tile.querySelector('strong')?.textContent?.trim()||tile.textContent.trim();route('category');return;}
+  if(t.closest('#uspCategoryBack')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();route('marketplace');return;}
+  const help=t.closest('#uspSupportPage [data-route="help"]');if(help){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();route('help');return;}
+ },true);
+ window.addEventListener('popstate',()=>{const p=pageFromUrl();if(p==='category')window.uspSelectedCategory=new URL(location.href).searchParams.get('category')||'';route(p,new URL(location.href).searchParams.get('section')||'',true);});
+ // Direct URL route is applied after the authenticated workspace has completed
+ // its own session resolution, regardless of its earlier initial-route flag.
+ let bootAttempts=0;
+ const boot=()=>{
+  const page=pageFromUrl();
+  if(page==='marketplace'){if(document.body.classList.contains('usp-workspace-authenticated'))route('marketplace','',true);return;}
+  const gated=!['about','terms','privacy','contact','help','university','panel','how','support','category'].includes(page);
+  if(gated&&typeof window.uspAuthGateAllows==='function'&&!window.uspAuthGateAllows(page)){if(++bootAttempts<10)setTimeout(boot,450);return;}
+  route(page,new URL(location.href).searchParams.get('section')||'',true);
+ };
+ setTimeout(boot,2600);
+ // Restore Admin cards after any late workspace/admin loader has moved containers.
+ [600,1200,2400].forEach(ms=>setTimeout(()=>{if(pageFromUrl()==='admin')attachAdminStats();},ms));
+ // Dark-theme text contrast for the trust cards and footer.
+ const style=document.createElement('style');style.id='uspDeterministicThemeContrast';
+ style.textContent='html[data-theme="dark"] .usp-trust-card h3,html[data-theme="dark"] .usp-trust-card h2{color:#f8fafc!important}html[data-theme="dark"] .usp-trust-card p{color:#cbd5e1!important}html[data-theme="dark"] footer,html[data-theme="dark"] footer .foot,html[data-theme="dark"] footer .foot span,html[data-theme="dark"] footer .foot a{color:#dbe4f0!important}html[data-theme="dark"] footer .foot a:hover{color:#fff!important}';
+ document.head.appendChild(style);
+ // A single floating return-to-top control, shown only after scrolling Marketplace.
+ let topButton=$('uspMarketplaceTopButton');
+ if(!topButton){topButton=document.createElement('button');topButton.id='uspMarketplaceTopButton';topButton.type='button';topButton.textContent='↑ Top';topButton.setAttribute('aria-label','Scroll to top of Marketplace');topButton.style.cssText='position:fixed;right:22px;bottom:22px;z-index:99999;display:none;padding:11px 16px;border:0;border-radius:999px;background:var(--blue,#2563eb);color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22);cursor:pointer';document.body.appendChild(topButton);}
+ const updateTop=()=>{const active=pageFromUrl()==='marketplace';const y=Math.max(window.scrollY||0,document.scrollingElement?.scrollTop||0,...[...document.querySelectorAll('.usp-workspace-main,.usp-workspace-content')].map(n=>n.scrollTop||0));topButton.style.display=active&&y>260?'inline-flex':'none';};
+ window.addEventListener('scroll',updateTop,true);
+ topButton.addEventListener('click',()=>{resetScroll();document.querySelectorAll('.usp-workspace-main,.usp-workspace-content').forEach(n=>n.scrollTo({top:0,behavior:'smooth'}));});
+ updateTop();
+})();
+</script>
 </body></html>
