@@ -5195,7 +5195,7 @@ html,body{max-width:100%;overflow-x:clip}
   if(node)setVisible(page,node);
   if(page==='marketplace')setVisible(page,$('categories'));
  }
- function go(page,section){
+ function go(page,section,replace=false){
   page=aliases[page]||page;
   if(!page)return;
   if(page==='logout'){const db=window.uspGetSupabaseClient?.()||window.uspSupabaseClient;Promise.resolve(db?.auth?.signOut?.()).then(()=>location.assign('/'));return;}
@@ -5203,7 +5203,7 @@ html,body{max-width:100%;overflow-x:clip}
   if(page==='category'&&!window.uspSelectedCategory){window.uspSelectedCategory=new URL(location.href).searchParams.get('category')||'';}
   const router=window.uspNavigate;
   if(typeof router!=='function')return;
-  const ok=router(page,section||'');
+  const ok=router(page,section||'',replace);
   if(ok===false)return;
   lastRoute=page;
   if(routeBusy)return;
@@ -5239,13 +5239,13 @@ html,body{max-width:100%;overflow-x:clip}
  window.addEventListener('popstate',()=>{
   const u=new URL(location.href),page=aliases[u.searchParams.get('page')||'marketplace']||u.searchParams.get('page')||'marketplace';
   if(page==='category')window.uspSelectedCategory=u.searchParams.get('category')||'';
-  setTimeout(()=>go(page,u.searchParams.get('section')||''),0);
+  setTimeout(()=>go(page,u.searchParams.get('section')||'',true),0);
  });
  // Reconcile the initial route after auth/session and the legacy bootstraps settle.
  const boot=()=>{
   const u=new URL(location.href),requested=u.searchParams.get('page');
   const page=aliases[requested||'']||requested||(document.body.classList.contains('usp-workspace-authenticated')?'dashboard':'marketplace');
-  if(page==='marketplace'||document.body.classList.contains('usp-workspace-authenticated'))go(page);
+  if(page==='marketplace'||document.body.classList.contains('usp-workspace-authenticated'))go(page,'',true);
  };
  setTimeout(boot,1450);
 })();
